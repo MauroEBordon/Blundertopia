@@ -82,6 +82,7 @@
  #rep .bt{background:#e6be72;color:#251b05;font-weight:600;min-height:42px;padding:0 20px}
  #rep .lk{color:#aaaa9e;min-height:36px;text-decoration:underline;text-underline-offset:4px}
  #rep .lk:hover{color:#e6dfd0}
+ #rep .pie a{display:inline;border:0;padding:0;color:#e6be72;text-decoration:underline;text-underline-offset:4px}
  #rep li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;border-top:1px solid #39413a;padding:10px 0}
  #rep ul{list-style:none;margin:0;padding:0}
  #rep li span{white-space:pre-wrap;overflow-wrap:anywhere}
@@ -245,9 +246,15 @@
         if (!r.ok) throw Error(r.status);
         borrador = '';
         aviso = 'Guardado.';
+        // En internet lo anotado queda solo en tu navegador: para que llegue, se manda por GitHub (es público y se puede editar antes).
+        const { codigo } = window.journeySitio;
+        if (window.ChessJourney.web && codigo) {
+          const cuerpo = texto + '\n\n---\n' + [donde.url, donde.ventana, navigator.userAgent, ...donde.errores].join('\n');
+          aviso = `Guardado en este navegador. <a href="${lim(codigo + '/issues/new?' + new URLSearchParams({ title: texto.split('\n')[0].slice(0, 80), body: cuerpo.slice(0, 4000) }))}" target="_blank" rel="noopener">Mandarlo por GitHub</a>`;
+        }
       }
     } catch {
-      aviso = 'No se pudo guardar. ¿Está abierta la app?';
+      aviso = 'No se pudo guardar. Recargá la página y probá de nuevo.';
     }
     pintarRep(aviso);
   };
