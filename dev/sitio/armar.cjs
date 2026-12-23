@@ -1,7 +1,7 @@
 // Arma sitio/, la carpeta que se publica en internet. La corre solo `wrangler deploy` (ver wrangler.jsonc).
 //   node dev/sitio/armar.cjs
 // - app/ va en la raíz y app-en/ en /_en/. dev/sitio/trabajador.js elige la página según el idioma.
-// - Cada página carga antes que nada local/navegador.js, que guarda todo en el navegador en vez del servidor local.
+// - Cada página carga antes que nada local/navegador.js, que guarda todo en el navegador en vez del servidor local, y local/nube.js, que lo sincroniza si hay cuenta.
 const fs = require('node:fs'), path = require('node:path'), crypto = require('node:crypto');
 const raiz = path.resolve(__dirname, '../..'), app = path.join(raiz, 'app'), ingles = path.join(raiz, 'app-en'), sitio = path.join(raiz, 'sitio');
 fs.rmSync(sitio, { recursive: true, force: true });
@@ -27,8 +27,11 @@ for (const f of lista(sitio).filter(f => f.endsWith('.html'))) {
     if (!c) return _; // un ejemplo dentro de un comentario; dev/pruebas/syntax.test.cjs revisa que no falte nada
     return a + c + v + z;
   });
-  const antes = html, nav = (en ? '/_en' : '') + '/local/navegador.js';
-  html = html.replace(/<script\b[^>]*\bsrc="[^"]*\/local\/shim\.js/, m => `<script src="${nav}?v=${huella(path.join(en ? ingles : app, 'local/navegador.js'))}"></script>${m}`);
+  const antes = html, web = ['nube.js', 'navegador.js'].map(n => {
+    const t = en && fs.existsSync(path.join(ingles, 'local', n));
+    return `<script src="${t ? '/_en' : ''}/local/${n}?v=${huella(path.join(t ? ingles : app, 'local', n))}"></script>`;
+  }).join('');
+  html = html.replace(/<script\b[^>]*\bsrc="[^"]*\/local\/shim\.js/, m => web + m);
   if (html === antes && /\/local\//.test(html) && !/classic\.html$/.test(f)) console.log('Sin base de datos: ' + path.relative(sitio, f));
   fs.writeFileSync(f, html);
 }

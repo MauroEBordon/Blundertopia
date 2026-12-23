@@ -10,3 +10,4 @@ servidor-local*
 /sitio/
 /node_modules/
 /.wrangler/
+.dev.vars
