@@ -52,7 +52,7 @@ versiones (ver `.gitignore`).
 ## Módulos compartidos (`../app/local/`)
 
 - `shim.js`: guarda en `/api/db/<herramienta>` lo que antes guardaba Claude.
-- `navegador.js`: en internet, contesta los pedidos a `/api/` desde el navegador (IndexedDB) en vez de `dev/servidor/`. `cuentas.js`: tus usuarios de Lichess y Chess.com.
+- `navegador.js`: en internet, contesta los pedidos a `/api/` desde el navegador (IndexedDB) en vez de `dev/servidor/`. `cuentas.js`: tus cuentas de Lichess y Chess.com (Inicio la primera vez, después Perfil, en `/datos/`).
 - `v2.js`, `directory.js`: la barra de arriba, Ajustes y «Todas las herramientas» (K), iguales en todas las páginas.
 - `medidas.js`: mide una partida (precisión, errores, tiempos, motivos). `repertorio.js`: tus líneas de apertura.
 - `mirepertorio.js`: arma tu repertorio con la jugada que más hacés en cada posición de tus últimas 1.000 partidas online, y la
@@ -87,7 +87,7 @@ el 8765, el puerto anterior, para traer los ajustes que guardaba el navegador; d
 ## Copias automáticas
 
 El servidor guarda una copia de `data/db.json` por día en `data/copias/` y conserva las últimas 14
-(`servidor/copias.go`). Se restauran desde Datos y copias. Si `db.json` está dañado al abrir, usa la
+(`servidor/copias.go`). Se restauran desde Perfil. Si `db.json` está dañado al abrir, usa la
 copia más nueva. Si no lo puede leer, no arranca, para no pisarlo con una base vacía.
 
 ## Análisis y práctica local

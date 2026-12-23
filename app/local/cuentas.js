@@ -1,55 +1,133 @@
-// Tus usuarios de Lichess y Chess.com, en la versión de internet. Lo usan Inicio (la primera vez) y Datos.
+// Tus cuentas de Lichess y Chess.com, en la versión de internet. Lo usan Inicio (la primera vez) y Perfil.
 window.journeyCuentas = (() => {
   const RUTA = '/api/db/cuentas';
-  const leer = async () => (await (await fetch(RUTA, { cache: 'no-store' })).json())['cuentas/main']?.d || {};
+  const S = journeySync;
+  const leer = async () => S.cuentas((await (await fetch(RUTA, { cache: 'no-store' })).json())['cuentas/main']?.d);
   const pedir = url => fetch('/api/fetch?url=' + encodeURIComponent(url));
-  const SITIOS = [
-    ['lichess', 'Lichess', u => 'https://lichess.org/api/user/' + u],
-    ['chesscom', 'Chess.com', u => 'https://api.chess.com/pub/player/' + u.toLowerCase()],
-  ];
-  // Devuelve qué está mal, o nada si los dos usuarios existen.
-  async function revisar(c) {
-    for (const [k, sitio, url] of SITIOS) {
-      if (!c[k]) continue;
-      if (!/^[\w-]{2,30}$/.test(c[k])) return `Ese usuario de ${sitio} no es válido.`;
-      const r = await pedir(url(c[k])).catch(() => null);
-      if (r?.status === 404) return `No encuentro ese usuario en ${sitio}.`;
-      if (r?.status === 429) return `${sitio} pide esperar un minuto. Probá de nuevo después.`;
-      if (!r?.ok) return `No pude conectar con ${sitio}. Probá de nuevo.`;
-    }
+  const API = {
+    Lichess: u => 'https://lichess.org/api/user/' + u,
+    'Chess.com': u => 'https://api.chess.com/pub/player/' + u.toLowerCase(),
+  };
+  const PRIVADO = 'No hace falta contraseña: las partidas son públicas. Todo queda guardado en este navegador.';
+  const lim = s => String(s ?? '').replace(/[&<>"]/g, c => '&#' + c.charCodeAt(0) + ';');
+  async function guardar(lista) {
+    const r = await fetch(RUTA + '?p=cuentas/main', { method: 'PUT', body: JSON.stringify({ d: { lista }, t: Date.now() }) });
+    if (!r.ok) throw Error('guardar');
+    // Le pide al navegador que no borre lo guardado cuando falte espacio.
+    navigator.storage?.persist?.().catch(() => {});
+  }
+  // Devuelve qué está mal, o nada si el usuario existe.
+  async function revisar({ sitio, usuario }) {
+    if (!/^[\w-]{2,30}$/.test(usuario)) return `Ese usuario de ${sitio} no es válido.`;
+    const r = await pedir(API[sitio](usuario)).catch(() => null);
+    if (r?.status === 404) return `No encuentro ese usuario en ${sitio}.`;
+    if (r?.status === 429) return `${sitio} pide esperar un minuto. Probá de nuevo después.`;
+    if (!r?.ok) return `No pude conectar con ${sitio}. Probá de nuevo.`;
   }
   const llegaron = r => (r.failed?.length ? 'No pude leer ' + r.failed.join(' ni ') + '. ' : '') + (r.added === 1 ? 'Llegó una partida nueva.' : r.added ? `Llegaron ${r.added} partidas nuevas.` : r.failed?.length ? '' : 'No hay partidas nuevas.');
+  // Suma cuentas a las que ya hay y trae sus partidas. Si alguna está mal, no guarda ninguna.
+  async function sumar(nuevas, nota) {
+    nota.textContent = 'Buscando tus partidas…';
+    try {
+      const lista = await leer();
+      for (const c of nuevas) {
+        if (lista.some(x => S.misma(x, c))) return void (nota.textContent = 'Esa cuenta ya está.');
+        const mal = await revisar(c);
+        if (mal) return void (nota.textContent = mal);
+        lista.push(c);
+      }
+      await guardar(lista).catch(() => { throw 'guardar'; });
+      const s = { added: 0, failed: [] };
+      for (const solo of nuevas) {
+        const r = await S.sync({ force: true, todo: true, solo });
+        s.added += r.added;
+        s.failed.push(...(r.failed || []));
+      }
+      nota.textContent = llegaron(s);
+      return s;
+    } catch (x) {
+      if (x !== 'guardar') console.error(x);
+      nota.textContent = x === 'guardar' ? 'Este navegador no deja guardar datos. Probá fuera del modo privado.' : 'Algo falló. Probá de nuevo.';
+    }
+  }
 
-  async function montar(host, listo) {
-    const antes = await leer().catch(() => ({}));
-    host.innerHTML = `<form class="cuentas">${SITIOS.map(([k, s]) => `<label>${s}<input name="${k}" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="30" placeholder="Tu usuario"></label>`).join('')}<button class="bt">Traer mis partidas</button><p class="mut ch" role="status">No hace falta contraseña: las partidas son públicas. Todo queda guardado en este navegador.</p></form>`;
+  // Inicio, la primera vez: un campo por sitio.
+  function montar(host, listo) {
+    host.innerHTML = `<form class="cuentas">${Object.keys(API).map(s => `<label>${s}<input name="${s}" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="30" placeholder="Tu usuario"></label>`).join('')}<button class="bt">Traer mis partidas</button><p class="mut ch" role="status">${PRIVADO}</p></form>`;
     const f = host.firstChild,
-      nota = f.querySelector('p'),
       b = f.querySelector('button');
-    for (const [k] of SITIOS) f.elements[k].value = antes[k] || '';
     f.onsubmit = async e => {
       e.preventDefault();
-      const c = Object.fromEntries(SITIOS.map(([k]) => [k, f.elements[k].value.trim()]));
-      if (!c.lichess && !c.chesscom) return f.elements.lichess.focus();
+      const nuevas = Object.keys(API).map(sitio => ({ sitio, usuario: f.elements[sitio].value.trim() })).filter(c => c.usuario);
+      if (!nuevas.length) return f.elements.Lichess.focus();
       b.disabled = true;
-      nota.textContent = 'Buscando tus partidas…';
-      try {
-        const mal = await revisar(c);
-        if (mal) return (nota.textContent = mal);
-        const r = await fetch(RUTA + '?p=cuentas/main', { method: 'PUT', body: JSON.stringify({ d: c, t: Date.now() }) });
-        if (!r.ok) return (nota.textContent = 'Este navegador no deja guardar datos. Probá fuera del modo privado.');
-        // Le pide al navegador que no borre lo guardado cuando falte espacio.
-        navigator.storage?.persist?.().catch(() => {});
-        const s = await journeySync.sync({ force: true, todo: true });
-        nota.textContent = llegaron(s);
-        await listo?.(s);
-      } catch (x) {
-        console.error(x);
-        nota.textContent = 'Algo falló. Probá de nuevo.';
-      } finally {
-        b.disabled = false;
-      }
+      const s = await sumar(nuevas, f.querySelector('p'));
+      b.disabled = false;
+      if (s) await listo?.(s);
     };
   }
-  return { leer, montar, llegaron };
+
+  // Perfil: la lista de cuentas y un campo para sumar otra.
+  async function perfil(host) {
+    host.innerHTML = `<ul class="ctas"></ul><form class="cuentas"><select name="sitio" aria-label="Sitio">${Object.keys(API).map(s => `<option>${s}</option>`).join('')}</select><input name="usuario" aria-label="Usuario" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="30" placeholder="Tu usuario"><button class="bt">Agregar cuenta</button><p class="mut" role="status"></p></form>`;
+    const [ul, f] = host.children,
+      nota = f.querySelector('p'),
+      b = f.querySelector('button');
+    let lista = [],
+      sinAnalizar = {}; // por cuenta: las que todavía no analizaste
+    const clave = c => c.sitio + '/' + c.usuario.toLowerCase();
+    async function pintar() {
+      const [cs, inbox, hechas] = await Promise.all([leer(), fetch('/api/db/inbox').then(r => r.json()), fetch('/api/db/analysis').then(r => r.json())]);
+      lista = cs;
+      const total = {};
+      sinAnalizar = {};
+      for (const [p, x] of Object.entries(inbox)) {
+        if (!x.d?.pgn) continue;
+        const k = clave(S.cuentaDe(x.d));
+        total[k] = (total[k] || 0) + 1;
+        if (!hechas[p]) (sinAnalizar[k] ||= []).push(p);
+      }
+      ul.innerHTML = lista
+        .map((c, i) => {
+          const n = total[clave(c)] || 0,
+            url = c.sitio === 'Lichess' ? 'https://lichess.org/@/' : 'https://www.chess.com/member/';
+          return `<li><span class="mut">${c.sitio}</span><a href="${url + encodeURIComponent(c.usuario)}" target="_blank" rel="noopener">${lim(c.usuario)}</a><span class="mut">${n === 1 ? '1 partida' : n + ' partidas'}</span><button class="lk" data-i="${i}">Quitar</button></li>`;
+        })
+        .join('');
+      if (!nota.textContent) nota.textContent = PRIVADO;
+    }
+    ul.onclick = async e => {
+      const i = e.target.dataset.i;
+      if (i == null) return;
+      const c = lista[i];
+      await guardar(lista.filter(x => x !== c));
+      await pintar();
+      // Las partidas quedan. Si la cuenta no era tuya, se pueden borrar las que no analizaste.
+      const p = sinAnalizar[clave(c)] || [];
+      nota.textContent = `Ya no se buscan partidas de ${c.usuario}. Las que llegaron quedan guardadas. `;
+      if (!p.length) return;
+      const borrar = document.createElement('button');
+      borrar.type = 'button';
+      borrar.className = 'lk';
+      borrar.textContent = `Borrar las que no analizaste (${p.length})`;
+      borrar.onclick = async () => {
+        borrar.disabled = true;
+        for (const x of p) await fetch('/api/db/inbox?p=' + encodeURIComponent(x), { method: 'DELETE' });
+        nota.textContent = 'Listo, borradas.';
+      };
+      nota.append(borrar);
+    };
+    f.onsubmit = async e => {
+      e.preventDefault();
+      const c = { sitio: f.elements.sitio.value, usuario: f.elements.usuario.value.trim() };
+      if (!c.usuario) return f.elements.usuario.focus();
+      b.disabled = true;
+      if (await sumar([c], nota)) f.elements.usuario.value = '';
+      await pintar();
+      b.disabled = false;
+    };
+    await pintar();
+    return pintar;
+  }
+  return { leer, montar, perfil, llegaron };
 })();
