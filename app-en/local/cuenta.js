@@ -29,7 +29,7 @@
   if (!estado.activo) return;
   if (!estado.cuenta) {
     const vencida = await nube.cuenta();
-    caja(`<p>Optional: saves your progress and brings it to your other devices.</p><a class="btn entrar" href="/cuenta/entrar?volver=${encodeURIComponent(location.pathname)}">${G}<span>Sign in with Google</span></a> ${PRIVACIDAD}`,
+    caja(`<p>Optional: saves your progress and brings it to your other devices.</p><div class="row"><a class="btn entrar" style="display:inline-flex;align-items:center;gap:10px;background:transparent;color:var(--cj-ink);border:1px solid var(--cj-line2)" href="/cuenta/entrar?volver=${encodeURIComponent(location.pathname)}">${G}<span>Sign in with Google</span></a> ${PRIVACIDAD}</div>`,
       q === 'error' ? 'Couldn\'t sign you in. Try again.' : vencida ? 'Sign in again to keep syncing.' : '');
     return;
   }
