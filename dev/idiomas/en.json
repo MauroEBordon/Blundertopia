@@ -3155,7 +3155,24 @@
     "Dudas o pedidos:": "Questions or requests:",
     "escribinos en GitHub": "write to us on GitHub",
     ". Es público: no pongas ahí datos personales.": ". It's public, so don't post personal data there.",
-    "Última actualización: 23 de diciembre de 2026.": "Last updated: December 23, 2026."
+    "Última actualización: 23 de diciembre de 2026.": "Last updated: December 23, 2026.",
+    "Términos de uso": "Terms of service",
+    "Al usar Blundertopia aceptás estos términos. Si no estás de acuerdo, no la uses.": "By using Blundertopia you accept these terms. If you don't agree, please don't use it.",
+    "Un entrenador de ajedrez gratis, hecho como proyecto personal. Puede cambiar, fallar o dejar de funcionar.": "A free chess trainer, made as a personal project. It may change, fail or stop working.",
+    "Qué es": "What it is",
+    "Es opcional. Para crearla tenés que tener 13 años o más. Podés borrarla cuando quieras desde Perfil.": "It's optional. You must be 13 or older to create one. You can delete it from Profile at any time.",
+    "Tu progreso es tuyo. Solo lo guardamos para sincronizar tus dispositivos. Bajá una copia si te importa no perderlo.": "Your progress is yours. We store it only to sync your devices. Download a copy if you can't afford to lose it.",
+    "No intentes entrar a cuentas ajenas, sobrecargar el sitio ni usarlo para algo ilegal. Podemos cerrar las cuentas que lo hagan.": "Don't try to access other people's accounts, overload the site or use it for anything illegal. We may close accounts that do.",
+    "No uses la app para recibir ayuda durante una partida en Lichess, Chess.com u otro sitio.": "Don't use the app to get help during a game on Lichess, Chess.com or any other site.",
+    "Uso correcto": "Fair use",
+    "Se ofrece como está. Hasta donde la ley lo permite, no respondemos por pérdidas de datos ni otros daños por usarla.": "It's provided as is. As far as the law allows, we aren't liable for lost data or other damage from using it.",
+    "Sin garantía": "No warranty",
+    "El código es libre, con licencia": "The code is free software, under the",
+    ". Blundertopia no está afiliada a Lichess, Chess.com ni Google.": ". Blundertopia isn't affiliated with Lichess, Chess.com or Google.",
+    "Código y otros sitios": "Code and other sites",
+    "Si estos términos cambian, actualizamos la fecha de esta página. Qué guardamos está en": "If these terms change, we update the date on this page. What we store is explained in",
+    "Términos de uso · Blundertopia": "Terms of service · Blundertopia",
+    "Términos": "Terms"
   },
   "archivos": {
     "inicio/inicio.js": {
