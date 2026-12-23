@@ -1,0 +1,97 @@
+# Carpeta de desarrollo
+
+Nada de esta carpeta hace falta para usar Chess Journey. Es para mantenerlo.
+
+- `../app/` es la app web, la única fuente. Se edita ahí directamente.
+- `servidor/` es el código Go de `Chess Journey.exe`. Para compilarlo para Windows:
+  `GOOS=windows GOARCH=amd64 go build -ldflags "-s -w -H windowsgui" -o "../../Chess Journey.exe" .`
+  (`-H windowsgui` evita la ventana de cmd; el ícono de la bandeja sale de `tray_windows.go` e `icono.ico`.)
+- `archivo/` arma lo que usan Partidas, Estadísticas y Aperturas con un archivo grande de partidas (en esta copia va vacío):
+  - `USUARIOS=usuario1,usuario2 node dev/archivo/armar.cjs lichess_all.pgn chesscom_all.pgn evals.jsonl` → `../app/secciones/archivo.json.gz` y `jugadas.bin.gz`.
+  - `node dev/archivo/libro.cjs` (instrucciones en el archivo) → `../app/secciones/libro.json.gz`, el libro del examen de aperturas.
+  - Las partidas contra Maia y las nuevas no van ahí: la página las mide cuando se abre.
+- `../app/tools/warmup/maia3/maia3_23m.onnx` es opcional (90 MB, fuera de git): si está, Jugar con Maia usa ese modelo en vez del de 5M.
+- `temas/etiquetar.py` pone los temas de Blunder replay (campos ta y tm de `../app/tools/blunder/positions.json`)
+  con el etiquetador de puzzles de Lichess (`temas/lichess-tagger/`, AGPL-3.0). Necesita `pip install chess`.
+  Se corre después de reconstruir positions.json: `python3 dev/temas/etiquetar.py app/tools/blunder/positions.json`
+- `temas/motivos.cjs` pone el motivo de cada error (campo mo) con `../app/local/explain.js`; lo usa la práctica de
+  errores repetidos. Se corre después de reconstruir positions.json: `node dev/temas/motivos.cjs`
+- `puzzles/filtrar.py` arma `../app/tools/puzzles/puzzles.json` (Puzzles de táctica) desde la base de puzzles
+  de Lichess (CC0, https://database.lichess.org/#puzzles, archivo `lichess_db_puzzle.csv.zst`). Necesita
+  `pip install zstandard`. Tarda menos de un minuto:
+  `python3 dev/puzzles/filtrar.py lichess_db_puzzle.csv.zst app/tools/blunder/positions.json app/tools/puzzles/puzzles.json`
+- `versiones.cjs`: se corre después de tocar cualquier js o css de `../app/`: `node dev/versiones.cjs`.
+  Reescribe el `?v=` de cada página con el hash del archivo, para que el navegador no use una versión vieja.
+- `pruebas/`: pruebas de Node (ver abajo). `cd dev/servidor && go test ./...` prueba el servidor.
+
+## Qué no va en git
+
+`data/` (tu progreso, tus partidas, tu configuración) y `respaldos/` quedan fuera del control de
+versiones (ver `.gitignore`).
+
+## Comandos útiles de git
+
+    git status              qué cambió desde la última versión guardada
+    git log --oneline       historial
+    git diff                ver los cambios
+    git restore <archivo>   descartar cambios de un archivo
+
+## Módulos compartidos (`../app/local/`)
+
+- `shim.js`: guarda en `/api/db/<herramienta>` lo que antes guardaba Claude.
+- `v2.js`, `directory.js`: la barra de arriba, Ajustes y «Todas las herramientas» (K), iguales en todas las páginas.
+- `medidas.js`: mide una partida (precisión, errores, tiempos, motivos). `repertorio.js`: tus líneas de apertura.
+- `mirepertorio.js`: arma tu repertorio con la jugada que más hacés en cada posición de tus últimas 1.000 partidas online, y la
+  cambia solo si cuesta. `notas-aperturas.js`: el porqué de cada jugada. La pantalla es `secciones/miaper.js`; lo que elegís y el
+  repaso por posición se guardan en la colección `aperturas` (`elige`, `ramas`, `pos`, `rec`). El propuesto sigue en `repertorio.js`.
+- `sync.js`: baja las partidas nuevas de Lichess y Chess.com (colección `inbox`) al abrir Inicio o Partidas.
+- `history.js`: junta en una sola lista las partidas de Maia, las bajadas y las analizadas.
+- `hoy.js`: «Ideas para hoy, si querés» del Inicio.
+- `nivel.js`: nivel automático de Maia según tus resultados. No es un rating de Lichess.
+- `explain.js` y `tutor.js`: explicación de cada error. `accuracy.js`: precisión con la fórmula de Lichess.
+- `openings-es.js`: nombres de aperturas en español. `aperturas.js` y `aperturas.json`: qué apertura se jugó, según el
+  catálogo de Lichess (CC0, en `../dev/archivo/eco/`). Se rearma con `node dev/archivo/nombres.cjs`.
+- `tokens.css`: la paleta «Oro y humo» y los colores del tablero. Un color por tema en toda la app.
+
+## Las páginas nuevas
+
+- `../app/index.html` + `../app/inicio/`: Inicio (Tu jugada, Un poco de todo y el panel de la derecha).
+- `../app/secciones/`: Jugar, Partidas, Aperturas, Entrenar y Estadísticas en una sola página, por hash (`rutas.js`). Los logros y papelones están en `logros.js`.
+- Botón Reportar (`../app/local/v2.js`): guarda en la sección `reportes` de la base. Al resolver uno, anotarlo en `../app/local/arreglados.json` como `{"<t>": "nota corta"}`.
+  `datos.js` junta el archivo viejo con las partidas nuevas, `medir.js` mide las que faltan, `progreso.js` lee y guarda
+  el repaso de aperturas y los exámenes, y cada sección tiene su archivo.
+- `../app/tools/`: cada herramienta. `tools/review/archivo.js` abre en el análisis cualquier partida del archivo
+  (`/tools/review/?partida=<id>&jugada=<n>`).
+- `ChessJourney.ajustes` (en `shim.js`): tablero, coordenadas, sonido y piezas que se deslizan. Vale en toda la app.
+
+## Puerto
+
+La app usa el 38641 (`servidor/arranque.go`). Si está ocupado por otro programa prueba hasta el 38645, y la próxima
+vez vuelve a empezar por el primero. Un segundo doble clic solo abre el navegador. La primera vez abre un momento
+el 8765, el puerto anterior, para traer los ajustes que guardaba el navegador; después lo suelta.
+
+## Copias automáticas
+
+El servidor guarda una copia de `data/db.json` por día en `data/copias/` y conserva las últimas 14
+(`servidor/copias.go`). Se restauran desde Datos y copias. Si `db.json` está dañado al abrir, usa la
+copia más nueva. Si no lo puede leer, no arranca, para no pisarlo con una base vacía.
+
+## Análisis y práctica local
+
+Partidas guarda los análisis terminados de PGN y Maia en la colección
+analysis/games de la base local. Estadísticas combina esos resultados
+con las partidas de Maia. Corregir jugadas permite filtrarlos por
+«Mis análisis». Descargar el historial en PGN desde Datos no recalcula
+el archivo histórico de Estadísticas.
+
+Para verificar los cambios desde la raíz en PowerShell con Node instalado,
+ejecutá lo siguiente.
+
+    Get-ChildItem dev/pruebas/*.test.cjs | ForEach-Object {
+        node $_.FullName
+        if ($LASTEXITCODE -ne 0) { throw $_.Name }
+    }
+
+La prueba de respaldo crea una instancia
+temporal con datos de prueba y verifica la exportación y la restauración.
+La base de uso diario y los respaldos se guardan fuera de Git.
