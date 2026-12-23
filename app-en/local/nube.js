@@ -262,6 +262,6 @@ window.journeyNube = (() => {
       },
     };
   }
-  return { fusionar, montar };
+  return { fusionar, juntar, igual, montar };
 })();
 if (typeof module !== 'undefined') module.exports = window.journeyNube;
