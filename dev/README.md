@@ -20,6 +20,7 @@ Nada de esta carpeta hace falta para usar Chess Journey. Es para mantenerlo.
   de Lichess (CC0, https://database.lichess.org/#puzzles, archivo `lichess_db_puzzle.csv.zst`). Necesita
   `pip install zstandard`. Tarda menos de un minuto:
   `python3 dev/puzzles/filtrar.py lichess_db_puzzle.csv.zst app/tools/blunder/positions.json app/tools/puzzles/puzzles.json`
+- `puzzles/arranque.py` arma las posiciones de quien todavía no tiene errores propios (Tu jugada, Detectar amenazas, Resistir), con `puzzles.json`.
 - `versiones.cjs`: se corre después de tocar cualquier js o css de `../app/`: `node dev/versiones.cjs`.
   Reescribe el `?v=` de cada página con el hash del archivo, para que el navegador no use una versión vieja.
 - `pruebas/`: pruebas de Node (ver abajo). `cd dev/servidor && go test ./...` prueba el servidor.

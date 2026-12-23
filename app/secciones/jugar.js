@@ -2,7 +2,7 @@
 const MODOS = [
   ['jugar', 'Partida', 'Una partida normal. Maia juega como una persona de tu nivel.'],
   ['m1', '20 sin errores', 'La meta es llegar a la jugada 20 sin equivocarte.'],
-  ['m2', 'Resistir', 'Arrancás peor, en una posición de tus partidas.'],
+  ['m2', 'Resistir', 'Arrancás en una posición peor.'],
 ];
 const RELOJ = ['3 + 2', '5 + 3', '10 + 5', '15 + 10', '0'];
 const opciones = () => ({ time: '5 + 3', side: 'w', ...journeyLevel.options.read() });

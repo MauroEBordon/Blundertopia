@@ -161,7 +161,7 @@ const HERR = [
   ['puzzles', 'Puzzles de táctica', '/tools/puzzles/', 'Combinaciones de Lichess con los temas que más se te escapan.'],
   ['vision', 'Detectar amenazas', '/tools/vision/', 'Ver qué ataca cada pieza antes de mover.'],
   ['finales', 'Mis finales', '/tools/endgames/', 'Finales que jugaste, para ganarlos esta vez.'],
-  ['sesion', 'Un poco de todo', '/#sesion', 'Quince posiciones mezcladas de tus partidas.'],
+  ['sesion', 'Un poco de todo', '/#sesion', 'Quince posiciones mezcladas.'],
 ];
 const gravesDe = L => {
   const o = [];

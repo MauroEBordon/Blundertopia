@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <link rel="stylesheet" href="/local/fonts/plex.css?v=30fadd6752">
-<script src="/local/openings-es.js?v=f673e7738c"></script><script src="/local/shim.js?v=2f3da938be" data-ns="defend" data-tool="defend"></script><script src="/local/dia.js?v=22490bbb8c"></script>
+<script src="/local/history.js?v=504cfe72a2"></script><script src="/local/openings-es.js?v=f673e7738c"></script><script src="/local/shim.js?v=2f3da938be" data-ns="defend" data-tool="defend"></script><script src="/local/dia.js?v=22490bbb8c"></script>
 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -195,7 +195,7 @@ h2{font-weight:600;letter-spacing:-.015em}
 <button data-b="all">Cualquiera</button><button data-b="1">−2,5 a −4</button><button data-b="2">−4 a −6</button><button data-b="3">−6 a −9</button></div></div>
 <div><span class="lbl">Fase</span><div class="seg" id="phases" role="group" aria-label="Fase">
 <button data-p="all">Cualquiera</button><button data-p="middlegame">Medio juego</button><button data-p="endgame">Final</button></div></div>
-<div class="info" id="info">Cargando tus posiciones…</div>
+<div class="info" id="info">Cargando posiciones…</div>
 <div class="read"><div><b id="big">–</b><span id="sub">jugadas resistidas</span></div><div><b id="chn">–</b><span>ocasiones aprovechadas</span></div></div>
 <div class="btns"><button id="hint">Pista</button><button id="flip">Girar tablero</button><button id="resign">Abandonar</button><button id="new" class="pri">Otra posición</button></div>
 <ol class="moves" id="moves" aria-label="Jugadas"></ol>
@@ -227,7 +227,7 @@ h2{font-weight:600;letter-spacing:-.015em}
 <span class="lbl">Últimas 30 defensas · dorado victoria, claro tablas, oscuro derrota</span><div class="dots" id="dots"></div>
 <h3>Por desventaja inicial</h3><div class="rows" id="byband"></div>
 <p class="small" id="saved"></p></div>
-<div><h2>Tus partidas con evaluación de −3</h2>
+<div><h2>Tus partidas en desventaja</h2>
 <p class="small" id="realtxt"></p>
 <div class="rows" id="realrows"></div></div>
 </div>
@@ -320,7 +320,27 @@ function uciSan(fen, u) { try { const c = new Chess(fen); const m = c.move(ucimv
 
 // ---------- data ----------
 let POS = [], posListo = false;
-const posP = fetch('positions.json').then(r => r.json()).then(d => { POS = d; }).catch(() => { }).finally(() => { posListo = true; if (!POS.length) $('info').textContent = 'Salen de partidas tuyas en las que quedaste en desventaja.'; });
+const posP = fetch('positions.json').then(r => r.json()).catch(() => []).then(async puzzles => {
+  const mias = [];
+  try { for (const g of await journeyHistory.analyses()) { const p = propia(g); if (p) mias.push(p); } } catch (e) { console.warn('No se pudieron leer tus partidas', e); }
+  POS = mias.length >= 10 ? mias : [...mias, ...puzzles]; // con 10 propias, los puzzles de Lichess ya no hacen falta
+}).catch(() => { }).finally(() => { posListo = true; if (!POS.length) $('info').textContent = 'Salen de partidas tuyas en las que quedaste en desventaja.'; });
+
+// Tus partidas analizadas en las que quedaste entre −2,5 y −9 desde la jugada 8: la primera vez que te tocó jugar así.
+function propia(g) {
+  const s = g.me === 'w' ? 1 : -1;
+  for (let i = g.me === 'w' ? 14 : 15; i < g.s.length; i += 2) {
+    const e = s * g.pos[i]?.e;
+    if (!(e <= -250 && e >= -900)) continue;
+    const c = new Chess();
+    for (const x of g.s.slice(0, i)) if (!c.move(x, { sloppy: true })) return null;
+    const li = /lichess\.org/.test(g.url || ''), cc = /chess\.com/.test(g.url || '');
+    return { id: 'mia-' + g.id, p: li ? 'l' : cc ? 'c' : 'o', url: '/tools/review/#game-' + encodeURIComponent(g.id), s: g.me, fen: c.fen(), pre: g.s.slice(0, i).join(' '), no: Math.floor(i / 2) + 1, ev2: e,
+      ph: (c.fen().split(' ')[0].match(/[qrbn]/gi) || []).length <= 6 ? 'endgame' : 'middlegame', res: g.res, left: Math.floor((g.s.length - i) / 2), o: g.op || '', sp: g.speed || '', d: new Date(g.t).toISOString().slice(0, 10), orat: g.oe,
+      ch: g.pos.slice(i + 1).some(p => s * p?.e >= -100) };
+  }
+  return null;
+}
 
 // ---------- state ----------
 let st = { band: 'all', phase: 'all', side: 'a', real: 'lost', elo: 1500, limit: 25, ms: 1200, stop: true, tell: true, trapon: true, evalon: true, coords: true, flip: false };
@@ -341,6 +361,7 @@ function choose() {
   const n = log.length;
   // never played first; then ones you lost (after 3 other runs); saved ones last
   const sc = p => { const l = last[p.id]; if (!l) return Math.random(); if (l.res === 'loss') return (n - l.i > 3 ? 1 : 3) + Math.random(); return 2 + Math.random() * 2; };
+  const nuevas = P.filter(p => p.p !== 'z' && !last[p.id]); if (nuevas.length) P = nuevas; // primero tus partidas
   return P.slice().sort((a, b) => sc(a) - sc(b))[0];
 }
 function eloFor(p) { if (st.elo) return st.elo; if (p.p === 'l' && p.orat) return Math.max(1100, Math.min(2000, Math.round(p.orat / 100) * 100)); return 1500; }
@@ -686,7 +707,7 @@ function render() {
   let t = '';
   if (engFail) t = 'No se pudo iniciar el motor.';
   else if (!engReady) t = 'Cargando el motor…';
-  else if (!G) t = POS.length ? 'Elegí una posición.' : posListo ? 'Todavía no hay posiciones de tus partidas.' : 'Cargando tus posiciones…';
+  else if (!G) t = POS.length ? 'Elegí una posición.' : posListo ? 'Todavía no hay posiciones.' : 'Cargando posiciones…';
   else if (G.over) t = RES[G.over.res] + '. ' + G.over.msg;
   else if (G.pending) t = 'Pausa para revisar el error.';
   else if (maiaState === 'loading' && C.turn() !== G.user) t = maiaMsg;
@@ -703,9 +724,9 @@ function render() {
   if (G) {
     const p = G.p;
     $('mvn').textContent = `jugada ${G.own} de ${st.limit >= 200 ? '∞' : st.limit}` + (st.evalon ? ` · ${fmt(e)}` : '');
-    const site = p.p === 'c' ? 'Chess.com' : 'Lichess';
+    const site = { c: 'Chess.com', l: 'Lichess' }[p.p] || 'Partida propia';
     const realTxt = p.res === 'loss' ? `perdiste${p.left ? `, ${p.left} jugadas después` : ''}` : p.res === 'draw' ? 'lograste tablas' : 'remontaste y ganaste';
-    $('info').innerHTML = `<b>${esc(openingEs(p.o))}</b> · ${site}, ${speedEs(p.sp)}, ${dayEs(p.d)}, jugada ${p.no} con ${p.s === 'w' ? 'blancas' : 'negras'}. Stockfish 16: <b>${fmt(p.ev2)}</b>.${p.clk !== null && p.clk !== undefined ? ` Tu reloj: ${Math.floor(p.clk / 60)}:${String(p.clk % 60).padStart(2, '0')}.` : ''} En tu partida ${realTxt}. Nivel de Maia: <b>${G.elo}</b>.`;
+    $('info').innerHTML = p.p === 'z' ? `Puzzle de Lichess, jugada ${p.no} con ${p.s === 'w' ? 'blancas' : 'negras'}. Stockfish: <b>${fmt(p.ev2)}</b>. Nivel de Maia: <b>${G.elo}</b>.` : `<b>${esc(openingEs(p.o))}</b> · ${site}, ${speedEs(p.sp)}, ${dayEs(p.d)}, jugada ${p.no} con ${p.s === 'w' ? 'blancas' : 'negras'}. Stockfish: <b>${fmt(p.ev2)}</b>.${p.clk !== null && p.clk !== undefined ? ` Tu reloj: ${Math.floor(p.clk / 60)}:${String(p.clk % 60).padStart(2, '0')}.` : ''} En tu partida ${realTxt}. Nivel de Maia: <b>${G.elo}</b>.`;
     $('big').textContent = String(G.own); $('sub').textContent = G.own === 1 ? 'jugada resistida' : 'jugadas resistidas';
     $('chn').textContent = G.chances.length ? `${G.chances.filter(c => c.taken).length} de ${G.chances.length}` : '0';
     $('fb').textContent = (G.over ? 'Más abajo podés revisar este intento.' : G.fb || '') + (maiaState === 'failed' ? ' ' + maiaMsg : '');
@@ -724,7 +745,7 @@ function render() {
     $('moves').innerHTML = ml || '<li class="n">Todavía no hay jugadas.</li>';
     $('moves').scrollTop = 1e6;
     const fenNow = (G.pending ? G.pending.before : C.fen()).replace(/ /g, '_');
-    $('links').innerHTML = `<a href="https://lichess.org/analysis/standard/${encodeURI(fenNow)}" target="_blank" rel="noopener">Ver posición en Lichess ↗</a> · <a href="${esc(p.url)}" target="_blank" rel="noopener">Partida original ↗</a>`;
+    $('links').innerHTML = `<a href="https://lichess.org/analysis/standard/${encodeURI(fenNow)}" target="_blank" rel="noopener">Ver posición en Lichess ↗</a> · <a href="${esc(p.url)}" target="_blank" rel="noopener">${p.p === 'z' ? 'Puzzle original' : 'Partida original'} ↗</a>`;
     drawGraph($('graph'), G.evs, G.marks, p.ev2);
   } else drawGraph($('graph'), [], []);
   $('promo').hidden = !promoPending;
@@ -747,16 +768,17 @@ function renderStats() {
   $('byband').innerHTML = ['1', '2', '3'].map(b => { const r = L.filter(x => x.band === b); const s = r.filter(x => x.res !== 'loss').length; return `<div class="row"><div class="nm">${BANDN[b]}<span>${r.length ? `${s} de ${r.length} salvadas` : 'sin jugar'}</span></div><div class="bar"><i class="y" style="width:${pct(s, r.length)}%"></i></div></div>`; }).join('');
 }
 function renderReal() {
-  if (!POS.length) return;
+  const mias = POS.filter(p => p.p !== 'z'); $('realrows').parentElement.hidden = !mias.length;
+  if (!mias.length) return;
   const sv = a => a.filter(p => p.res !== 'loss').length;
   const rows = [];
-  ['1', '2', '3'].forEach(b => { const a = POS.filter(p => bandOf(p.ev2) === b); rows.push([`Con ${BANDN[b]}`, sv(a), a.length]); });
-  ['middlegame', 'endgame'].forEach(ph => { const a = POS.filter(p => p.ph === ph); rows.push([ph === 'endgame' ? 'En el final' : 'En el medio juego', sv(a), a.length]); });
-  ['rapid', 'blitz'].forEach(sp => { const a = POS.filter(p => p.sp === sp); if (a.length) rows.push([sp === 'rapid' ? 'Rápidas' : 'Blitz', sv(a), a.length]); });
-  const yes = POS.filter(p => p.ch), no = POS.filter(p => !p.ch);
+  ['1', '2', '3'].forEach(b => { const a = mias.filter(p => bandOf(p.ev2) === b); rows.push([`Con ${BANDN[b]}`, sv(a), a.length]); });
+  ['middlegame', 'endgame'].forEach(ph => { const a = mias.filter(p => p.ph === ph); rows.push([ph === 'endgame' ? 'En el final' : 'En el medio juego', sv(a), a.length]); });
+  ['rapid', 'blitz'].forEach(sp => { const a = mias.filter(p => p.sp === sp); if (a.length) rows.push([sp === 'rapid' ? 'Rápidas' : 'Blitz', sv(a), a.length]); });
+  const yes = mias.filter(p => p.ch), no = mias.filter(p => !p.ch);
   rows.push(['El rival te dio otra oportunidad', sv(yes), yes.length], ['El rival no te dio otra oportunidad', sv(no), no.length]);
   $('realrows').innerHTML = rows.map(([k, s, t]) => `<div class="row"><div class="nm">${esc(k)}<span>${s} de ${t} salvadas (${pct(s, t)}%)</span></div><div class="bar"><i class="y" style="width:${pct(s, t)}%"></i></div></div>`).join('');
-  $('realtxt').textContent = `${POS.length} partidas tuyas llegaron a una desventaja de entre 2,5 y 9 peones después de la séptima jugada según Stockfish 16. Hubo una oportunidad de remontar si la evaluación volvió a −1 o más. Los porcentajes de partidas salvadas incluyen ambos sitios y todos los ritmos.`;
+  $('realtxt').textContent = `${mias.length} partidas tuyas llegaron a una desventaja de entre 2,5 y 9 peones después de la séptima jugada según Stockfish. Hubo una oportunidad de remontar si la evaluación volvió a −1 o más. Los porcentajes de partidas salvadas incluyen ambos sitios y todos los ritmos.`;
 }
 function renderReview(rec) {
   const g = G; if (!g) return;
@@ -771,7 +793,7 @@ function renderReview(rec) {
   const tr = g.traps.slice().sort((a, b) => b.t - a.t)[0];
   if (tr && tr.t >= 0.3) tips.push(`Tu mejor problema fue ${tr.san}, en la jugada ${tr.no}: alguien de ${g.elo} falla ahí el ${Math.round(tr.t * 100)} % de las veces.`);
   else if (g.traps.length) tips.push('Ninguna jugada le puso un problema serio al rival. Buscá jugadas que lo obliguen a pensar, aunque el motor las vea un poco peores.');
-  const real = g.p.res === 'loss' ? 'En tu partida perdiste.' : g.p.res === 'draw' ? 'En tu partida hiciste tablas.' : 'En tu partida ganaste.';
+  const real = g.p.p === 'z' ? '' : g.p.res === 'loss' ? 'En tu partida perdiste.' : g.p.res === 'draw' ? 'En tu partida hiciste tablas.' : 'En tu partida ganaste.';
   $('review').innerHTML = `<h2>Tu defensa</h2><p class="res ${rec.res}">${RES[rec.res]}</p><p class="small">${esc(rec.msg)} ${real} De ${rec.moves} jugadas, ${rec.best} fueron las mejores, ${rec.held} sostuvieron, ${rec.slips} aflojaron y ${rec.coll} fueron derrumbes${rec.tb ? `. Volviste atrás ${rec.tb} ${rec.tb === 1 ? 'vez' : 'veces'}` : ''}${rec.hints ? `. Pistas: ${rec.hints}` : ''}.</p><svg class="graph big" id="rgraph"></svg><ul>${tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul><div class="btns"><button id="again">Repetir esta posición</button><button id="next2" class="pri">Otra posición</button></div>`;
   const items = [
     ...g.chances.map(c => `<li><b class="${c.taken ? 'g-best' : 'g-coll'}">${c.taken ? 'Ocasión aprovechada' : 'Ocasión perdida'}</b>: el rival jugó ${esc(c.san)} en la jugada ${c.no} (${fmt(c.from)} → ${fmt(c.to)})${!c.taken && c.best ? `. La jugada era <b>${esc(c.best)}</b>` : ''}. <a href="https://lichess.org/analysis/standard/${encodeURI(c.fen.replace(/ /g, '_'))}" target="_blank" rel="noopener">Analizar ↗</a></li>`),
