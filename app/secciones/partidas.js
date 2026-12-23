@@ -61,7 +61,7 @@ ACC.nuevas = async (_, b) => {
     r = { added: 0, failed: ['Lichess', 'Chess.com'] };
   }
   const mal = r.failed?.length ? ' No pude leer ' + r.failed.join(' ni ') + '.' : '';
-  aviso(r.sinCuentas ? 'Primero poné tu usuario de Lichess o Chess.com en Inicio.' : r.skipped ? 'Las partidas nuevas se buscan desde tu compu.' : (r.added ? (r.added === 1 ? 'Llegó una partida nueva.' : `Llegaron ${r.added} partidas nuevas.`) + ' Abrí la que quieras para analizarla.' : mal ? '' : 'No hay partidas nuevas.') + mal);
+  aviso(r.sinCuentas ? 'Primero poné tu usuario de Lichess o Chess.com en Perfil.' : r.skipped ? 'Las partidas nuevas se buscan desde tu compu.' : (r.added ? (r.added === 1 ? 'Llegó una partida nueva.' : `Llegaron ${r.added} partidas nuevas.`) + ' Abrí la que quieras para analizarla.' : mal ? '' : 'No hay partidas nuevas.') + mal);
   if (b.isConnected) b.disabled = false;
 };
 // El PGN se lee y se analiza en la herramienta de análisis.

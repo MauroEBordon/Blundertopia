@@ -31,11 +31,11 @@ const inicioPanel = (() => {
       })
       .catch(() => {});
   }
-  // En internet, la primera vez: tu usuario. Después se cambia en Datos.
+  // En internet, la primera vez: tu usuario. Después se cambia en Perfil.
   async function cuentas() {
-    const c = await journeyCuentas.leer().catch(() => ({})),
+    const c = await journeyCuentas.leer().catch(() => []),
       s = $('#cuentas');
-    if (c.lichess || c.chesscom) return;
+    if (c.length) return;
     await journeyCuentas.montar(s.lastElementChild, async r => {
       if (!r.added) return;
       await (datos = abrir());
