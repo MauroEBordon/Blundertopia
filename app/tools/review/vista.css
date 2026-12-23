@@ -23,6 +23,12 @@ body.inflow header.band{display:none}
 .right[data-step=try] #motor,.right[data-step=recall] #chart{display:none}
 .right:is([data-step=try],[data-step=why],[data-step=recall]) :is(#cmps,#nota){display:none}
 
+.right.espera #motor{display:none}
+.esp{display:grid;gap:6px}.esp p{margin:0;font-variant-numeric:tabular-nums}
+.esp .prog{border-radius:0;background:var(--alto)}
+.esp+.q+.mvl+.row2 button[aria-pressed=true]{background:var(--acf);color:var(--ac)}
+#mvl button.pick{background:var(--ac)!important;color:#141815!important}
+
 .gh{display:grid;gap:6px}
 .gh h1{font-size:30px!important;letter-spacing:-.02em!important;margin:0}
 .gh .top{display:flex;justify-content:space-between;align-items:baseline;gap:16px}
