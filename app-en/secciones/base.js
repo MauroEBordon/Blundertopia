@@ -206,7 +206,7 @@ function ficha(b, x, y) {
   t.style.left = Math.max(8, Math.min(innerWidth - w - 8, x - w / 2)) + 'px';
   t.style.top = (arriba > 6 ? arriba : Math.min(innerHeight - h - 8, y + 22)) + 'px';
 }
-document.addEventListener('pointermove', e => ficha(e.target.closest?.('[data-tip]'), e.clientX, e.clientY));
+document.addEventListener('pointermove', e => e.pointerType !== 'touch' && ficha(e.target.closest?.('[data-tip]'), e.clientX, e.clientY));
 document.addEventListener('focusin', e => {
   const b = e.target.closest('[data-tip]');
   if (!b || !e.target.matches(':focus-visible')) return;
@@ -214,4 +214,6 @@ document.addEventListener('focusin', e => {
   ficha(b, r.left + r.width / 2, r.top);
 });
 for (const k of ['focusout', 'click', 'scroll']) addEventListener(k, () => $('#tip')?.remove(), k === 'scroll' ? true : false);
+// En el celular la ficha se abre con un toque y se va con el siguiente o al deslizar.
+addEventListener('click', e => e.pointerType === 'touch' && ficha(e.target.closest?.('[data-tip]'), e.clientX, e.clientY));
 document.documentElement.addEventListener('pointerleave', () => $('#tip')?.remove());

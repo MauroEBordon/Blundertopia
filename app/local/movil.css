@@ -38,7 +38,7 @@
   .aplista { max-height: none; }
   table { font-size: 15px; }
   th, td { padding-inline: 5px; }
-  #tip { display: none; }
+  .g12 > section:has(> table), #usage { overflow-x: auto; }
 
   /* Jugar: cada modo con su explicación debajo. Entrenar: igual. */
   .lst .r:has(> .gl) { grid-template-columns: 22px minmax(0, 1fr) !important; gap: 2px 14px; padding-block: 10px; }

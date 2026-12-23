@@ -14,6 +14,8 @@ function ruta() {
   if (!F[v]) v = 'partidas';
   VISTA = v;
   F[v]();
+  const actual = $('.sub [aria-current]');
+  if (actual) actual.parentNode.scrollLeft = actual.offsetLeft - (innerWidth - actual.offsetWidth) / 2;
   document.title = { jugar: 'Jugar', partidas: 'Partidas', entrenar: 'Entrenar', estadisticas: 'Estadísticas', aperturas: 'Aperturas' }[v] + ' · Blundertopia';
   if (h !== ruta.h) scrollTo(0, 0);
   ruta.h = h;
