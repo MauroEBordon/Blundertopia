@@ -3172,7 +3172,10 @@
     "Código y otros sitios": "Code and other sites",
     "Si estos términos cambian, actualizamos la fecha de esta página. Qué guardamos está en": "If these terms change, we update the date on this page. What we store is explained in",
     "Términos de uso · Blundertopia": "Terms of service · Blundertopia",
-    "Términos": "Terms"
+    "Términos": "Terms",
+    "Cambiar cuenta": "Change account",
+    "Reemplaza a {0}. Las partidas que ya llegaron quedan.": "Replaces {0}. The games already here stay.",
+    "Ahora va una sola cuenta por sitio. Quitá la que no uses: sus partidas quedan.": "It's now one account per site. Remove the one you don't use: its games stay."
   },
   "archivos": {
     "inicio/inicio.js": {
