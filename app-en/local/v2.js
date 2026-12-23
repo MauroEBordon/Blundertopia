@@ -161,7 +161,7 @@
     panel.innerHTML = `<button data-si="coord"><span>Coordinates</span><b>${si('coord')}</b></button><button data-si="desliza"><span>Sliding pieces</span><b>${si('desliza')}</b></button>
  <div class="tabl"><small>Board</small>${TABL.map(([k, n, a, b]) => `<button data-tabl="${k}" aria-pressed="${k === actual}"><i style="background:${a}"></i><i style="background:${b}"></i><b>${n}</b></button>`).join('')}</div>
  ${s ? `<div class="son"><small>Sound</small><input type="range" min="0" max="100" step="5" value="${s.muted ? 0 : Math.round(s.volume * 100)}" aria-label="Volume"><p>${s.sets.map((k, i) => `<button data-son="${k}" aria-pressed="${k === s.set}">${s.setNames[i]}</button>`).join('')}</p></div>` : ''}
- <a href="/tools/tilt-guard/">Mental check</a><a href="/creditos/">Credits and licenses</a>${window.ChessJourney.web ? '<a href="/privacidad/">Privacy</a><a href="/terminos/">Terms of service</a>' : ''}<button data-todas><span>All tools</span><small>K</small></button><button data-reporta>Report</button>`;
+ <a href="/tools/tilt-guard/">Mental check</a><a href="/creditos/">Credits and licenses</a>${window.ChessJourney.web ? '<a href="/privacy/">Privacy</a><a href="/terms/">Terms of service</a>' : ''}<button data-todas><span>All tools</span><small>K</small></button><button data-reporta>Report</button>`;
   }
   function abrir(si) {
     panel.hidden = !si;
