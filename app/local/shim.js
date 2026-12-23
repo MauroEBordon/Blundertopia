@@ -70,7 +70,8 @@
   addEventListener('unhandledrejection', function (e) { fail(e.reason); });
   // public: tools may log their own events, e.g. ChessJourney.log('drill_done', {ok:true})
   // moved(): una jugada tuya en el tablero, en una partida o un ejercicio. Con eso se arma la actividad por día.
-  window.ChessJourney = { local: true, tool: TOOL, moved: moved, errors: function () { return fails.slice(); }, log: function (ev, data) { postUsage([{ ev: String(ev), tool: TOOL, dev: dev, at: new Date().toISOString(), data: clone(data || {}) }]); } };
+  // idioma: el de esta versión de la página (dev/idiomas/armar.cjs pone 'en' en la inglesa).
+  window.ChessJourney = { local: true, idioma: 'es', tool: TOOL, moved: moved, errors: function () { return fails.slice(); }, log: function (ev, data) { postUsage([{ ev: String(ev), tool: TOOL, dev: dev, at: new Date().toISOString(), data: clone(data || {}) }]); } };
 
   // ---------------- db ----------------
   var mem = {};

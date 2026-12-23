@@ -2,7 +2,7 @@
 // La escala es la de Maia-3 (medida contra Stockfish); no equivale a tu rating de Lichess ni de Chess.com.
 window.journeyLevel = (() => {
   const START = 1360, K = 48, MIN = 600, MAX = 2230;
-  const outcome = r => /Ganaste/.test(r.result) ? 1 : /^Tablas/.test(r.result) ? .5 : /Perdiste|Abandonaste/.test(r.result) ? 0 : null;
+  const outcome = r => /Ganaste|won/.test(r.result) ? 1 : /^(Tablas|Draw)/.test(r.result) ? .5 : /Perdiste|Abandonaste|lost|resigned/.test(r.result) ? 0 : null;
   const plies = pgn => (String(pgn).replace(/\d+\.+/g, ' ').match(/\S+/g) || []).length;
   // records: partidas guardadas en warmupv2. Las anteriores a este cambio no guardaban nivel: eran 1360.
   function level(records) {

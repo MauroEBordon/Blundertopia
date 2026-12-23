@@ -32,7 +32,11 @@
  nav>a.marca{display:flex;align-items:center;gap:10px;font:510 26px/1 News,serif;letter-spacing:-.8px;color:#e6dfd0;padding-left:0;margin-right:22px;border:0}
  .marca svg{width:32px;height:32px;stroke-width:1.45;color:#e6be72;margin-top:-5px}
  .marca em{font-weight:420;color:#e6be72}
- #reporta{margin-left:auto;min-height:42px;padding:0 12px;color:#aaaa9e;font-weight:500}
+ #idioma{display:flex;margin-left:auto}
+ #idioma button{min-height:42px;min-width:38px;text-align:center;color:#aaaa9e;font-weight:500}
+ #idioma button:hover{color:#e6dfd0}
+ #idioma button[aria-pressed=true]{color:#e6be72}
+ #reporta{min-height:42px;padding:0 12px;color:#aaaa9e;font-weight:500}
  #reporta:hover{color:#e6dfd0}
  #abre{min-height:42px;padding:0 15px;border:1px solid #39413a;font-weight:500}
  #abre:hover,#abre[aria-expanded=true]{background:#29302a}
@@ -75,13 +79,21 @@
  #rep li small{color:#aaaa9e;font-size:14px;grid-column:1}
  #rep li small b{color:#7fb8a8;font-weight:500}
  @media(prefers-reduced-motion:no-preference){dialog[open]{animation:enter .16s ease-out}@keyframes enter{from{opacity:0;transform:translateY(8px)}}}
- </style><nav aria-label="Secciones"><a class="marca" href="/">${icon('M4 21h16M6 18h12M7 15c1-3 7-3 6-7l-6 4-3-2 5-6 1-2 2 2c6 0 7 6 6 11H7Z M10 6h.3')}<span>${window.journeySitio.nombre.replace(/ (\S+)$/, ' <em>$1</em>')}</span></a>${NAV.map(([k, n, u]) => `<a data-k="${k}" href="${u}">${n}</a>`).join('')}<button id="reporta" title="Anotar algo que anda mal o que querés cambiar">Reportar</button><button id="abre" aria-expanded="false">Ajustes</button><div id="aj" hidden></div></nav>
+ </style><nav aria-label="Secciones"><a class="marca" href="/">${icon('M4 21h16M6 18h12M7 15c1-3 7-3 6-7l-6 4-3-2 5-6 1-2 2 2c6 0 7 6 6 11H7Z M10 6h.3')}<span>${window.journeySitio.nombre.replace(/ (\S+)$/, ' <em>$1</em>')}</span></a>${NAV.map(([k, n, u]) => `<a data-k="${k}" href="${u}">${n}</a>`).join('')}<div id="idioma" role="group" aria-label="Idioma">${[['es', 'ES', 'Español'], ['en', 'EN', 'English']].map(([k, n, t]) => `<button lang="${k}" data-idioma="${k}" title="${t}" aria-label="${t}" aria-pressed="${k === window.ChessJourney.idioma}">${n}</button>`).join('')}</div><button id="reporta" title="Anotar algo que anda mal o que querés cambiar">Reportar</button><button id="abre" aria-expanded="false">Ajustes</button><div id="aj" hidden></div></nav>
  <dialog aria-label="Todas las herramientas">${window.journeyTools.map(([g, L]) => `<h3>${g}</h3>` + L.map(([n, u, h, d]) => `<a href="${u}">${icon(d)}${n}<span>${h}</span></a>`).join('')).join('')}</dialog><dialog id="rep" aria-label="Reportar"></dialog>`;
   const $ = s => root.querySelector(s),
     panel = $('#aj'),
     abre = $('#abre'),
     dialog = $('dialog');
   document.body.prepend(host);
+
+  // Idioma: queda en una cookie, porque es el servidor el que elige qué versión de cada página manda.
+  $('#idioma').onclick = e => {
+    const k = e.target.dataset.idioma;
+    if (!k || k === window.ChessJourney.idioma) return;
+    document.cookie = 'cj-idioma=' + k + ';path=/;max-age=31536000;samesite=lax';
+    location.reload();
+  };
 
   // La sección en la que estás.
   function marcar() {

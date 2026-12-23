@@ -264,8 +264,20 @@ var mimes = map[string]string{
 	".webmanifest": "application/manifest+json",
 }
 
+// El idioma que eligió la persona o, si no eligió, el primero de su navegador: español o, para cualquier otro, inglés.
+func idioma(r *http.Request) string {
+	if c, err := r.Cookie("cj-idioma"); err == nil && (c.Value == "es" || c.Value == "en") {
+		return c.Value
+	}
+	if a := strings.ToLower(strings.TrimSpace(r.Header.Get("Accept-Language"))); a != "" && !strings.HasPrefix(a, "es") {
+		return "en"
+	}
+	return "es"
+}
+
 func handleStatic(w http.ResponseWriter, r *http.Request) {
 	p := path.Clean("/" + r.URL.Path)
+	en := idioma(r) == "en"
 	f := filepath.Join(appDir, filepath.FromSlash(p))
 	st, err := os.Stat(f)
 	if err == nil && st.IsDir() {
@@ -291,6 +303,18 @@ func handleStatic(w http.ResponseWriter, r *http.Request) {
 		http.NotFound(w, r)
 		return
 	}
+	// app-en tiene solo los archivos que cambian en inglés (dev/idiomas/armar.cjs).
+	if en {
+		if rel, e := filepath.Rel(appDir, f); e == nil {
+			alt := filepath.Join(appDir+"-en", rel)
+			if s2, e2 := os.Stat(alt); e2 == nil && !s2.IsDir() {
+				f, st = alt, s2
+			}
+		}
+	}
+	// La misma dirección da una versión u otra: la etiqueta evita que el navegador se quede con la del otro idioma.
+	w.Header().Set("Vary", "Cookie, Accept-Language")
+	w.Header().Set("ETag", fmt.Sprintf(`"%t-%x-%x"`, en, st.ModTime().UnixNano(), st.Size()))
 	if m, ok := mimes[strings.ToLower(filepath.Ext(f))]; ok {
 		w.Header().Set("Content-Type", m)
 	}

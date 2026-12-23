@@ -22,9 +22,20 @@ Nada de esta carpeta hace falta para usar Chess Journey. Es para mantenerlo.
   `python3 dev/puzzles/filtrar.py lichess_db_puzzle.csv.zst app/tools/blunder/positions.json app/tools/puzzles/puzzles.json`
 - `puzzles/arranque.py` arma las posiciones de quien todavía no tiene errores propios (Tu jugada, Detectar amenazas, Resistir), con `puzzles.json`.
 - `versiones.cjs`: se corre después de tocar cualquier js o css de `../app/`: `node dev/versiones.cjs`.
+  Reescribe el `?v=` de cada página con el hash del archivo, para que el navegador no use una versión vieja, y rehace la versión en inglés.
 - `nombre.cjs`: cambia el nombre visible de la app en todos lados: `node dev/nombre.cjs "Nuevo nombre"`.
-  Reescribe el `?v=` de cada página con el hash del archivo, para que el navegador no use una versión vieja.
 - `pruebas/`: pruebas de Node (ver abajo). `cd dev/servidor && go test ./...` prueba el servidor.
+
+## Los dos idiomas
+
+- `../app/` está en español y es lo único que se edita. `../app-en/` se genera: tiene solo los archivos que cambian en inglés.
+- Las traducciones están en `idiomas/en.json`: `textos` vale para todas las páginas, `archivos` para una sola
+  (`texto@2` es la segunda vez que aparece) e `igual` lista lo que no cambia. En los textos con datos, `{0}`, `{1}`... marcan dónde va cada dato.
+- Al agregar o cambiar un texto: `node dev/idiomas/armar.cjs --faltan` muestra lo que no tiene traducción, se suma a `en.json`
+  y después se corre `node dev/versiones.cjs`. `--sobran` muestra traducciones que ya no se usan. `pruebas/syntax.test.cjs` avisa si falta algo.
+  Las palabras sueltas sin tilde no se detectan solas: conviene mirar la página en inglés.
+- `node dev/idiomas/aperturas.cjs` traduce los nombres de aperturas. Solo hace falta si cambian los de `../app/`.
+- En un script, el idioma actual es `ChessJourney.idioma` (`es` o `en`).
 
 ## Qué no va en git
 

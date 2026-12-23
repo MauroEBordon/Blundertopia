@@ -59,9 +59,9 @@ async function abrir() {
 }
 
 // ---------- partidas nuevas ----------
-// Medir una partida lleva unos 50 ms, así que lo medido queda guardado en este navegador. La firma cambia si se vuelve a analizar.
+// Medir una partida lleva unos 50 ms, así que lo medido queda guardado en este navegador. La firma cambia si se vuelve a analizar o si cambiás de idioma (guarda el nombre de la apertura).
 const MEDIDA = 1;
-const firma = g => [MEDIDA, g.res, g.engine || '', g.pos ? g.pos.length + ':' + g.pos.reduce((s, p) => (s * 31 + (p?.e ?? 7)) | 0, 0) : '', g.spent?.length || 0, g.tc?.join() || g.clock || ''].join('|');
+const firma = g => [MEDIDA, ChessJourney.idioma, g.res, g.engine || '', g.pos ? g.pos.length + ':' + g.pos.reduce((s, p) => (s * 31 + (p?.e ?? 7)) | 0, 0) : '', g.spent?.length || 0, g.tc?.join() || g.clock || ''].join('|');
 const almacen = () =>
   new Promise((ok, no) => {
     const r = indexedDB.open('chess-journey', 1);

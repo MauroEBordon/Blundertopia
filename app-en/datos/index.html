@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Data · Chess Journey</title>
+<link rel="stylesheet" href="/local/fonts/plex.css?v=30fadd6752">
+<script src="/local/shim.js?v=5fa0816145" data-ns="datos" data-tool="datos"></script><script src="/local/dia.js?v=22490bbb8c"></script>
+<style>
+:root{--bg:#141815;--card:#1d221d;--ink:#e6dfd0;--mut:#aaaa9e;--line:#39413a;--acc:#6eb4a4;--good:#6eb4a4;--bad:#d26f55;color-scheme:dark}
+
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 IBM Plex Sans,system-ui,sans-serif}
+main{max-width:820px;margin:0 auto;padding:20px 16px 60px}
+h1{font-size:28px;margin:0 0 4px}h2{font-size:18px;margin:0 0 6px}p{margin:6px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:16px;margin:12px 0}
+button,.btn{font:600 14px IBM Plex Sans,system-ui;padding:9px 14px;border-radius:6px;border:0;background:var(--acc);color:var(--cj-acc-ink);cursor:pointer;text-decoration:none;display:inline-block}
+button.sec{background:transparent;color:var(--ink);border:1px solid var(--line)}
+button:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.mut{color:var(--mut);font-size:13px}
+pre{background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px;font-size:12px;white-space:pre-wrap;max-height:220px;overflow:auto}
+code{background:var(--bg);padding:1px 5px;border-radius:4px}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:4px 6px;border-bottom:1px solid var(--line)}td.n,th.n{text-align:right}
+img.qr{background:#fff;padding:8px;border-radius:8px;width:200px;height:200px}
+a{color:var(--acc)}
+</style>
+<style id="cj-theme">
+/* Chess Journey design system, style A "Sala de análisis".
+   Source of truth: /mnt/project-files/shared/theme.css. shared/restyle.py inlines it into every tool
+   between the cj-theme markers and recolours each tool's own CSS to these tokens. */
+:root{color-scheme:dark;
+--cj-bg:#141815;--cj-panel:#1d221d;--cj-panel2:#29302a;--cj-line:#39413a;--cj-line2:#4a544b;
+--cj-ink:#e6dfd0;--cj-soft:#c9c4b6;--cj-mute:#aaaa9e;
+--cj-acc:#6eb4a4;--cj-acc-ink:#251b05;--cj-acc-soft:#6eb4a433;
+--cj-good:#6eb4a4;--cj-warn:#dacc87;--cj-bad:#d26f55;--cj-info:#6496ca;
+--cj-sq-l:#dfe4e8;--cj-sq-d:#7b8e9b;
+--cj-sans:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+--cj-mono:'IBM Plex Mono',ui-monospace,'Cascadia Mono',Consolas,monospace;
+--cj-r:6px;--cj-ease:cubic-bezier(.2,.7,.2,1)}
+[hidden]{display:none!important}
+html{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;-webkit-tap-highlight-color:transparent}
+body{font-family:var(--cj-sans);font-feature-settings:"ss02"}
+:where(button,input,select,textarea){font-family:inherit}
+:where(h1,h2,h3){letter-spacing:-.015em}
+:where(code,kbd,samp,.mono,.san,.moves,.pgn,.fen){font-family:var(--cj-mono)}
+:where(button,a,input,select,textarea,summary,label){transition:background-color .16s var(--cj-ease),border-color .16s var(--cj-ease),color .16s var(--cj-ease),box-shadow .16s var(--cj-ease),opacity .16s var(--cj-ease),transform .09s var(--cj-ease),filter .16s var(--cj-ease)}
+:where(button:not(:disabled)):active{transform:translateY(1px)}
+:where(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),select,textarea){background-color:var(--cj-panel2);color:var(--cj-ink);border:1px solid var(--cj-line);border-radius:var(--cj-r)}
+:where(input,select,textarea):focus{border-color:var(--cj-acc);outline:none;box-shadow:0 0 0 3px var(--cj-acc-soft)}
+:focus-visible{outline:2px solid var(--cj-acc)!important;outline-offset:2px}
+input[type=checkbox],input[type=radio],input[type=range],progress{accent-color:var(--cj-acc)}
+::placeholder{color:var(--cj-mute);opacity:1}
+::selection{background:#6eb4a455;color:#fff}
+*{scrollbar-color:var(--cj-line2) transparent;scrollbar-width:thin}
+.cb-toast{font-family:var(--cj-sans)!important;background:#141815ee!important;color:var(--cj-ink)!important;border:1px solid var(--cj-line2)!important;border-radius:var(--cj-r)!important}
+.cb-hover{box-shadow:inset 0 0 0 3px #6eb4a4cc!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:0s!important;animation-duration:0s!important}}
+</style>
+<link rel="stylesheet" href="/local/v2.css?v=680ea463d6"><script defer src="/local/ink.js?v=a32ca9f3f0"></script><script defer src="/local/directory.js?v=a325ffe41e"></script><script defer src="/local/v2.js?v=79652de48f"></script></head>
+<body>
+<main>
+<h1>Data and backups</h1>
+<p class="mut" id="where"></p>
+
+<div class="card" id="copies" hidden>
+  <h2>Automatic backups</h2>
+  <p>Every day you use the app, a copy of your progress is saved in <code>data/copias</code>. The last 14 are kept.</p>
+  <div id="copyList"></div><p class="mut" id="copyMsg" role="status"></p>
+</div>
+
+<div class="card">
+  <h2>Export and import</h2>
+  <p>Export downloads all your progress in a single file. Use it to move to another computer or to keep a copy elsewhere.</p>
+  <div class="row"><button id="exp">Export everything</button><label class="btn" style="background:transparent;color:var(--ink);border:1px solid var(--line)">Import file…<input type="file" id="imp" accept=".json,application/json" hidden></label><span class="mut" id="impst"></span></div>
+</div>
+
+<div class="card">
+  <h2>How you've been using each tool</h2>
+  <p class="mut">Saved in <code>data/usage.jsonl</code> (only on your computer). Active minutes = with the tab in view and doing something.</p>
+  <div id="usage">Loading…</div>
+</div>
+
+<div class="card" id="phone">
+  <h2>Open on your phone</h2>
+  <div id="lanbox"></div>
+  <p><b>With Tailscale (recommended, also works away from home):</b> install Tailscale on your computer and phone with the same account, and on the computer run <code>tailscale serve --bg <span id="tsport">38641</span></code> in PowerShell. It shows you an address <code>https://…ts.net</code> that only your devices can open. Save it as a bookmark on your phone.</p>
+  <p class="mut">Progress is saved on the computer, so phone and computer see the same thing. The computer has to be on with Chess Journey open.</p>
+</div>
+
+<div class="card">
+  <h2>Full game archive</h2>
+  <p>New games arrive on their own in <a href="/tools/review/">Analyze games</a>. This button downloads your whole Lichess history (<span id="acc1"></span> and <span id="acc2"></span>) and Chess.com history (<span id="acc3"></span>) as PGN to <code>data/games</code>. It takes a minute or two.</p>
+  <div class="row"><button id="upd" class="sec">Download history</button><span class="mut" id="arch"></span></div>
+  <pre id="updlog" hidden></pre>
+</div>
+
+<div class="card">
+  <h2>Turn off</h2>
+  <p class="mut">Closes the app on this computer. To open it again, open <code>Chess Journey.exe</code>.</p>
+  <div class="row"><button class="sec" id="quit">Turn off Chess Journey</button></div>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const TOOLS={coachv2:'Start',secciones:'Games and stats',warmupv2:'Play Maia',tilt:'Mental check',clean20:'Clean 20',openings:'Your repertoire',aperturas:'Openings and exam',ajustes:'Settings',blunder:'Fix your moves',vision:'Spot threats',endgames:'My endgames',defend:'Hold on',puzzles:'Tactics puzzles',review:'Analysis',hub:'Old session',warmup:'Old warm-up',stats:'Old stats'};
+async function info(){
+  try{const i=await (await fetch('/api/info',{cache:'no-store'})).json();
+    $('where').textContent=i.dataDir?`Your data is in ${i.dataDir}`:'';
+    const a=i.accounts||{};$('acc1').textContent=a.lichess||'';$('acc2').textContent=a.lichess_old||'';$('acc3').textContent=a.chesscom||'';
+    const ar=i.archive||{};const ks=Object.keys(ar);$('arch').textContent=ks.length?'Last time: '+new Date(Math.max(...ks.map(k=>+new Date(ar[k].updated)))).toLocaleString('en-GB'):'Not downloaded yet.';
+    $('tsport').textContent=i.port;
+    const lb=$('lanbox');
+    if(i.lanUrls&&i.lanUrls.length){lb.innerHTML=`<p><b>Same home wifi:</b> scan this code with your phone (it carries a key so nobody else on the network gets in).</p>`+i.lanUrls.map(u=>`<div class="row"><img class="qr" alt="QR code" src="/api/qr?text=${encodeURIComponent(u)}"><code style="word-break:break-all">${esc(u)}</code></div>`).join('')}
+    else if(!i.lan&&(location.hostname==='localhost'||location.hostname==='127.0.0.1')){lb.innerHTML=`<p><b>Same home wifi:</b> turn on access and scan the code with your phone. If Windows asks, allow it only on private networks. It stays on until you turn the app off.</p><div class="row"><button id="wifi">Turn on over wifi</button><span id="wifiMsg" class="mut"></span></div>`;
+      $('wifi').onclick=async()=>{const r=await fetch('/api/wifi',{method:'POST'});if(r.ok)location.reload();else $('wifiMsg').textContent=r.status===503?await r.text():'Close the app and open it again to use this option.'}}
+    else lb.innerHTML='';
+  }catch(e){$('where').textContent='I can\'t find the local server. Is it open?'}
+}
+info();
+async function copies(){
+  try{const r=await fetch('/api/copias',{cache:'no-store'});if(!r.ok)return;const list=await r.json();$('copies').hidden=false;
+    $('copyList').innerHTML=list.length?`<table>${list.map(c=>`<tr><td>${new Date(c.at).toLocaleString('en-GB',{weekday:'long',day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}${c.name.startsWith('antes')?' · before restoring':''}</td><td class="n">${c.docs} records</td><td class="n"><button class="sec" data-copy="${esc(c.name)}">Restore</button></td></tr>`).join('')}</table>`:'<p class="mut">The first one is saved the next time you practice.</p>';
+  }catch(e){}
+}
+copies();
+$('copyList').onclick=async e=>{const b=e.target.closest('[data-copy]');if(!b)return;
+  // Dos toques: el primero pide confirmación en el mismo botón.
+  if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Go back to this copy?';setTimeout(()=>{delete b.dataset.sure;b.textContent='Restore'},5000);return}
+  const r=await fetch('/api/copias?name='+encodeURIComponent(b.dataset.copy),{method:'POST'});
+  if(!r.ok){$('copyMsg').textContent='Couldn\'t restore: '+await r.text();return}
+  // El navegador guarda su propia copia de trabajo: se borra para que no vuelva a subir lo nuevo.
+  for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(LS_KEYS(k)&&!k.startsWith("cj-"))localStorage.removeItem(k)}
+  await copies();$('copyMsg').textContent='Done. You\'re back to that copy; what you had before was saved in the list.';
+};
+// update archive
+let poll=null;
+async function upd(start){const r=await fetch('/api/update-archive',{method:start?'POST':'GET'});const s=await r.json();$('updlog').hidden=!s.log||!s.log.length;$('updlog').textContent=(s.log||[]).join('\n');$('upd').disabled=s.busy;
+  if(s.busy){clearTimeout(poll);poll=setTimeout(()=>upd(false),1500)}else if(start===false&&s.log&&s.log.length)info()}
+$('upd').onclick=()=>upd(true);upd(false);
+// export
+const LS_KEYS=k=>/^(ldb:|hub-|blunder-replay|c20|defend|eg-|tilt-v1|vision-|cj-|rc-|pz-|rep-trainer|warmup1|scoresheet)/.test(k);
+$('exp').onclick=async()=>{const ex=await (await fetch('/api/export',{cache:'no-store'})).json();const loc={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(LS_KEYS(k)&&!k.startsWith('ldb:'))loc[k]=localStorage.getItem(k)}
+  ex.browser={device:navigator.userAgent,localStorage:loc};
+  const b=new Blob([JSON.stringify(ex,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='chess-journey-datos-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)};
+$('imp').onchange=async e=>{const f=e.target.files[0];if(!f)return;$('impst').textContent='Importing…';
+  try{const t=await f.text();const j=JSON.parse(t);const r=await fetch('/api/import',{method:'POST',body:t});if(!r.ok)throw new Error(await r.text());const s=await r.json();
+    let n=0;if(j.browser&&j.browser.localStorage)for(const [k,v] of Object.entries(j.browser.localStorage)){if(LS_KEYS(k)&&localStorage.getItem(k)===null){localStorage.setItem(k,v);n++}}
+    // drop cached copies so tools reload from the server
+    for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(k&&k.startsWith('ldb:'))localStorage.removeItem(k)}
+    $('impst').textContent=`Done: ${s.docs} progress records, ${s.usage} usage records${n?`, ${n} settings from this browser`:''}.`;loadUsage()}
+  catch(err){$('impst').textContent='Couldn\'t import: '+err.message}e.target.value=''};
+// usage
+async function loadUsage(){try{const ex=await (await fetch('/api/export',{cache:'no-store'})).json();const ev=ex.usage||[];
+  const by={};const since=Date.now()-7*864e5;
+  const tool=t=>by[t]=by[t]||{open:0,moves:0,moves7:0,last:''};
+  for(const e of ev)if(e.ev==='open'){const b=tool(e.tool||'?');b.open++;if(e.at>b.last)b.last=e.at}
+  // Cada visita manda varios registros acumulados: vale el mayor.
+  const per={};for(const e of ev){if(e.ev!=='session')continue;const k=e.tool+'|'+e.start+'|'+e.dev;per[k]=Math.max(per[k]||0,e.moves||0)}
+  for(const [k,n] of Object.entries(per)){const [t,st]=k.split('|'),b=tool(t);b.moves+=n;if(+new Date(st)>since)b.moves7+=n}
+  const rows=Object.entries(by).filter(([t])=>t!=='datos').sort((a,b)=>b[1].moves-a[1].moves||b[1].open-a[1].open);
+  $('usage').innerHTML=rows.length?`<table><tr><th>Tool</th><th class="n">Times opened</th><th class="n">Your moves (7 days)</th><th class="n">Your moves (total)</th><th>Last time</th></tr>${rows.map(([t,b])=>`<tr><td>${esc(TOOLS[t]||t)}</td><td class="n">${b.open}</td><td class="n">${b.moves7||'—'}</td><td class="n">${b.moves||'—'}</td><td>${b.last?new Date(b.last).toLocaleDateString('en-GB'):''}</td></tr>`).join('')}</table>`:'<p class="mut">No usage recorded yet.</p>'}catch(e){$('usage').textContent='Couldn\'t read the usage.'}}
+loadUsage();
+$('quit').onclick=async()=>{if(!confirm('Turn off Chess Journey?'))return;try{await fetch('/api/quit',{method:'POST'})}catch(e){}document.body.innerHTML='<main><h1>Off</h1><p>You can close this tab. To come back, open <code>Chess Journey.exe</code>.</p></main>'};
+</script>
+</body>
+</html>
