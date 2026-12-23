@@ -14,13 +14,13 @@ import (
 //go:embed icono.ico
 var trayIcon []byte
 
-// runTray deja Chess Journey en la bandeja de Windows. Se compila con -H windowsgui: no hay ventana de cmd.
+// runTray deja Blundertopia en la bandeja de Windows. Se compila con -H windowsgui: no hay ventana de cmd.
 func runTray(local string) {
 	systray.Run(func() {
 		systray.SetIcon(trayIcon)
-		systray.SetTitle("Chess Journey")
-		systray.SetTooltip("Chess Journey")
-		open := systray.AddMenuItem("Abrir Chess Journey", "Abrir en el navegador")
+		systray.SetTitle("Blundertopia")
+		systray.SetTooltip("Blundertopia")
+		open := systray.AddMenuItem("Abrir Blundertopia", "Abrir en el navegador")
 		datos := systray.AddMenuItem("Datos, copias y celular", "Abrir la página de datos")
 		systray.AddSeparator()
 		quit := systray.AddMenuItem("Apagar", "Cerrar el servidor local")
@@ -45,7 +45,7 @@ func alert(msg string) {
 	user32 := syscall.NewLazyDLL("user32.dll")
 	box := user32.NewProc("MessageBoxW")
 	t, _ := syscall.UTF16PtrFromString(msg)
-	c, _ := syscall.UTF16PtrFromString("Chess Journey")
+	c, _ := syscall.UTF16PtrFromString("Blundertopia")
 	box.Call(0, uintptr(unsafe.Pointer(t)), uintptr(unsafe.Pointer(c)), 0x30)
 }
 

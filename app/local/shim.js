@@ -1,4 +1,4 @@
-/* Chess Journey local: stands in for the Claude artifact runtime.
+/* Blundertopia local: stands in for the Claude artifact runtime.
  * - window.claude.use('db')      -> documents saved on the local server (data/db.json), cached in localStorage
  * - window.claude.use('desktop') -> only childProcess.exec for `curl` calls, done with fetch()
  * - window.claude.use('sample')  -> null (writing with Claude needs claude.ai)

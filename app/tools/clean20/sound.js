@@ -1,5 +1,5 @@
 /*cj-restyled*/
-/* Chess Journey sound effects. One shared module for every tool with a board.
+/* Blundertopia sound effects. One shared module for every tool with a board.
    Every sound is synthesized in the browser (Web Audio buffers built from sine partials): no audio files,
    nothing copied from any site. Three sets to choose from in the speaker menu: Wood, Clean, Soft.
    Use: <script src="sound.js?v=es4" data-tool="my-tool"></script>, then

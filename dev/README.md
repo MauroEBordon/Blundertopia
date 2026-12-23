@@ -1,10 +1,10 @@
 # Carpeta de desarrollo
 
-Nada de esta carpeta hace falta para usar Chess Journey. Es para mantenerlo.
+Nada de esta carpeta hace falta para usar Blundertopia. Es para mantenerlo.
 
 - `../app/` es la app web, la única fuente. Se edita ahí directamente.
-- `servidor/` es el código Go de `Chess Journey.exe`. Para compilarlo para Windows:
-  `GOOS=windows GOARCH=amd64 go build -ldflags "-s -w -H windowsgui" -o "../../Chess Journey.exe" .`
+- `servidor/` es el código Go de `Blundertopia.exe`. Para compilarlo para Windows:
+  `GOOS=windows GOARCH=amd64 go build -ldflags "-s -w -H windowsgui" -o "../../Blundertopia.exe" .`
   (`-H windowsgui` evita la ventana de cmd; el ícono de la bandeja sale de `tray_windows.go` e `icono.ico`.)
 - `archivo/` arma lo que usan Partidas, Estadísticas y Aperturas con un archivo grande de partidas (en esta copia va vacío):
   - `USUARIOS=usuario1,usuario2 node dev/archivo/armar.cjs lichess_all.pgn chesscom_all.pgn evals.jsonl` → `../app/secciones/archivo.json.gz` y `jugadas.bin.gz`.

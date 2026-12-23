@@ -26,7 +26,7 @@ function cambiar(ns, d, f) {
       $('#nosave')?.remove();
     } catch (e) {
       console.error(e);
-      if (!$('#nosave')) document.body.insertAdjacentHTML('beforeend', '<p id="nosave" role="alert">Couldn\'t save. Check that Chess Journey is still open.</p>');
+      if (!$('#nosave')) document.body.insertAdjacentHTML('beforeend', '<p id="nosave" role="alert">Couldn\'t save. Check that Blundertopia is still open.</p>');
     }
   });
 }

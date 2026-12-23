@@ -1,4 +1,4 @@
-/* Chess Journey shared board layer (board.js). One approach for every board tool.
+/* Blundertopia shared board layer (board.js). One approach for every board tool.
  *
  * CB.patch(boardEl, html)
  *   Use instead of `boardEl.innerHTML = html`. The tool keeps building its 64 squares as HTML; patch updates
