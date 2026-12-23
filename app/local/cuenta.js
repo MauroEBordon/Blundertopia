@@ -29,7 +29,7 @@
   if (!estado.activo) return;
   if (!estado.cuenta) {
     const vencida = await nube.cuenta();
-    caja(`<p>Opcional: guarda tu progreso y lo lleva a tus otros dispositivos.</p><a class="btn entrar" href="/cuenta/entrar?volver=${encodeURIComponent(location.pathname)}">${G}<span>Entrar con Google</span></a> ${PRIVACIDAD}`,
+    caja(`<p>Opcional: guarda tu progreso y lo lleva a tus otros dispositivos.</p><div class="row"><a class="btn entrar" style="display:inline-flex;align-items:center;gap:10px;background:transparent;color:var(--cj-ink);border:1px solid var(--cj-line2)" href="/cuenta/entrar?volver=${encodeURIComponent(location.pathname)}">${G}<span>Entrar con Google</span></a> ${PRIVACIDAD}</div>`,
       q === 'error' ? 'No se pudo entrar. Probá de nuevo.' : vencida ? 'Entrá de nuevo para seguir sincronizando.' : '');
     return;
   }
