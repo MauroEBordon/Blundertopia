@@ -9,6 +9,15 @@
     ['entrenar', 'Entrenar', '/secciones/#entrenar'],
     ['estadisticas', 'Estadísticas', '/secciones/#est-resumen'],
   ];
+  // En el celular las secciones van abajo, con ícono y nombre corto.
+  const CEL = {
+    inicio: ['Inicio', 'M4 11 12 4l8 7v9h-5v-6H9v6H4Z'],
+    jugar: ['Jugar', 'M4 21h16M6 18h12M7 15c1-3 7-3 6-7l-6 4-3-2 5-6 1-2 2 2c6 0 7 6 6 11H7Z M10 6h.3'],
+    partidas: ['Partidas', 'M8 6h12M8 12h12M8 18h12M4 6h.2M4 12h.2M4 18h.2'],
+    aperturas: ['Aperturas', 'M12 6Q8 3 2 5v14q6-2 10 1 4-3 10-1V5Q16 3 12 6Zm0 0v14M5 9h4m-4 4h3'],
+    entrenar: ['Entrenar', 'M4 4h7v4a2 2 0 1 0 4 0V4h5v7h-4a2 2 0 1 0 0 4h4v5h-7v-4a2 2 0 1 0-4 0v4H4Z'],
+    estadisticas: ['Stats', 'M4 20h16M6 16v-5M11 16V6M16 16V9M20 16v-3'],
+  };
   const DE = { warmup: 'jugar', clean20: 'jugar', defend: 'jugar', 'tilt-guard': 'jugar', review: 'partidas', openings: 'aperturas', blunder: 'entrenar', vision: 'entrenar', puzzles: 'entrenar', endgames: 'entrenar' };
   const TABL = [
     ['salvia', 'Salvia', '#d8d2bc', '#72907f'],
@@ -78,14 +87,33 @@
  #rep li span{white-space:pre-wrap;overflow-wrap:anywhere}
  #rep li small{color:#aaaa9e;font-size:14px;grid-column:1}
  #rep li small b{color:#7fb8a8;font-weight:500}
+ nav>a[data-k] :is(svg,small),#volver{display:none}
+ @media(max-width:760px){
+  nav{height:54px;padding:0 8px 0 16px;gap:0}
+  nav>a.marca{font-size:23px;gap:8px;margin:0;white-space:nowrap}
+  .marca svg{width:27px;height:27px}
+  #idioma button{min-height:44px;min-width:40px}
+  #reporta{display:none}
+  #abre{border:0;min-height:44px;padding:0 10px;color:#aaaa9e}
+  #aj{right:0;left:0;width:auto;top:54px;max-height:calc(100svh - 54px);overflow:auto}
+  nav>a[data-k]{position:fixed;z-index:90;bottom:0;left:calc(var(--i)*100%/6);width:calc(100%/6 + 1px);height:calc(60px + env(safe-area-inset-bottom));margin:0;padding:8px 0 0;background:#1d221d;border:0;border-top:1px solid #39413a;display:grid;justify-items:center;align-content:start;gap:2px}
+  nav>a[data-k] svg{display:block;width:24px;height:24px}
+  nav>a[data-k] small{display:block;font-size:12px;line-height:1.3}
+  nav>a[data-k] span{display:none}
+  nav>a[aria-current]{color:#e6be72}
+  /* Adentro de una herramienta la barra se va: queda el tablero y una flecha para volver. */
+  :host([data-en=herramienta]) :is(nav>a[data-k],nav>a.marca,#idioma){display:none}
+  :host([data-en=herramienta]) #volver{display:flex;align-items:center;gap:6px;margin:0 auto 0 -8px;padding:0 10px 0 0;min-height:44px;border:0;color:#e6dfd0}
+ }
  @media(prefers-reduced-motion:no-preference){dialog[open]{animation:enter .16s ease-out}@keyframes enter{from{opacity:0;transform:translateY(8px)}}}
- </style><nav aria-label="Secciones"><a class="marca" href="/">${icon('M4 21h16M6 18h12M7 15c1-3 7-3 6-7l-6 4-3-2 5-6 1-2 2 2c6 0 7 6 6 11H7Z M10 6h.3')}<span>${window.journeySitio.nombre.replace(/ (\S+)$/, ' <em>$1</em>')}</span></a>${NAV.map(([k, n, u]) => `<a data-k="${k}" href="${u}">${n}</a>`).join('')}<div id="idioma" role="group" aria-label="Idioma">${[['es', 'ES', 'Español'], ['en', 'EN', 'English']].map(([k, n, t]) => `<button lang="${k}" data-idioma="${k}" title="${t}" aria-label="${t}" aria-pressed="${k === window.ChessJourney.idioma}">${n}</button>`).join('')}</div><button id="reporta" title="Anotar algo que anda mal o que querés cambiar">Reportar</button><button id="abre" aria-expanded="false">Ajustes</button><div id="aj" hidden></div></nav>
+ </style><nav aria-label="Secciones"><a id="volver" href="/">${icon('M15 5l-7 7 7 7')}<span></span></a><a class="marca" href="/">${icon('M4 21h16M6 18h12M7 15c1-3 7-3 6-7l-6 4-3-2 5-6 1-2 2 2c6 0 7 6 6 11H7Z M10 6h.3')}<span>${window.journeySitio.nombre.replace(/ (\S+)$/, ' <em>$1</em>')}</span></a>${NAV.map(([k, n, u]) => `<a data-k="${k}" href="${u}" aria-label="${n}">${icon(CEL[k][1])}<span>${n}</span><small>${CEL[k][0]}</small></a>`).join('')}<div id="idioma" role="group" aria-label="Idioma">${[['es', 'ES', 'Español'], ['en', 'EN', 'English']].map(([k, n, t]) => `<button lang="${k}" data-idioma="${k}" title="${t}" aria-label="${t}" aria-pressed="${k === window.ChessJourney.idioma}">${n}</button>`).join('')}</div><button id="reporta" title="Anotar algo que anda mal o que querés cambiar">Reportar</button><button id="abre" aria-expanded="false">Ajustes</button><div id="aj" hidden></div></nav>
  <dialog aria-label="Todas las herramientas">${window.journeyTools.map(([g, L]) => `<h3>${g}</h3>` + L.map(([n, u, h, d]) => `<a href="${u}">${icon(d)}${n}<span>${h}</span></a>`).join('')).join('')}</dialog><dialog id="rep" aria-label="Reportar"></dialog>`;
   const $ = s => root.querySelector(s),
     panel = $('#aj'),
     abre = $('#abre'),
     dialog = $('dialog');
   document.body.prepend(host);
+  root.querySelectorAll('nav>a[data-k]').forEach((a, i) => a.style.setProperty('--i', i));
 
   // Idioma: queda en una cookie, porque es el servidor el que elige qué versión de cada página manda.
   $('#idioma').onclick = e => {
@@ -100,6 +128,10 @@
     const t = location.pathname.match(/^\/tools\/([\w-]+)/)?.[1],
       h = location.hash.slice(1),
       k = t ? DE[t] : location.pathname.startsWith('/secciones') ? (/^est/.test(h) ? 'estadisticas' : /^ap/.test(h) ? 'aperturas' : h || 'partidas') : location.pathname === '/' || location.pathname === '/index.html' ? 'inicio' : '';
+    const sec = t && NAV.find(x => x[0] === k);
+    host.dataset.en = sec ? 'herramienta' : '';
+    document.documentElement.style.setProperty('--barra', sec ? '0px' : '60px');
+    if (sec) $('#volver').href = sec[2], $('#volver span').textContent = sec[1];
     for (const a of root.querySelectorAll('nav>a[data-k]'))
       if (a.dataset.k === k) a.setAttribute('aria-current', 'page');
       else a.removeAttribute('aria-current');
@@ -116,7 +148,7 @@
     panel.innerHTML = `<button data-si="coord"><span>Coordenadas</span><b>${si('coord')}</b></button><button data-si="desliza"><span>Piezas que se deslizan</span><b>${si('desliza')}</b></button>
  <div class="tabl"><small>Tablero</small>${TABL.map(([k, n, a, b]) => `<button data-tabl="${k}" aria-pressed="${k === actual}"><i style="background:${a}"></i><i style="background:${b}"></i><b>${n}</b></button>`).join('')}</div>
  ${s ? `<div class="son"><small>Sonido</small><input type="range" min="0" max="100" step="5" value="${s.muted ? 0 : Math.round(s.volume * 100)}" aria-label="Volumen"><p>${s.sets.map((k, i) => `<button data-son="${k}" aria-pressed="${k === s.set}">${s.setNames[i]}</button>`).join('')}</p></div>` : ''}
- <a href="/tools/tilt-guard/">Pausa mental</a><a href="/datos/">Datos y copias</a><a href="/creditos/">Créditos y licencias</a><button data-todas><span>Todas las herramientas</span><small>K</small></button>`;
+ <a href="/tools/tilt-guard/">Pausa mental</a><a href="/datos/">Datos y copias</a><a href="/creditos/">Créditos y licencias</a><button data-todas><span>Todas las herramientas</span><small>K</small></button><button data-reporta>Reportar</button>`;
   }
   function abrir(si) {
     panel.hidden = !si;
@@ -143,6 +175,7 @@
       if (son().muted) son().muted = false;
       ['move', 'capture', 'check'].forEach((n, i) => setTimeout(() => son().play(n), i * 380));
     } else if ('todas' in d) return abrir(false), todas();
+    else if ('reporta' in d) return $('#reporta').onclick();
     pintar();
     panel.querySelector(d.si ? `[data-si=${d.si}]` : d.tabl ? `[data-tabl=${d.tabl}]` : `[data-son=${d.son}]`).focus();
   };
