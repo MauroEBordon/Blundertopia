@@ -188,7 +188,7 @@ window.journeyGuia = (() => {
   }
   function abrir(porSuCuenta = false) {
     const k = clave();
-    if (!k || dialog.open) return;
+    if (!k || dialog.open || document.querySelector('#carga')) return;
     L = PASOS[k].filter(([s]) => busca(s));
     if (!L.length) return;
     i = 0;
@@ -224,7 +224,7 @@ window.journeyGuia = (() => {
       const k = clave();
       if (++n > 25 || (k && (CALLADAS.test(k) || vistas().includes(k))) || vistas().includes('ninguna')) return clearInterval(reloj);
       // En una partida corre el reloj: ahí no se abre sola.
-      if (n < 3 || !k || !busca(PASOS[k][0][0]) || document.hidden || document.querySelector('dialog[open]') || busca('body[data-studio] #play')) return;
+      if (n < 3 || !k || !busca(PASOS[k][0][0]) || document.hidden || document.querySelector('#carga') || document.querySelector('dialog[open]') || busca('body[data-studio] #play')) return;
       clearInterval(reloj);
       abrir(true);
     }, 400);

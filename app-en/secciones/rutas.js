@@ -1,5 +1,6 @@
 /* ---------- Rutas ---------- */
 function ruta() {
+  if ($('#carga')) return; // todavía no abrieron las partidas: al terminar se dibuja la sección elegida
   const h = location.hash.slice(1) || 'partidas';
   T = null;
   let v = h;
@@ -37,7 +38,7 @@ document.addEventListener('keydown', e => {
 // Que nunca quede esperando sin decir nada. Si después abre, el cartel se va solo.
 setTimeout(() => {
   const c = $('#carga');
-  if (c) c.textContent = 'This is taking longer than usual. If it stays like this, close this tab and open Blundertopia in a new one.';
+  if (c) c.textContent = 'This is taking longer than usual. If it stays like this, quit Safari (or the browser you use) completely and come back.';
 }, 12000);
 Promise.all([abrir(), abrirProgreso()])
   .then(() => {
