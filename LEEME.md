@@ -1,9 +1,9 @@
 # Copia para publicar
 
-Copia separada de la app local, sin datos personales y con historial propio. Todavía no tiene nombre ni licencia elegidos.
+Copia separada de la app local, sin datos personales y con historial propio. Licencia: AGPL-3.0 o posterior (`LICENSE`). El nombre es provisorio: se cambia con `node dev/nombre.cjs "Nuevo nombre"`.
 
 - `app/`: la app web. `dev/`: servidor local, pruebas y herramientas (ver `dev/README.md`).
-- `CREDITOS.md` y `licencias/`: componentes de terceros.
+- `CREDITOS.md`, `app/licencias/` y `app/creditos/`: componentes de terceros.
 
 Para probarla: `cd dev/servidor && go build -o ../../servidor-local . && cd ../.. && ./servidor-local -no-browser` y abrir http://localhost:38641.
 Los usuarios de Lichess y Chess.com van en `data/config.json` (`lichess`, `lichess_old`, `chesscom`), hasta que exista el inicio de sesión.

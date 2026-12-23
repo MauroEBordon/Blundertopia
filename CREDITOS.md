@@ -1,6 +1,6 @@
 # Componentes de terceros
 
-Revisado el 23/12/2026. Los textos completos están en `licencias/`. No es asesoramiento legal.
+Revisado el 23/12/2026. Los textos completos están en `app/licencias/` y la app los muestra en `/creditos/` (`app/creditos/index.html`): si cambia algo acá, cambialo también ahí. No es asesoramiento legal.
 
 | Qué | Dónde está | Licencia | Qué pide |
 |---|---|---|---|
@@ -21,9 +21,11 @@ Revisado el 23/12/2026. Los textos completos están en `licencias/`. No es aseso
 
 Los sonidos se generan en el navegador (`app/sound.js`) y no copian los de otros sitios.
 
+## Licencia de la app
+
+AGPL-3.0 o posterior (`LICENSE`). La piden Maia-3 y las medidas basadas en Lichess.
+
 ## Pendiente
 
-- Elegir la licencia de la app. Con Maia-3 y las medidas basadas en Lichess, la opción segura es AGPL-3.0 con el código a la vista.
-- Mostrar estos créditos en una página de la app, con el enlace al código fuente.
+- Poner la dirección del código en `journeySitio.codigo` (`app/local/directory.js`) antes de abrir la app a otras personas.
 - Confirmar el origen del ícono (`app/local/icon.png`, `app/favicon.ico`) y del dibujo de Maia (`app/local/maia.svg`): tienen marca de haber pasado por Claude.
-- Decir en la app que no está afiliada a Lichess ni a Chess.com.
