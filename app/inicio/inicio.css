@@ -263,3 +263,34 @@ figure {
   flex-basis: 100%;
   margin: 0;
 }
+/* En el celular: un sitio por renglón, con el nombre y el usuario en la misma línea, y el botón entero abajo. */
+@media (max-width: 760px) {
+  .cuentas {
+    display: grid;
+    gap: 0;
+  }
+  .cuentas label {
+    display: grid;
+    grid-template-columns: 96px minmax(0, 1fr);
+    align-items: center;
+    background: #1d221d;
+    border: 1px solid #39413a;
+    padding-left: 14px;
+    font-weight: 500;
+  }
+  .cuentas label + label {
+    border-top: 0;
+  }
+  .cuentas label:focus-within {
+    background: #29302a;
+  }
+  .cuentas input {
+    min-height: 52px;
+    margin: 0;
+    background: none;
+    border: 0;
+  }
+  .cuentas .bt {
+    margin: 12px 0 10px;
+  }
+}

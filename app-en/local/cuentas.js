@@ -69,7 +69,7 @@ window.journeyCuentas = (() => {
 
   // Perfil: la lista de cuentas y un campo para sumar otra.
   async function perfil(host) {
-    host.innerHTML = `<ul class="ctas"></ul><form class="cuentas"><select name="sitio" aria-label="Site">${Object.keys(API).map(s => `<option>${s}</option>`).join('')}</select><input name="usuario" aria-label="Username" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="30" placeholder="Your username"><button class="bt">Add account</button><p class="mut" role="status"></p></form>`;
+    host.innerHTML = `<ul class="ctas"></ul><form class="cuentas"><div class="sitios" role="radiogroup" aria-label="Site">${Object.keys(API).map((s, i) => `<label><input type="radio" name="sitio" value="${s}"${i ? '' : ' checked'}><span>${s}</span></label>`).join('')}</div><input name="usuario" aria-label="Username" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="30" placeholder="Your username"><button class="bt">Add account</button><p class="mut" role="status"></p></form>`;
     const [ul, f] = host.children,
       nota = f.querySelector('p'),
       b = f.querySelector('button');
@@ -91,7 +91,7 @@ window.journeyCuentas = (() => {
         .map((c, i) => {
           const n = total[clave(c)] || 0,
             url = c.sitio === 'Lichess' ? 'https://lichess.org/@/' : 'https://www.chess.com/member/';
-          return `<li><span class="mut">${c.sitio}</span><a href="${url + encodeURIComponent(c.usuario)}" target="_blank" rel="noopener">${lim(c.usuario)}</a><span class="mut">${n === 1 ? '1 game' : n + ' games'}</span><button class="lk" data-i="${i}">Remove</button></li>`;
+          return `<li><a href="${url + encodeURIComponent(c.usuario)}" target="_blank" rel="noopener">${lim(c.usuario)}</a><span class="mut">${c.sitio} · ${n === 1 ? '1 game' : n + ' games'}</span><button class="lk" data-i="${i}">Remove</button></li>`;
         })
         .join('');
       if (!nota.textContent) nota.textContent = PRIVADO;
