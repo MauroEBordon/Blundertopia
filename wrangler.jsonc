@@ -8,8 +8,8 @@
     { "pattern": "blundertopia.com", "custom_domain": true },
     { "pattern": "www.blundertopia.com", "custom_domain": true }
   ],
-  // La dirección provisoria (workers.dev) sigue andando por ahora: ahí hay progreso guardado que falta exportar.
-  "workers_dev": true,
+  // Una sola dirección: blundertopia.com. La provisoria (workers.dev) queda apagada.
+  "workers_dev": false,
   "preview_urls": false,
   // Cuentas (opcionales): un objeto con su base por persona. Entrar con Google se activa al cargar en Cloudflare
   // los secretos GOOGLE_ID y GOOGLE_SECRETO; nunca van en este repositorio.
