@@ -26,7 +26,7 @@ function cambiar(ns, d, f) {
       $('#nosave')?.remove();
     } catch (e) {
       console.error(e);
-      if (!$('#nosave')) document.body.insertAdjacentHTML('beforeend', '<p id="nosave" role="alert">Couldn\'t save. Reload the page and try again.</p>');
+      if (!$('#nosave')) document.body.insertAdjacentHTML('beforeend', '<p id="nosave" role="alert">Could not save. Reload the page and try again.</p>');
     }
   });
 }

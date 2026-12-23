@@ -115,7 +115,7 @@ function pintaDia() {
    ],
    ['pre', 'Precisión', '<span>Cada punto es una partida y la línea une el promedio del día</span>', 150],
    ['gra', 'Errores graves por partida', '<span>Promedio del día</span>', 120],
-   ['pro', 'Puntos en tus últimas 20 partidas', '<span>Muestra la tendencia mejor que un día suelto</span>', 130],
+   ['pro', 'Puntos en tus últimas 20 partidas', '<span>Muestra la tendencia mejor que un solo día</span>', 130],
    ...(rat ? [['rti', 'Rating al cerrar el día', `<span>${X(S.dpool)}</span>`, 130]] : []),
  ]
    .map(
@@ -246,7 +246,7 @@ function diaElegido() {
   if (!s) return (e.innerHTML = '');
   const y = S.dia,
     d = new Date((y / 1e4) | 0, (((y / 100) | 0) % 100) - 1, y % 100);
-  e.innerHTML = `<div class="fila" style="justify-content:space-between;margin:26px 0 12px"><h2>${d.getDate()} ${MES[d.getMonth()]} ${d.getFullYear()}, ${s.p + s.e} jugadas</h2><button class="lk" data-k="dia" data-v="${y}">Cerrar</button></div><div class="lst">${s.gs.map(g => filaP(g)).join('') || '<p class="mut">Ese día solo hiciste ejercicios.</p>'}</div>`;
+  e.innerHTML = `<div class="fila" style="justify-content:space-between;margin:26px 0 12px"><h2>${d.getDate()} ${MES[d.getMonth()]} ${d.getFullYear()}, ${s.p + s.e} jugadas</h2><button class="lk" data-k="dia" data-v="${y}">Cerrar</button></div><div class="lst">${s.gs.map(g => filaP(g)).join('') || '<p class="mut">Ese día solo hubo ejercicios.</p>'}</div>`;
 }
 // Qué pasa dentro de un mismo día: la partida número tanto, y la que sigue a una victoria o a una derrota.
 function dentro() {
@@ -289,7 +289,7 @@ ACC.dmas = v => {
   pintaDia();
 };
 function actividad(_, el) {
-  if (!porDia().size) return (el.innerHTML = '<p>Todavía no hay jugadas. Acá vas a ver cuántas hacés cada día.</p>');
+  if (!porDia().size) return (el.innerHTML = '<p>No hay jugadas registradas. Este gráfico muestra la cantidad por día.</p>');
   const m = porDia(),
     K = [...m.keys()].sort((a, b) => a - b),
     tot = d => d.p + d.e,
@@ -315,7 +315,7 @@ function actividad(_, el) {
     return `${d.getDate()} ${MES[d.getMonth()]} ${d.getFullYear()}`;
   };
   if (!m.has(S.dia)) S.dia = null;
-  el.innerHTML = `<div id="dd"></div><div class="g12" style="margin:44px 0">${dentro()}</div><h2 style="margin-bottom:10px">Todas tus jugadas, año por año</h2><p style="max-width:900px">Tu día más activo fue el ${F(mej)}, con ${tot(m.get(mej))} jugadas. Tu racha más larga fue de ${rm} días seguidos, hasta el ${F(ru)}.</p><p class="mut ch" style="margin:10px 0 24px">Cuenta tus jugadas de todos los ritmos. El día empieza a las 5 de la mañana. Tocá un día para ver sus partidas.</p>
+  el.innerHTML = `<div id="dd"></div><div class="g12" style="margin:44px 0">${dentro()}</div><h2 style="margin-bottom:10px">Todas tus jugadas, año por año</h2><p style="max-width:900px">Tu día más activo fue el ${F(mej)}, con ${tot(m.get(mej))} jugadas. Tu racha más larga fue de ${rm} días seguidos, hasta el ${F(ru)}.</p><p class="mut ch" style="margin:10px 0 24px">Incluye las jugadas de todos los ritmos. El día empieza a las 5 de la mañana. Seleccioná un día para ver sus partidas.</p>
  <div class="ano" style="border:0;padding:0"><span></span><div class="meses">${MES.map((x, i) => `<span style="left:${((i * 30.44 + 1) / 371) * 100}%">${x}</span>`).join('')}</div><span></span></div>
  ${A1.map(a => {
    const p = new Date(a, 0, 1),

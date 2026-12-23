@@ -6,7 +6,7 @@
 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Detectar amenazas · Blundertopia</title><meta name="description" content="Entrená la mirada.">
+<title>Detectar amenazas · Blundertopia</title><meta name="description" content="Visión del tablero.">
 <style>
 :root{color-scheme:dark;--bg:#141815;--panel:#141815;--ink:#e6dfd0;--mute:#aaaa9e;--line:#39413a;--wood:#1d221d;--wood2:#1d2328;--cream:#e6dfd0;--sqL:#dfe4e8;--sqD:#7b8e9b;--acc:#6eb4a4;--ok:#6eb4a4;--bad:#d26f55;--miss:#e1a263}
 :root[data-theme=dark]{color-scheme:dark}
@@ -143,7 +143,7 @@ input[type=checkbox],input[type=radio],input[type=range],progress{accent-color:v
 .cb-hover{box-shadow:inset 0 0 0 3px #6eb4a4cc!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:0s!important;animation-duration:0s!important}}
 </style>
-<link rel="stylesheet" href="/local/v2.css?v=f7063e27cd"><script defer src="/local/ink.js?v=a32ca9f3f0"></script><script defer src="/local/directory.js?v=545d06c0fb"></script><script defer src="/local/guia.js?v=936c7ce74b"></script><script defer src="/local/v2.js?v=6b1dcd8020"></script><link rel="stylesheet" href="/local/desktop.css?v=0a48c56ae1">
+<link rel="stylesheet" href="/local/v2.css?v=f7063e27cd"><script defer src="/local/ink.js?v=a32ca9f3f0"></script><script defer src="/local/directory.js?v=45c62821d5"></script><script defer src="/local/guia.js?v=32bb5d595c"></script><script defer src="/local/v2.js?v=2de45dc8c8"></script><link rel="stylesheet" href="/local/desktop.css?v=0a48c56ae1">
 </head>
 <body data-studio="vision">
 <section class="hero"><div class="wrap">
@@ -206,7 +206,7 @@ const DR={
  circuit:{t:"Circuito del día",tab:"Circuito",hash:"circuit"},
  loose:{t:"Piezas sueltas",tab:"Piezas sueltas",hash:"loose",lv:["Tus piezas","Ambos colores","Ambos colores y peones"],par:[12,20,30]},
  cc:{t:"Jaques y capturas",tab:"Jaques y capturas",hash:"checks",lv:["Tuyos","Del rival si tuviera el turno","Ambos colores"],par:[20,25,45]},
- att:{t:"¿Qué atacó?",tab:"Qué atacó",hash:"attack",lv:["Después de la jugada rival","Visualizá la jugada rival"],par:[10,15]},
+ att:{t:"¿Qué atacó?",tab:"Piezas atacadas",hash:"attack",lv:["Después de la jugada rival","Visualizá la jugada rival"],par:[10,15]},
  ex:{t:"Intercambios",tab:"Intercambios",hash:"exchange",lv:["Cualquiera","Casillas con cuatro o más piezas"],par:[15,25]},
  blind:{t:"A ciegas",tab:"A ciegas",hash:"blindfold",lv:["Desde una posición: 2 jugadas","4 jugadas","6 jugadas","8 jugadas","10 jugadas","Desde el inicio: 8 jugadas","12 jugadas","16 jugadas","20 jugadas"],par:[40,50,60,75,90,50,60,75,90]},
  safe:{t:"Chequeo",tab:"Chequeo",hash:"safety",lv:["Posición tras la candidata","Visualizá la jugada candidata"],par:[25,35]},
@@ -356,7 +356,7 @@ function setRound(o){
   const r=score(o.target,[...marked]);const T=new Set(o.target);const c={...(o.cls||{})};
   for(const s of marked)c[s]=T.has(s)?"good":"wrong";for(const s of T)if(!marked.has(s))c[s]="missed";setCls(c);
   record(o.dkey,o.id,r.acc,r.perfect,ms);
-  const head=r.perfect?(o.target.length?`Encontraste las ${o.target.length}`:"Bien, ninguna")+` en ${(ms/1000).toFixed(1).replace(".",",")} s`:`Encontraste ${r.tp} de ${o.target.length}`+(r.fp?`, ${r.fp} incorrectas`:"");
+  const head=r.perfect?(o.target.length?`Encontraste las ${o.target.length}`:"Correcto: ninguna")+` en ${(ms/1000).toFixed(1).replace(".",",")} s`:`Encontraste ${r.tp} de ${o.target.length}`+(r.fp?`, ${r.fp} incorrectas`:"");
   fb(r.perfect,head,(o.explain?o.explain(r):"")+`<p class="par">Verde indica acierto, naranja lo que faltó y rojo lo que sobra.</p>`+nextBtn());bindNext();
  };
  startTimer(o.par);armFlash();
@@ -386,7 +386,7 @@ function moveRound(o){
  $("work").innerHTML=`<div class="par">Elegí la pieza y su destino. Pulsá una jugada para quitarla.</div><div class="chips" id="chips"></div><div class="row"><button class="btn pri" id="doneB">Listo</button><button class="btn" id="clrB">Borrar</button></div>`;
  const m=parse(o.fen);
  const paint=()=>{const c={...(o.cls||{})};if(from)c[from]="from";setCls(c);if(!R.done)arrows([...(o.arrows||[]),...mine.map(k=>[k.slice(0,2),k.slice(2,4),3])]);
-  $("chips").innerHTML=mine.map(k=>`<span class="chip" data-k="${k}">${esc(label(k))}</span>`).join("")||`<span class="par">Todavía no ingresaste jugadas.</span>`};
+  $("chips").innerHTML=mine.map(k=>`<span class="chip" data-k="${k}">${esc(label(k))}</span>`).join("")||`<span class="par">Sin jugadas ingresadas.</span>`};
  const label=k=>{const p=m[k.slice(0,2)];return (p?(p.toLowerCase()==="p"?"":p.toUpperCase()):"")+k.slice(0,2)+"–"+k.slice(2,4)};
  $("chips").onclick=e=>{const c=e.target.closest(".chip");if(!c||R.done)return;mine.splice(mine.indexOf(c.dataset.k),1);paint()};
  R.tap=s=>{if(R.done)return;if(!from){from=s;window.ChessSound&&ChessSound.play("tap")}else if(from===s){from=null}else{const k=from+s;if(!mine.includes(k))mine.push(k);from=null;window.ChessSound&&ChessSound.play("move")}paint()};
@@ -399,7 +399,7 @@ function moveRound(o){
   $("chips").innerHTML=chips;
   arrows([...(o.arrows||[]),...[...T.keys()].filter(k=>!mine.includes(k)).map(k=>[k.slice(0,2),k.slice(2,4),2])]);setCls(o.cls||{});
   if(o.onDone){o.onDone(r,ms);return}
-  const head=r.perfect?(T.size?`Encontraste las ${T.size} en ${(ms/1000).toFixed(1).replace(".",",")} s`:"Bien, no había ninguna"):`Encontraste ${r.tp} de ${T.size}`+(r.fp?`, ${r.fp} incorrectas`:"");
+  const head=r.perfect?(T.size?`Encontraste las ${T.size} en ${(ms/1000).toFixed(1).replace(".",",")} s`:"Correcto: no había ninguna"):`Encontraste ${r.tp} de ${T.size}`+(r.fp?`, ${r.fp} incorrectas`:"");
   fb(r.perfect,head,`<p>${T.size?"En verde, tus aciertos. En naranja, las que faltaron. Las tachadas no son jaques ni capturas.":"No hay jaques ni capturas."}</p>`+(o.after?o.after():"")+nextBtn());bindNext();
  };
  startTimer(o.par);if(!o.noFlash)armFlash();
@@ -505,7 +505,7 @@ function rBlind(lv){
   const q=qs[qi];drawBoard(cp.f,{});blind(true);arrows([]);
   const moveQ=q.k==="cc";const marked=[];let from=null;
   $("ask").innerHTML=`<b>Pregunta ${qi+1} de 3.</b> `+q.ask;
-  $("work").innerHTML=(store.list?`<div class="mvlist par">${ms.map((_,j)=>esc(label(j))).join(" ")}</div>`:"")+(moveQ?`<div class="par">Tocá la casilla de salida y después la de llegada.</div><div class="chips" id="chips"></div>`:`<div class="par" id="cnt">0 marcadas</div>`)+`<div class="row"><button class="btn pri" id="doneB">Listo</button></div>`;
+  $("work").innerHTML=(store.list?`<div class="mvlist par">${ms.map((_,j)=>esc(label(j))).join(" ")}</div>`:"")+(moveQ?`<div class="par">Seleccioná la casilla de salida y luego la de llegada.</div><div class="chips" id="chips"></div>`:`<div class="par" id="cnt">0 marcadas</div>`)+`<div class="row"><button class="btn pri" id="doneB">Listo</button></div>`;
   const keys=moveQ?q.t.map(x=>x[0]):q.t;
   const paint=()=>{const c={};if(moveQ){if(from)c[from]="from";arrows(marked.map(k=>[k.slice(0,2),k.slice(2,4),3]));$("chips").innerHTML=marked.map(k=>`<span class="chip">${k.slice(0,2)}–${k.slice(2,4)}</span>`).join("")}else{for(const s of marked)c[s]="mark";$("cnt").textContent=marked.length+" marcadas"}setCls(c)};
   R.tap=s=>{if(moveQ){if(!from){from=s;window.ChessSound&&ChessSound.play("tap")}else if(from===s)from=null;else{const k=from+s;const ix=marked.indexOf(k);ix<0?marked.push(k):marked.splice(ix,1);from=null;window.ChessSound&&ChessSound.play("move")}}else{const ix=marked.indexOf(s);ix<0?marked.push(s):marked.splice(ix,1);window.ChessSound&&ChessSound.play("tap")}paint()};
@@ -534,14 +534,14 @@ function circuitDone(){
  const best=Math.max(...store.circ.filter(c=>c.n===sc.length).map(c=>c.s));
  window.ChessSound&&setTimeout(()=>ChessSound.end(tot>=best?"win":"end"),350);circ=null;R={done:true};veil(tot+"%",name+(tot>=best?" · tu mejor marca":""));stopTimer();
  $("ask").innerHTML=`${esc(name)} finished: <b>${tot}%</b> over ${sc.length} rounds (${sc.join(" · ")}).`;
- $("work").innerHTML=`<div class="row"><button class="btn pri" id="goB">Repetir circuito</button><button class="btn" id="wB">Calentar · 5 rondas</button></div>`;
+ $("work").innerHTML=`<div class="row"><button class="btn pri" id="goB">Repetir circuito</button><button class="btn" id="wB">Práctica breve · 5 rondas</button></div>`;
  $("goB").onclick=()=>startCircuit(name==="Calentamiento"?WARMUP:CIRCUIT,name);$("wB").onclick=()=>startCircuit(WARMUP,"Calentamiento");clearFb();
 }
 function circuitIntro(){
  R={done:true};circ=null;drawBoard("r1bqkb1r/pppp1ppp/2n2n2/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4",{});orient="w";arrows([]);blind(false);veil();clearFb();
  $("ctl").innerHTML="";$("src").textContent="";$("timer").textContent="";$("par").textContent="";
  $("ask").innerHTML=`Diez posiciones. Unos seis minutos.`;
- $("work").innerHTML=`<div class="row"><button class="btn pri" id="goB">Empezar circuito</button><button class="btn" id="wB">Calentar · 5 rondas</button></div>`;
+ $("work").innerHTML=`<div class="row"><button class="btn pri" id="goB">Empezar circuito</button><button class="btn" id="wB">Práctica breve · 5 rondas</button></div>`;
  $("goB").onclick=()=>startCircuit(CIRCUIT,"Circuito");$("wB").onclick=()=>startCircuit(WARMUP,"Calentamiento");
 }
 
@@ -554,7 +554,7 @@ async function next(){
  else if(drill==="circuit"){circuitIntro();return}
  else{$("dTitle").textContent=DR[d].t;controls(d)}
  for(const n of ["games",...NEED[d]])if(!D[n]){$("ask").textContent="Cargando posiciones…";$("work").innerHTML="";await getJSON(n)}
- if(NEED[d].some(n=>!D[n].length)){$("ask").textContent="Todavía no hay posiciones para este ejercicio.";$("work").innerHTML="";return}
+ if(NEED[d].some(n=>!D[n].length)){$("ask").textContent="No hay posiciones para este ejercicio.";$("work").innerHTML="";return}
  RUN[d](lv);
 }
 function setDrill(d,push){drill=d;circ=null;renderTabs();if(push)history.replaceState(null,"","#"+DR[d].hash);next()}
@@ -574,7 +574,7 @@ function renderStats(){
  renderKpis();$("pHead").parentElement.hidden=!store.log.length;
  $("hist").hidden=$("histNote").hidden=$("hist").previousElementSibling.hidden=!store.circ.length;
  const rows=[];for(const d of ORDER.slice(1))DR[d].lv.forEach((l,i)=>{const k=d+"-"+i,L=store.log.filter(x=>x.k===k).slice(-30);if(L.length)rows.push({n:DR[d].t+(DR[d].lv.length>1?": "+l:""),p:Math.round(100*L.filter(x=>x.ok).length/L.length),c:L.length,ms:L.reduce((a,x)=>a+x.ms,0)/L.length})});
- $("bars").innerHTML=rows.length?rows.sort((a,b)=>a.p-b.p).map(r=>`<div class="bar"><span>${esc(r.n)}</span><div class="t"><i style="width:${r.p}%"></i></div><small>${r.p}% · ${(r.ms/1000).toFixed(0)} s</small></div>`).join("")+`<p class="par">Primero lo que más te cuesta. La barra muestra las rondas perfectas; al lado, el tiempo medio.</p>`:`<p class="par">Empezá por el circuito o elegí un ejercicio. El que más te cueste aparecerá primero.</p>`;
+ $("bars").innerHTML=rows.length?rows.sort((a,b)=>a.p-b.p).map(r=>`<div class="bar"><span>${esc(r.n)}</span><div class="t"><i style="width:${r.p}%"></i></div><small>${r.p}% · ${(r.ms/1000).toFixed(0)} s</small></div>`).join("")+`<p class="par">Ordenados por dificultad. La barra muestra las rondas perfectas y, al lado, el tiempo medio.</p>`:`<p class="par">Seleccioná el circuito o un ejercicio. Los más difíciles aparecen primero.</p>`;
  const c=store.circ.slice(-40);$("hist").innerHTML=c.map(x=>`<i style="height:${Math.max(4,x.s)}%" title="${x.s}%"></i>`).join("");
  $("histNote").textContent=c.length?`Últimos ${c.length}: el más reciente ${c[c.length-1].s} %, el mejor ${Math.max(...c.map(x=>x.s))} %.`:"Completá un circuito para registrar tu primera marca.";
 }

@@ -1,8 +1,8 @@
 /* ---------- Jugar: elegís acá y la partida se abre en su herramienta ---------- */
 const MODOS = [
-  ['jugar', 'Partida', 'Una partida normal. Maia juega como una persona de tu nivel.'],
-  ['m1', '20 sin errores', 'La meta es llegar a la jugada 20 sin equivocarte.'],
-  ['m2', 'Resistir', 'Arrancás en una posición peor.'],
+  ['jugar', 'Partida', 'Partida estándar. Maia juega como una persona de tu nivel.'],
+  ['m1', '20 sin errores', 'El objetivo es llegar a la jugada 20 sin errores.'],
+  ['m2', 'Resistir', 'La partida comienza en una posición inferior.'],
 ];
 const RELOJ = ['3 + 2', '5 + 3', '10 + 5', '15 + 10', '0'];
 const opciones = () => ({ time: '5 + 3', side: 'w', ...journeyLevel.options.read() });
@@ -28,7 +28,7 @@ const eleccion = o => (o.time === '0' ? 'Sin reloj' : o.time) + ' · ' + LADO[o.
 function botonesJugar(o) {
   const p = pendiente();
   return p
-    ? `<a class="bt doble" href="/tools/warmup/?seguir=1">Seguir la partida<small>${p}</small></a><a class="b2 doble" href="${nuevaURL(o)}">Empezar otra<small>${eleccion(o)}</small></a>`
+    ? `<a class="bt doble" href="/tools/warmup/?seguir=1">Seguir la partida<small>${p}</small></a><a class="b2 doble" href="${nuevaURL(o)}">Nueva partida<small>${eleccion(o)}</small></a>`
     : `<a class="bt doble" href="${nuevaURL(o)}">Jugar ahora<small>${eleccion(o)}</small></a>`;
 }
 function jugarCel() {
@@ -46,7 +46,7 @@ function jugarCel() {
  <a class="lk" href="/tools/tilt-guard/">Pausa mental antes de jugar</a>
  <dialog id="dnivel" aria-labelledby="dnt"><form method="dialog"><h2 id="dnt">Nivel de Maia</h2>
   <label class="op"><input type="radio" name="niv" value="auto"><span><b>Automático</b><small>Sube cuando ganás y baja cuando perdés.</small></span></label>
-  <label class="op"><input type="radio" name="niv" value="fijo"><span><b>Elegirlo yo</b><small>De 600 a 2230.</small></span><input type="number" id="nfijo" min="600" max="2230" step="10" inputmode="numeric" aria-label="Nivel"></label>
+  <label class="op"><input type="radio" name="niv" value="fijo"><span><b>Elegir nivel</b><small>De 600 a 2230.</small></span><input type="number" id="nfijo" min="600" max="2230" step="10" inputmode="numeric" aria-label="Nivel"></label>
   <button class="bt">Listo</button></form></dialog></div>`;
   verNivel();
 }

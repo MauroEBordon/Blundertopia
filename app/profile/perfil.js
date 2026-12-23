@@ -95,7 +95,7 @@ const perfil = (() => {
     const L = G.filter(g => g.pool !== 'PGN');
     document.body.classList.toggle('sinpartidas', !L.length);
     if (!L.length) {
-      $('#resumen').innerHTML = `<p class="mut">Acá vas a ver tu rating, tus meses y tus mejores partidas. Jugá con Maia${WEB ? ' o conectá tu cuenta de Lichess o Chess.com' : ''} y se arma solo.</p>`;
+      $('#resumen').innerHTML = `<p class="mut">Esta página muestra tu rating, tu actividad mensual y tus mejores partidas. Para comenzar, jugá con Maia${WEB ? ' o conectá tu cuenta de Lichess o Chess.com' : ''}.</p>`;
       return;
     }
     resumen(L);

@@ -90,7 +90,7 @@ function apA(todo) {
                x.gs.length && ['Puntos', `${puntosDe(x.gs)} %`],
                srs(x) && ['Próximo repaso', toca(x) ? 'ahora' : cuando(srs(x).due), 'ape'],
                srs(x)?.lapses && ['Olvidada', plural(srs(x).lapses, 'vez', 'veces'), 'mal'],
-               !srs(x) && 'Todavía no la practicaste.',
+               !srs(x) && 'Sin práctica registrada.',
              )}><span>${X(x.n)}</span><span class="ch ${toca(x) ? '' : estado(x) === 'Aprendida' ? 'bien' : 'mut'}">${estado(x)}</span><span class="mut ch num" style="text-align:right">${x.gs.length ? x.gs.length + (x.gs.length > 1 ? ' partidas' : ' partida') : ''}</span></button>`,
          )
          .join('')}`,
@@ -132,9 +132,9 @@ addEventListener('keydown', e => {
 // Practicar: el rival juega solo, vos encontrás la tuya. Al completarla se agenda el próximo repaso.
 const APM = () => [
   ['repaso', `Para repasar (${lineas().filter(toca).length})`],
-  ['toca', 'Las que más te tocan'],
+  ['toca', 'Más frecuentes en tus partidas'],
   ['nueva', 'Nuevas'],
-  ['sale', 'Donde te salís'],
+  ['sale', 'Desvíos del repertorio'],
 ];
 function apCola() {
   if (!O.modo) O.modo = lineas().some(toca) ? 'repaso' : 'toca';
@@ -169,7 +169,7 @@ function apQ() {
   $('#apb').innerHTML = '';
   if (!Q.L.length) {
     T.ver({ fen: INI, gira: !!O.lado });
-    return ($('#ap').innerHTML = cab + (O.modo === 'repaso' ? '<h2>Estás al día</h2>' : '<h2>Ya no queda ninguna acá</h2>') + '<p class="mut" style="margin-top:10px">Probá con el otro color o con otra lista.</p>');
+    return ($('#ap').innerHTML = cab + (O.modo === 'repaso' ? '<h2>Sin repasos pendientes</h2>' : '<h2>No quedan líneas en esta lista</h2>') + '<p class="mut" style="margin-top:10px">Seleccioná el otro color u otra lista.</p>');
   }
   const x = Q.L[Q.i],
     l = x.l,
@@ -196,10 +196,10 @@ function apQ() {
   const jug = l ? l.s.slice(0, Q.k) : [];
   $('#ap').innerHTML =
     cab +
-    `<p class="mut">${l ? X(l.gr) : `Jugada ${x.n.mv}`}</p><h1 style="margin:6px 0 12px">${l ? (Q.fin ? 'Línea completa' : X(l.n)) : Q.fin ? 'Era ' + X(san) : '¿Qué va en tu repertorio?'}</h1>
+    `<p class="mut">${l ? X(l.gr) : `Jugada ${x.n.mv}`}</p><h1 style="margin:6px 0 12px">${l ? (Q.fin ? 'Línea completa' : X(l.n)) : Q.fin ? 'Era ' + X(san) : '¿Cuál es la jugada de tu repertorio?'}</h1>
  ${l ? `<div class="lin" style="min-height:62px;align-content:start">${jug.map((m, i) => `<span style="padding:3px 7px" class="${i % 2 === l.lado ? '' : 'mut'}">${i % 2 ? '' : i / 2 + 1 + '. '}${X(m.san)}</span>`).join('')}</div>` : ''}
- <div style="min-height:88px;margin-top:10px">${Q.fin && l ? `<p>${Q.mal || Q.ay ? `Terminaste con ${plural(Q.mal, 'error', 'errores')}${Q.ay ? ' y con ayuda' : ''}.` : 'Sin errores y sin ayuda.'} ${Q.mal || Q.ay || estado(l) !== 'Aprendida' ? '' : 'Ya la tenés aprendida. '}Vuelve ${cuando(srs(l).due)}.</p>` : Q.fin ? `<p>En tus partidas elegiste ${X(x.n.san)} ${x.n.m} veces acá. ${costo(x.n)}</p>` : Q.msg || '<p class="mut">Jugá tu próxima jugada en el tablero.</p>'}</div>
- <div class="fila">${Q.fin ? `${Q.una ? '<a class="bt" style="text-decoration:none" href="#ap-aprender">Volver a la línea</a>' : '<button class="bt" data-k="apsig">Siguiente</button>'}<button class="b2" data-k="aprep">Repetir</button>` : `<button class="b2" data-k="appista">Pista</button><button class="b2" data-k="apver">Ver la jugada</button>${Q.una ? '<a class="lk" href="#ap-aprender">Volver a la línea</a>' : '<button class="lk" data-k="apsig">Pasar a otra</button>'}`}${Q.una ? '' : `<span class="mut num" style="margin-left:auto">${Q.i + 1} de ${Q.L.length}</span>`}</div>
+ <div style="min-height:88px;margin-top:10px">${Q.fin && l ? `<p>${Q.mal || Q.ay ? `Terminaste con ${plural(Q.mal, 'error', 'errores')}${Q.ay ? ' y con ayuda' : ''}.` : 'Sin errores y sin ayuda.'} ${Q.mal || Q.ay || estado(l) !== 'Aprendida' ? '' : 'Línea aprendida. '}Vuelve ${cuando(srs(l).due)}.</p>` : Q.fin ? `<p>En tus partidas elegiste ${X(x.n.san)} ${x.n.m} veces acá. ${costo(x.n)}</p>` : Q.msg || '<p class="mut">Jugá tu próxima jugada en el tablero.</p>'}</div>
+ <div class="fila">${Q.fin ? `${Q.una ? '<a class="bt" style="text-decoration:none" href="#ap-aprender">Volver a la línea</a>' : '<button class="bt" data-k="apsig">Siguiente</button>'}<button class="b2" data-k="aprep">Repetir</button>` : `<button class="b2" data-k="appista">Pista</button><button class="b2" data-k="apver">Ver la jugada</button>${Q.una ? '<a class="lk" href="#ap-aprender">Volver a la línea</a>' : '<button class="lk" data-k="apsig">Siguiente línea</button>'}`}${Q.una ? '' : `<span class="mut num" style="margin-left:auto">${Q.i + 1} de ${Q.L.length}</span>`}</div>
  <p class="mut ch" style="margin-top:34px">Para jugarla entera hay una partida <a class="lk" href="/tools/openings/#sim">contra Stockfish hasta la jugada 20</a>.</p>`;
 }
 let apT = 0;
@@ -219,7 +219,7 @@ function apMueve(u) {
   Q.mal++;
   Q.fen = c.fen();
   Q.u = u;
-  Q.msg = `<p class="mal"><b>${X(m.san)}</b> ${x.n && u === x.n.u ? 'es la que solés jugar.' : 'no es la de esta línea.'} Probá otra.</p>`;
+  Q.msg = `<p class="mal"><b>${X(m.san)}</b> ${x.n && u === x.n.u ? 'es la que solés jugar.' : 'no es la de esta línea.'} Intentá otra.</p>`;
   apQ();
   apT = setTimeout(() => {
     if (O.q === Q && Q.fen) {
@@ -295,7 +295,7 @@ ACC.apver = () => {
   apBien();
 };
 // Evaluar: primera jugada de cada partida que no está en el repertorio.
-const costo = n => (n.c == null ? '' : n.c < 2 ? 'No te cuesta nada: podés quedarte con la tuya.' : `Te cuesta ${num(n.c, 1)} puntos de chances de ganar en promedio.`);
+const costo = n => (n.c == null ? '' : n.c < 2 ? 'No tiene costo: se puede conservar tu jugada.' : `Te cuesta ${num(n.c, 1)} puntos de chances de ganar en promedio.`);
 const apG = () => (REP(), G.filter(g => g.pool !== 'PGN' && g.n && g.yo === O.lado && (!S.apool || g.pool === S.apool)));
 function salidas() {
   const m = new Map();
@@ -367,13 +367,13 @@ function apE() {
    .join('')}</tbody></table>
  ${
    x
-     ? `<div style="margin-top:20px"><p>${costo(x)}</p><div class="fila" style="margin-top:14px"><button class="bt" data-k="apsale">Practicar estas posiciones</button><button class="b2" data-k="apmia" data-v="${X(x.key)}">Quedarme con ${X(x.san)}</button></div></div><h3 style="margin:26px 0 8px">Últimas partidas con ${X(x.san)}</h3><div class="lst">${x.gs
+     ? `<div style="margin-top:20px"><p>${costo(x)}</p><div class="fila" style="margin-top:14px"><button class="bt" data-k="apsale">Practicar estas posiciones</button><button class="b2" data-k="apmia" data-v="${X(x.key)}">Conservar ${X(x.san)}</button></div></div><h3 style="margin:26px 0 8px">Últimas partidas con ${X(x.san)}</h3><div class="lst">${x.gs
          .slice(0, 4)
          .map(([g, k]) => filaP(g, 1, k))
          .join('')}</div>`
      : ''
  }
- ${M.length ? `<div class="fila" style="margin-top:20px"><span class="mut">Te quedaste con:</span>${M.map(k => `<button class="lk" data-k="apmia" data-v="${X(k)}" aria-label="Volver a la del repertorio">${X(MIO.mias[k])} ×</button>`).join('')}</div>` : ''}<p class="mut ch" style="margin-top:18px">«Te cuesta» son puntos de chances de ganar, según Stockfish. El repertorio es una propuesta: cambialo cuando prefieras la tuya.</p>`;
+ ${M.length ? `<div class="fila" style="margin-top:20px"><span class="mut">Jugada conservada:</span>${M.map(k => `<button class="lk" data-k="apmia" data-v="${X(k)}" aria-label="Volver a la del repertorio">${X(MIO.mias[k])} ×</button>`).join('')}</div>` : ''}<p class="mut ch" style="margin-top:18px">«Te cuesta» son puntos de chances de ganar, según Stockfish. El repertorio es una propuesta y se puede modificar.</p>`;
 }
 ACC.apool = v => {
   S.apool = v;

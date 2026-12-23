@@ -103,7 +103,7 @@ window.reviewPractice = (() => {
       title.textContent = 'Juegan ' + (color==='w'?'blancas':'negras');
       dialog.querySelector('small').textContent = (index+1)+' de '+rows.length+' · '+r.opp+' · Jugada '+r.move;
       dialog.querySelector('.retryProgress').value = (index+1)/rows.length;
-      message.textContent = '¿Qué jugarías ahora?';
+      message.textContent = 'Encontrá la mejor jugada';
       message.dataset.state = '';
       note.textContent = 'Elegí una pieza y su destino. Stockfish analiza las alternativas en esta computadora.';
       lesson.textContent = '';
@@ -149,7 +149,7 @@ window.reviewPractice = (() => {
             if (!dialog.open || controller.signal.aborted) return;
             message.textContent='Intento sin puntuar';
             note.textContent='No se pudo completar el análisis. Podés reintentar sin perder progreso.';
-            action.textContent='Volver a intentar';
+            action.textContent='Reintentar';
             action.disabled=false;
             action.onclick=open;
             return;
@@ -158,7 +158,7 @@ window.reviewPractice = (() => {
         }
         save(r,record(r,outcome.ok,Date.now()));
         message.dataset.state = outcome.ok?'good':'review';
-        message.textContent = exact?'¡Encontraste la recomendada!':original?'Repetiste la jugada original':!move?'Solución':outcome.ok?'¡También sirve!':'Hay una opción mejor';
+        message.textContent = exact?'Jugada recomendada':original?'Repetiste la jugada original':!move?'Solución':outcome.ok?'También es correcta':'Hay una opción mejor';
         note.textContent = outcome.detail || 'La recomendación del análisis es '+best.san+'.';
         if (outcome.line) {
           const label = document.createElement('small');

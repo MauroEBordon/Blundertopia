@@ -169,7 +169,7 @@ h2{font-weight:600;letter-spacing:-.015em}
 .sq .co,.board span,.board .co,.coord{font-family:var(--cj-mono);font-weight:600;opacity:.95}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:0s!important;animation-duration:0s!important}}
 </style>
-<link rel="stylesheet" href="/local/v2.css?v=f7063e27cd"><script defer src="/local/ink.js?v=a32ca9f3f0"></script><script defer src="/local/directory.js?v=545d06c0fb"></script><script defer src="/local/guia.js?v=936c7ce74b"></script><script defer src="/local/v2.js?v=6b1dcd8020"></script><link rel="stylesheet" href="/local/desktop.css?v=0a48c56ae1">
+<link rel="stylesheet" href="/local/v2.css?v=f7063e27cd"><script defer src="/local/ink.js?v=a32ca9f3f0"></script><script defer src="/local/directory.js?v=45c62821d5"></script><script defer src="/local/guia.js?v=32bb5d595c"></script><script defer src="/local/v2.js?v=2de45dc8c8"></script><link rel="stylesheet" href="/local/desktop.css?v=0a48c56ae1">
 </head>
 <!--cj-restyled-->
 <body data-studio="defend">
@@ -185,7 +185,7 @@ h2{font-weight:600;letter-spacing:-.015em}
 <div id="chance" class="chance" hidden></div>
 <p class="fb" id="fb"></p>
 <div class="trap" id="trapw" hidden><span>Dificultad para el rival</span><span class="m"><i id="trapf"></i></span><b id="trapn"></b></div>
-<div class="btns" id="mbtns" hidden><button id="retry" class="pri">Buscar otra defensa</button><button id="threat">Ver respuesta</button><button id="showbest">Mejor defensa</button><button id="playon">Seguir jugando</button></div>
+<div class="btns" id="mbtns" hidden><button id="retry" class="pri">Buscar otra defensa</button><button id="threat">Ver respuesta</button><button id="showbest">Mejor defensa</button><button id="playon">Continuar partida</button></div>
 <div class="promo" id="promo" hidden><span>Coronar con</span><button data-p="q">Dama</button><button data-p="r">Torre</button><button data-p="b">Alfil</button><button data-p="n">Caballo</button></div>
 <svg class="graph" id="graph" aria-label="Evaluación por jugada"></svg>
 </div>
@@ -208,7 +208,7 @@ h2{font-weight:600;letter-spacing:-.015em}
 <div><label class="lbl" for="side">Tu color</label><select id="side"><option value="a">Cualquiera</option><option value="w">Blancas</option><option value="b">Negras</option></select></div>
 <div><label class="lbl" for="real">Posiciones</label><select id="real"><option value="lost">De partidas que perdí</option><option value="all">Todas, también las que salvé</option></select></div>
 </div>
-<label class="opt"><input type="checkbox" id="stop" checked> Frenar cuando me derrumbo, para corregir</label>
+<label class="opt"><input type="checkbox" id="stop" checked> Detener la partida ante un error grave</label>
 <label class="opt"><input type="checkbox" id="tell" checked> Avisar cuando el rival se equivoca</label>
 <label class="opt"><input type="checkbox" id="trapon" checked> Mostrar la dificultad para el rival</label>
 <label class="opt"><input type="checkbox" id="evalon" checked> Mostrar la evaluación</label>
@@ -236,12 +236,12 @@ h2{font-weight:600;letter-spacing:-.015em}
 <div class="lower">
 <div><h2>Cómo defender una posición peor</h2>
 <dl class="rule">
-<dt>1</dt><dd><b>Preguntate qué quiere el rival.</b> Quien va ganando tiene uno o dos planes. Encontrá el plan y hacelo lento.</dd>
+<dt>1</dt><dd><b>Identificá el plan del rival.</b> Quien va ganando tiene uno o dos planes. Encontrá el plan y hacelo lento.</dd>
 <dt>2</dt><dd><b>Conservá piezas, cambiá peones.</b> Con material de menos, cada cambio de piezas ayuda al rival y cada cambio de peones te ayuda a vos: con pocos peones hay más finales de tablas.</dd>
-<dt>3</dt><dd><b>Que cada jugada sea una pregunta.</b> Jaques, amenazas, ideas que haya que responder. Una jugada que no pide nada le regala un tiempo para rematarte.</dd>
-<dt>4</dt><dd><b>Poné problemas, no esperanzas.</b> Elegí la jugada que le dé a una persona más formas de equivocarse, siempre que no pierda en el acto. La dificultad para el rival indica cada cuánto falla ahí alguien de su nivel.</dd>
+<dt>3</dt><dd><b>Que cada jugada sea una pregunta.</b> Jaques, amenazas e ideas que exijan respuesta. Una jugada pasiva le da al rival tiempo para definir la partida.</dd>
+<dt>4</dt><dd><b>Planteá problemas concretos.</b> Elegí la jugada que le dé a una persona más formas de equivocarse, siempre que no pierda en el acto. La dificultad para el rival indica cada cuánto falla ahí alguien de su nivel.</dd>
 <dt>5</dt><dd><b>Apuntá a finales de tablas.</b> Alfiles de distinto color, torres con peones de un solo lado, peón de torre con el alfil equivocado, una fortaleza.</dd>
-<dt>6</dt><dd><b>Cuando se equivoque, frená.</b> La ocasión aparece una vez. Gastá tiempo de verdad en la jugada que sigue a su error.</dd>
+<dt>6</dt><dd><b>Ante un error del rival, tomate tiempo.</b> La ocasión aparece una sola vez. Dedicá tiempo a la jugada que sigue a su error.</dd>
 </dl></div>
 <div><h2>Cómo se puntúa</h2>
 <p class="small"><b>Remontada</b>: llegás a +2 y lo sostenés dos jugadas, o das mate. <b>Salvada</b>: tablas, tres jugadas seguidas en −0,8 o mejor, o terminar en −1,5 o mejor. <b>Perdida</b>: mate, abandono, dos jugadas en −10, o terminar peor que −1,5.</p>
@@ -388,8 +388,8 @@ async function turn() {
   if (!G || G.over) { render(); return; }
   const id = G.id;
   if (C.game_over()) {
-    if (C.in_checkmate()) finish(C.turn() === G.user ? 'loss' : 'win', C.turn() === G.user ? 'Te dieron mate.' : '¡Jaque mate! La remontaste.');
-    else finish('draw', C.in_stalemate() ? 'Ahogado. ¡La salvaste!' : C.in_threefold_repetition() ? 'Tablas por repetición. ¡La salvaste!' : 'Tablas. ¡La salvaste!');
+    if (C.in_checkmate()) finish(C.turn() === G.user ? 'loss' : 'win', C.turn() === G.user ? 'Jaque mate. Derrota.' : 'Jaque mate. Victoria.');
+    else finish('draw', C.in_stalemate() ? 'Ahogado. Tablas logradas.' : C.in_threefold_repetition() ? 'Tablas por repetición.' : 'Tablas logradas.');
     return;
   }
   if (!engReady) { render(); return; }
@@ -413,9 +413,9 @@ async function turn() {
     }
     // end conditions
     G.up = e >= 200 ? G.up + 1 : 0; G.eq = e >= -80 ? G.eq + 1 : 0; G.dead = e <= -1000 ? G.dead + 1 : 0;
-    if (G.up >= 2) { finish('win', `La diste vuelta: ${fmt(e)}.`); return; }
-    if (G.eq >= 3) { finish('draw', `Sostuviste ${fmt(e)} durante tres jugadas. ¡La salvaste!`); return; }
-    if (G.dead >= 2) { finish('loss', `La posición se derrumbó (${fmt(e)}).`); return; }
+    if (G.up >= 2) { finish('win', `Remontada: ${fmt(e)}.`); return; }
+    if (G.eq >= 3) { finish('draw', `Sostuviste ${fmt(e)} durante tres jugadas. Posición salvada.`); return; }
+    if (G.dead >= 2) { finish('loss', `Posición perdida (${fmt(e)}).`); return; }
     if (G.own >= st.limit) { finish(e >= 200 ? 'win' : e >= -150 ? 'draw' : 'loss', `Terminaste ${G.own} jugadas en ${fmt(e)}.`); return; }
     if (qm) { G.thinkAt = qm.at; userMove(qm.from, qm.to, qm.promo, true); return; }
     render(); return;
@@ -558,9 +558,9 @@ function commit(h, bestSan, chance, trap) {
   else if (h.grade === 'slip') G.slips++; else if (h.grade === 'best') G.best++; else G.held++;
   if (trap !== null && trap !== undefined) G.traps.push({ t: trap, san: h.san, no: h.no, fen: h.fen });
   if (h.grade === 'coll') G.marks.push({ i: G.evs.length - 1, c: 'var(--bad)', a: true });
-  const tt = trap !== null && trap !== undefined && trap >= 0.3 ? ` Buen problema: alguien de ${G.elo} falla acá el ${Math.round(trap * 100)} % de las veces.` : '';
-  if (chance) G.fb = chance.taken ? `Aprovechaste la ocasión: con ${h.san} seguís en ${fmt(h.evA)}.${tt}` : `Se te escapó la ocasión. ${chance.best ? chance.best + ' la aprovechaba. ' : ''}Quedaste en ${fmt(h.evA)}.`;
-  else G.fb = h.grade === 'best' ? 'La mejor defensa.' + tt : h.grade === 'held' ? 'Sostiene la posición.' + tt : h.grade === 'slip' ? `Afloja un poco. ${bestSan ? bestSan + ' sostenía mejor.' : ''}${tt}` : `Derrumbe. ${bestSan ? 'La defensa era ' + bestSan + '.' : ''}`;
+  const tt = trap !== null && trap !== undefined && trap >= 0.3 ? ` Buena jugada práctica: un jugador de ${G.elo} se equivoca aquí el ${Math.round(trap * 100)} % de las veces.` : '';
+  if (chance) G.fb = chance.taken ? `Aprovechaste la ocasión: con ${h.san} seguís en ${fmt(h.evA)}.${tt}` : `Ocasión perdida. ${chance.best ? chance.best + ' la aprovechaba. ' : ''}La evaluación quedó en ${fmt(h.evA)}.`;
+  else G.fb = h.grade === 'best' ? 'La mejor defensa.' + tt : h.grade === 'held' ? 'Sostiene la posición.' + tt : h.grade === 'slip' ? `Pérdida leve. ${bestSan ? bestSan + ' sostenía mejor.' : ''}${tt}` : `Derrumbe. ${bestSan ? 'La defensa era ' + bestSan + '.' : ''}`;
   G.chance = null;
 }
 function retry() {
@@ -691,7 +691,7 @@ function drawGraph(svg, evs, marks, start) {
     const pts = evs.map((e, i) => `${x(i).toFixed(1)},${y(e).toFixed(1)}`).join(' ');
     s += `<polygon points="${x(0)},${H} ${pts} ${x(evs.length - 1)},${H}" fill="#e6dfd0" fill-opacity=".10"/><polyline points="${pts}" fill="none" stroke="#e6dfd0" stroke-width="2.2" stroke-linejoin="round"/>`;
     (marks || []).forEach(m => { if (m.i < 0 || m.i >= evs.length) return; s += `<circle cx="${x(m.i)}" cy="${y(evs[m.i])}" r="5" fill="${m.c}" stroke="#141815" stroke-width="1.5"/>`; });
-  } else s += `<text x="${W / 2}" y="${H / 2}" fill="#aaaa9e" font-size="13" text-anchor="middle">Acá vas a ver tu evaluación jugada a jugada.</text>`;
+  } else s += `<text x="${W / 2}" y="${H / 2}" fill="#aaaa9e" font-size="13" text-anchor="middle">La evaluación jugada a jugada se muestra aquí.</text>`;
   svg.innerHTML = s;
 }
 
@@ -707,7 +707,7 @@ function render() {
   let t = '';
   if (engFail) t = 'No se pudo iniciar el motor.';
   else if (!engReady) t = 'Cargando el motor…';
-  else if (!G) t = POS.length ? 'Elegí una posición.' : posListo ? 'Todavía no hay posiciones.' : 'Cargando posiciones…';
+  else if (!G) t = POS.length ? 'Elegí una posición.' : posListo ? 'No hay posiciones.' : 'Cargando posiciones…';
   else if (G.over) t = RES[G.over.res] + '. ' + G.over.msg;
   else if (G.pending) t = 'Pausa para revisar el error.';
   else if (maiaState === 'loading' && C.turn() !== G.user) t = maiaMsg;
@@ -742,7 +742,7 @@ function render() {
     $('hint').disabled = $('resign').disabled = !!(G.over || G.pending || G.busy);
     let ml = '';
     G.hist.forEach((h, i) => { if (h.side === 'w' || i === 0) ml += `<li class="n">${h.no}${h.side === 'b' ? '…' : '.'}</li>`; ml += `<li class="g-${h.grade === 'opp' ? 'opp' : h.grade}" title="${h.grade in GR ? GR[h.grade] : ''}">${esc(h.san)}</li>`; });
-    $('moves').innerHTML = ml || '<li class="n">Todavía no hay jugadas.</li>';
+    $('moves').innerHTML = ml || '<li class="n">No hay jugadas.</li>';
     $('moves').scrollTop = 1e6;
     const fenNow = (G.pending ? G.pending.before : C.fen()).replace(/ /g, '_');
     $('links').innerHTML = `<a href="https://lichess.org/analysis/standard/${encodeURI(fenNow)}" target="_blank" rel="noopener">Ver posición en Lichess ↗</a> · <a href="${esc(p.url)}" target="_blank" rel="noopener">${p.p === 'z' ? 'Puzzle original' : 'Partida original'} ↗</a>`;
@@ -764,7 +764,7 @@ function renderStats() {
     [ch ? pct(tk, ch) + '%' : '–', `ocasiones aprovechadas (${tk} de ${ch})`],
     [tr.length ? Math.round(tr.reduce((a, b) => a + b, 0) / tr.length) + '%' : '–', 'dificultad media para el rival']
   ].map(([b, s]) => `<div><b>${b}</b><span>${s}</span></div>`).join('');
-  $('dots').innerHTML = L.slice(-30).map(x => `<i class="${x.res === 'win' ? 'ok' : x.res === 'loss' ? 'no' : ''}" style="${x.res === 'draw' ? 'background:var(--emp)' : ''}" title="${RES[x.res]} en ${x.moves} jugadas, desde ${fmt(x.start)}"></i>`).join('') || '<span class="small">Todavía no hay intentos.</span>';
+  $('dots').innerHTML = L.slice(-30).map(x => `<i class="${x.res === 'win' ? 'ok' : x.res === 'loss' ? 'no' : ''}" style="${x.res === 'draw' ? 'background:var(--emp)' : ''}" title="${RES[x.res]} en ${x.moves} jugadas, desde ${fmt(x.start)}"></i>`).join('') || '<span class="small">No hay intentos.</span>';
   $('byband').innerHTML = ['1', '2', '3'].map(b => { const r = L.filter(x => x.band === b); const s = r.filter(x => x.res !== 'loss').length; return `<div class="row"><div class="nm">${BANDN[b]}<span>${r.length ? `${s} de ${r.length} salvadas` : 'sin jugar'}</span></div><div class="bar"><i class="y" style="width:${pct(s, r.length)}%"></i></div></div>`; }).join('');
 }
 function renderReal() {
@@ -788,11 +788,11 @@ function renderReview(rec) {
   const pcs = (myP0 - myP1) + (opP0 - opP1), pw = g.m0.pawns - m1.pawns;
   const tips = [];
   if (g.p.md <= -2 && pcs >= 2 && pcs > pw) tips.push(`Con material de menos se cambiaron ${pcs} piezas y ${pw} peones. En esa situación conviene lo contrario: conservar piezas y cambiar peones.`);
-  if (g.chances.some(c => !c.taken)) tips.push('El rival te dio una ocasión y no la aprovechaste. Después de un error suyo, tomate el doble de tiempo.');
+  if (g.chances.some(c => !c.taken)) tips.push('Hubo una ocasión no aprovechada. Después de un error del rival, conviene usar el doble de tiempo.');
   if (g.colls.length && g.colls.every(c => true)) { const c = g.colls[0]; tips.push(`Tu mayor caída fue ${c.san}, en la jugada ${c.no}. Antes de cada defensa, mirá primero los jaques y las capturas del rival.`); }
   const tr = g.traps.slice().sort((a, b) => b.t - a.t)[0];
-  if (tr && tr.t >= 0.3) tips.push(`Tu mejor problema fue ${tr.san}, en la jugada ${tr.no}: alguien de ${g.elo} falla ahí el ${Math.round(tr.t * 100)} % de las veces.`);
-  else if (g.traps.length) tips.push('Ninguna jugada le puso un problema serio al rival. Buscá jugadas que lo obliguen a pensar, aunque el motor las vea un poco peores.');
+  if (tr && tr.t >= 0.3) tips.push(`Tu mejor jugada práctica fue ${tr.san}, en la jugada ${tr.no}: un jugador de ${g.elo} se equivoca ahí el ${Math.round(tr.t * 100)} % de las veces.`);
+  else if (g.traps.length) tips.push('Ninguna jugada planteó un problema serio al rival. Buscá jugadas que exijan una respuesta precisa, aunque el motor las evalúe algo peor.');
   const real = g.p.p === 'z' ? '' : g.p.res === 'loss' ? 'En tu partida perdiste.' : g.p.res === 'draw' ? 'En tu partida hiciste tablas.' : 'En tu partida ganaste.';
   $('review').innerHTML = `<h2>Tu defensa</h2><p class="res ${rec.res}">${RES[rec.res]}</p><p class="small">${esc(rec.msg)} ${real} De ${rec.moves} jugadas, ${rec.best} fueron las mejores, ${rec.held} sostuvieron, ${rec.slips} aflojaron y ${rec.coll} fueron derrumbes${rec.tb ? `. Volviste atrás ${rec.tb} ${rec.tb === 1 ? 'vez' : 'veces'}` : ''}${rec.hints ? `. Pistas: ${rec.hints}` : ''}.</p><svg class="graph big" id="rgraph"></svg><ul>${tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul><div class="btns"><button id="again">Repetir esta posición</button><button id="next2" class="pri">Otra posición</button></div>`;
   const items = [
@@ -886,7 +886,7 @@ function resumeGame() {
     const c = new Chess(s.G.fen0);
     for (const h of s.G.hist) if (!c.move(h.san)) return false;
     G = s.G; C = c; G.id = ++gid; G.busy = false;
-    setTimeout(() => window.CB && CB.toast($('board'), 'Retomaste la partida.'), 300);
+    setTimeout(() => window.CB && CB.toast($('board'), 'Partida reanudada.'), 300);
     return true;
   } catch (e) { return false; }
 }

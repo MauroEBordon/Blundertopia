@@ -243,7 +243,7 @@
     const capIdx = mineLine.findIndex((f, i) => i > 0 && f.move.color !== me && f.move.captured)
     if (loss >= 2 && capIdx > 0) {
       const cap = mineLine[capIdx].move
-      const hedge = lastRecapture(mineLine) ? ' One more recapture is still possible in this line, so the final count may change.' : ''
+      const hedge = lastRecapture(mineLine) ? ' A recapture is still possible in this line, so the final count may change.' : ''
       const onSquare = f => f.move.captured && f.move.to === tried.to
       let run = 0
       for (let k = capIdx; mineLine[k] && onSquare(mineLine[k]); k++) run++
@@ -365,7 +365,7 @@
         let contrast = ''
         if (best && !altIsAttempt) {
           const altHits = attacksFrom(best.fen, best.move.to).filter(a => a.type !== 'k')
-          if (altHits.length >= 2) contrast = 'With ' + best.move.san + ' you\'re the one attacking: ' + list(altHits.slice(0, 2).map(h => theAt(h.type, h.sq))) + '.'
+          if (altHits.length >= 2) contrast = 'With ' + best.move.san + ' your move attacks: ' + list(altHits.slice(0, 2).map(h => theAt(h.type, h.sq))) + '.'
           else if (!legal(best.fen, firstOpp.uci)) contrast = 'This way, ' + firstOpp.move.san + ' is no longer possible.'
         }
         const opts = [firstOpp.move].concat(distractMoves(afterFen, firstOpp.uci, 2))
@@ -378,8 +378,8 @@
 
     // 6. Sin evidencia suficiente.
     R.status = 'sin_evidencia'
-    const q = firstOpp ? { text: 'Look at the position after ' + tried.san + '. Which enemy reply looks most annoying to you?', options: rotate([firstOpp.move].concat(distractMoves(afterFen, firstOpp.uci, 2)).map(m => ({ label: m.san })), seed), valid: [firstOpp.move.san], hint: 'Compare what changes on the board with each enemy move.', open: true } : null
-    return finish('sin_evidencia', 'I can\'t find a concrete cause I can verify. Compare your move with the alternative on the board.', q)
+    const q = firstOpp ? { text: 'Look at the position after ' + tried.san + '. What is the opponent\'s toughest reply?', options: rotate([firstOpp.move].concat(distractMoves(afterFen, firstOpp.uci, 2)).map(m => ({ label: m.san })), seed), valid: [firstOpp.move.san], hint: 'Compare what changes on the board with each enemy move.', open: true } : null
+    return finish('sin_evidencia', 'No concrete cause was identified. Compare your move with the alternative on the board.', q)
   }
 
   return { explain, see, pinned, attacksFrom, note, play, ledger }

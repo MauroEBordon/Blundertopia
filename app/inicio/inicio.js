@@ -85,7 +85,7 @@ function choose(s){
  if(coach.exploring())return coach.explored(move)
  window.ChessJourney?.moved()
  if(current[1].includes(move.from+move.to+(move.promotion||'')))return solved(move)
- if(freePlay)return coach.inspect(move);game.undo();markFailed();selected='';draw();id('status').textContent='Probá otra jugada';id('detail').textContent=move.san+' no figura entre las soluciones.'
+ if(freePlay)return coach.inspect(move);game.undo();markFailed();selected='';draw();id('status').textContent='Intentá otra jugada';id('detail').textContent=move.san+' no figura entre las soluciones.'
 }
 function markFailed(){
  failed=true
@@ -161,7 +161,7 @@ function previousMove(item){
  const uci=item?.[5]
  return uci?[uci.slice(0,2),uci.slice(2,4)]:[]
 }
-const questions=['¿Qué amenaza la última jugada?','¿Qué amenaza la última jugada?','¿Qué pieza queda sin defensa?','¿Qué respuesta cambia tu cálculo?','¿Qué mirarías con diez segundos más?']
+const questions=['¿Qué amenaza la última jugada?','¿Qué amenaza la última jugada?','¿Qué pieza queda sin defensa?','¿Qué respuesta cambia tu cálculo?','¿Qué revisarías con diez segundos más?']
 const causes=['','Amenazas','Piezas sueltas','Cálculo','Apuro']
 const recent=list=>list.filter(x=>x.day>today()-30)
 const count=(arr,test)=>arr.reduce((a,x)=>a+Number(test(x)),0)
@@ -312,7 +312,7 @@ const coach=(()=>{
   if(b.mate)return 'Mate a favor'
   if(a.mate&&a.value<0)return 'Defensa'
   const drop=(lichessChance(a)-lichessChance(b))/2
-  if(a.mate)return a.value>3&&drop<.04?'Gana igual':'Mate perdido'
+  if(a.mate)return a.value>3&&drop<.04?'También gana':'Mate perdido'
   if(drop<.04)return 'Alternativa viable'
   const grade=studyGrade(drop*2)
   if(grade==='good')return 'Pérdida leve'
@@ -371,7 +371,7 @@ const coach=(()=>{
   function unavailable(){
    if(task!==job)return
    stop();grade.textContent=move.san+' · Sin evaluación'
-   text.textContent='El motor local no respondió. Podés reintentar o pedir una pista.'
+   text.textContent='El motor local no respondió. Reintentá o pedí una pista.'
   }
   function result(b){
    const position=new Chess(after)
@@ -384,7 +384,7 @@ const coach=(()=>{
    stop()
    const label=classify(ref,b)
    tries.push({san:move.san,label,s:b})
-   const viable=['Alternativa viable','Gana igual','Mate a favor','Defensa'].includes(label)
+   const viable=['Alternativa viable','También gana','Mate a favor','Defensa'].includes(label)
    if(viable)failed=priorFailure
    grade.dataset.tone=viable?'good':label==='Error grave'||label==='Mate perdido'?'bad':'warn'
    grade.textContent=move.san+' · '+label
@@ -393,7 +393,7 @@ const coach=(()=>{
    if(terminal){text.textContent='Tu jugada termina la partida en tablas.';return}
    id('variation').hidden=false;showLine(0)
    if(!viable&&!b.mate&&!before.mate){
-    if(before.value>=100&&Math.abs(b.value)<50)text.textContent+=' Se esfuma tu ventaja.'
+    if(before.value>=100&&Math.abs(b.value)<50)text.textContent+=' Se pierde la ventaja.'
     else if(before.value>=-30&&b.value<=-100)text.textContent+=' Quedás en desventaja.'
    }
    if(!viable&&b.mate&&b.value<0)text.textContent+=' Mate en '+Math.abs(b.value)+'.'
@@ -481,9 +481,9 @@ const coach=(()=>{
   }else if(pos.in_checkmate())id('swing').textContent='Jaque mate'
   const rows=[`<div class="cmpRow good"><b>${move.san}</b><span>${revealed?'solución':'tu jugada'}</span><span>${b?score(b):pos.in_checkmate()?'mate':'–'}</span></div>`]
   const seen=new Set([move.san])
-  for(const t of tries){if(seen.has(t.san))continue;seen.add(t.san);rows.push(`<div class="cmpRow ${['Alternativa viable','Gana igual','Mate a favor','Defensa'].includes(t.label)?'good':'bad'}"><b>${t.san}</b><span>${t.label.toLowerCase()}</span><span>${score(t.s)}</span></div>`)}
+  for(const t of tries){if(seen.has(t.san))continue;seen.add(t.san);rows.push(`<div class="cmpRow ${['Alternativa viable','También gana','Mate a favor','Defensa'].includes(t.label)?'good':'bad'}"><b>${t.san}</b><span>${t.label.toLowerCase()}</span><span>${score(t.s)}</span></div>`)}
   const cmp=id('compare');cmp.hidden=rows.length<2
-  cmp.innerHTML='<small>Lo que probaste, evaluado desde tu lado</small>'+rows.join('')
+  cmp.innerHTML='<small>Jugadas analizadas, evaluadas desde tu lado</small>'+rows.join('')
   if(line.length>1){id('variation').hidden=false;showLine(0)}else text.textContent=pos.in_checkmate()?'Jaque mate.':'Fin de la partida.'
   id('explore').hidden=false;id('explore').textContent='Explorar desde acá'
  }
@@ -538,8 +538,8 @@ function sceneCount(){
 function sinPosiciones(){
  active=false;freePlay=true;daily=false;current=null;game=new Chess();me='w';last=[];selected=''
  id('boardSlot').append(q('figure'))
- id('sceneTurn').textContent='Todavía no hay posiciones tuyas'
- id('sceneTitle').parentElement.textContent='Salen de los errores de tus partidas.'
+ id('sceneTurn').textContent='No hay posiciones propias'
+ id('sceneTitle').parentElement.textContent='Se obtienen de los errores de tus partidas.'
  q('.hints').hidden=true
  draw()
 }

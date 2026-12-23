@@ -115,7 +115,7 @@ input[type=checkbox],input[type=radio],input[type=range],progress{accent-color:v
 .cb-hover{box-shadow:inset 0 0 0 3px #6eb4a4cc!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:0s!important;animation-duration:0s!important}}
 </style>
-<link rel="stylesheet" href="/local/v2.css?v=f7063e27cd"><script defer src="/local/ink.js?v=a32ca9f3f0"></script><script defer src="/local/directory.js?v=545d06c0fb"></script><script defer src="/local/guia.js?v=936c7ce74b"></script><script defer src="/local/v2.js?v=6b1dcd8020"></script><link rel="stylesheet" href="/local/desktop.css?v=0a48c56ae1">
+<link rel="stylesheet" href="/local/v2.css?v=f7063e27cd"><script defer src="/local/ink.js?v=a32ca9f3f0"></script><script defer src="/local/directory.js?v=45c62821d5"></script><script defer src="/local/guia.js?v=32bb5d595c"></script><script defer src="/local/v2.js?v=2de45dc8c8"></script><link rel="stylesheet" href="/local/desktop.css?v=0a48c56ae1">
 </head>
 <body data-studio="endgames">
 <header class="band top"><div>
@@ -352,7 +352,7 @@ const DRILLS = {
     brief: 'Jugás con blancas: caballo contra un alfil encerrado por sus propios peones. Ganalo.',
     tips: ['El alfil es malo porque sus peones están en casillas de su color. Dejalos fijos ahí.',
       'Tu rey avanza por las casillas del otro color, que el alfil no puede defender.',
-      'Al caballo le gustan los peones fijos: atacalos desde casillas que el alfil no alcanza.',
+      'El caballo rinde contra peones fijos: atacalos desde casillas que el alfil no alcanza.',
       'Usá el zugzwang. Al final el defensor se queda sin jugadas buenas.'] },
   BN: { name: 'Alfil contra caballo', group: 'Piezas menores', kind: 'eng', t: 'E', user: 'w', goalType: 'win', goal: 600, fail: 150, moves: 30,
     fens: ['8/5pk1/6p1/2n5/P7/5PP1/4BK2/8 w - - 0 1'],
@@ -379,7 +379,7 @@ const DRILLS = {
     fens: ['8/4k3/6p1/5p1p/P4P1P/6P1/4K3/8 w - - 0 1'],
     brief: 'Final de rey y peones con un peón pasado alejado. Convertilo en un punto.',
     tips: ['El pasado alejado es un señuelo: empujalo para que el rey rival tenga que ir a buscarlo.',
-      'Mientras su rey está ocupado, el tuyo va al otro flanco y se come los peones.',
+      'Mientras su rey está ocupado, el tuyo va al otro flanco y captura los peones.',
       'Dejá tus peones del flanco de rey donde no los puedan atacar primero. Ninguna jugada de peón sin motivo.',
       'Avanzá el pasado solo lo necesario. Guardá tiempos de peón para el zugzwang.'] },
   OC: { name: 'Alfiles opuestos', group: 'Técnicas', kind: 'eng', t: 'E', user: 'b', goalType: 'hold', fail: -250,
@@ -390,14 +390,14 @@ const DRILLS = {
       'Entregá un peón si hace falta: lo que importa es que los blancos queden bloqueados.',
       'No cambies los alfiles. Sin ellos es un final de peones perdido.'] },
   TR: { name: 'Simplificar', group: 'Tus partidas', kind: 'eng', t: 'E', user: 'w', fens: [],
-    tips: ['Salen de tus partidas, unas jugadas antes del final, cuando ibas ganando claro y se te escapó.',
+    tips: ['Posiciones de tus partidas, unas jugadas antes del final, con ventaja clara que no se convirtió.',
       'Regla para el que gana: cambiá piezas, no peones. Con cada cambio de piezas tu ventaja pesa más.',
       'Antes de cada jugada mirá qué amenaza el rival. Muchos de estos errores fueron contraataques que no viste.',
-      'Si un cambio te lleva a un final ganado, hacelo. No hace falta la victoria más linda.'] },
+      'Si un cambio lleva a un final ganado, hacelo. No hace falta buscar una victoria más vistosa.'] },
   YG: { name: 'De mis partidas', group: 'Tus partidas', kind: 'eng', t: 'E', user: 'w', fens: [],
-    tips: ['Son posiciones reales de tus partidas de Lichess en las que tu jugada regaló casi toda la ventaja.',
+    tips: ['Son posiciones reales de tus partidas de Lichess en las que tu jugada perdió casi toda la ventaja.',
       'Antes de mover preguntate dónde rinde más tu rey, qué te conviene cambiar y dónde está la segunda debilidad.',
-      'Bajá la velocidad cuando vas ganando. La mayoría de tus errores graves en finales fueron con tiempo de sobra.',
+      'Jugá más despacio con ventaja. La mayoría de tus errores graves en finales fueron con tiempo suficiente.',
       'El enlace debajo del comentario abre la partida original.'] }
 };
 const GROUPS = ['Tus partidas', 'Técnicas', 'Finales de torre', 'Piezas menores', 'Rey y peón', 'Mates básicos'];
@@ -488,7 +488,7 @@ function newGame(startPos) {
   if (d.kind === 'eng') return newEng(startPos);
   if (!ready[d.t]) { G = null; render(); return; }
   const s = startPos || pick(st.drill, st.lvl);
-  if (!s) { $('fb').textContent = 'No encontré una posición de este nivel. Probá con otro.'; return; }
+  if (!s) { $('fb').textContent = 'No hay posiciones de este nivel. Seleccioná otro.'; return; }
   G = { drill: st.drill, lvl: st.lvl, user: d.user, start: pos(s), ...pos(s), v0: value(s), hist: [], fifty: 0, over: null, hints: 0, takebacks: 0, logged: false, last: null, fb: '' };
   G.fb = d.user === 'w' ? `Jugás con blancas. Dá mate en ${Math.ceil(G.v0 / 2) + SLACK[G.lvl]} jugadas o menos.` : 'Jugás con negras y te toca mover. Sostené las tablas: a veces hay una sola jugada.';
   render();
@@ -501,14 +501,14 @@ function doMove(m, who) {
   let grade = 'cpu', note = '';
   if (who === 'user') {
     if (G.user === 'w') {
-      if (c < 0) { grade = 'bad'; note = 'Se escapó la victoria. Ahora es tablas.'; }
+      if (c < 0) { grade = 'bad'; note = 'La victoria se perdió. La posición es de tablas.'; }
       else if (v >= 0 && c === v - 1) { grade = 'best'; note = 'La mejor jugada.'; }
       else { grade = 'fine'; const lost = Math.round((c + 1 - v) / 2); note = `Seguís ganando, pero ${lost} jugada${lost === 1 ? '' : 's'} más lento que lo mejor.`; }
     } else {
       const holds = moves(G).filter(x => value(x.next) === -1).length;
       if (c >= 0) { grade = 'bad'; note = `Esto pierde. Las blancas dan mate en ${Math.ceil(c / 2)}.`; }
-      else if (holds === 1) { grade = 'best'; note = 'Era la única jugada y la encontraste.'; }
-      else { grade = 'best'; note = 'Bien, sigue siendo tablas.'; }
+      else if (holds === 1) { grade = 'best'; note = 'Correcto: era la única jugada.'; }
+      else { grade = 'best'; note = 'Correcto. La posición sigue en tablas.'; }
     }
   }
   const s = san(G, m);
@@ -543,16 +543,16 @@ function checkEnd(blunder) {
   const ms = moves(G);
   const userWhite = G.user === 'w';
   let end = null;
-  if (G.p < 0) end = userWhite ? { ok: false, msg: 'Te capturaron la pieza. Tablas.' } : { ok: true, msg: '¡Capturaste el peón! Tablas.' };
+  if (G.p < 0) end = userWhite ? { ok: false, msg: 'Te capturaron la pieza. Tablas.' } : { ok: true, msg: 'Peón capturado. Tablas.' };
   else if (!ms.length) {
     if (G.stm === 'b' && inCheck(G)) {
-      if (userWhite) { const n = G.hist.filter(h => h.side === 'w').length; end = n <= budget() ? { ok: true, msg: '¡Jaque mate, dentro del límite!' } : { ok: false, msg: `Jaque mate, pero en ${n} jugadas. El límite era ${budget()}.` }; }
+      if (userWhite) { const n = G.hist.filter(h => h.side === 'w').length; end = n <= budget() ? { ok: true, msg: 'Jaque mate dentro del límite.' } : { ok: false, msg: `Jaque mate, pero en ${n} jugadas. El límite era ${budget()}.` }; }
       else end = { ok: false, msg: 'Checkmated.' };
     }
-    else end = { ok: !userWhite, msg: userWhite ? 'Ahogado: es tablas.' : '¡Ahogado! Lograste las tablas.' };
+    else end = { ok: !userWhite, msg: userWhite ? 'Ahogado: es tablas.' : 'Ahogado. Tablas logradas.' };
   } else if (G.fifty >= 50) end = { ok: !userWhite, msg: 'Cincuenta jugadas sin mover un peón. Tablas.' };
   else if (!userWhite && G.hist.filter(h => h.side === 'b').length >= 25 && value(G) === -1) end = { ok: true, msg: 'Resististe veinticinco jugadas. Tablas.' };
-  else if (blunder) end = { ok: false, msg: userWhite ? 'Se escapó la victoria.' : 'Se escaparon las tablas.', soft: true };
+  else if (blunder) end = { ok: false, msg: userWhite ? 'La victoria se perdió.' : 'Las tablas se perdieron.', soft: true };
   if (end) { G.over = end; if (!end.soft) record(); }
 }
 function budget() { return G && G.v0 >= 0 ? Math.ceil(G.v0 / 2) + SLACK[G.lvl] : 0; }
@@ -574,7 +574,7 @@ function undo() {
   do { h = G.hist.pop(); } while (G.hist.length && h.side !== G.user);
   Object.assign(G, h.before); G.fifty = G.hist.length ? G.hist[G.hist.length - 1].fifty : 0;
   G.over = null; G.takebacks++; G.last = null; sel = null; hint = null;
-  G.fb = 'Volviste atrás. Probá de nuevo.';
+  G.fb = 'Jugada deshecha. Intentá nuevamente.';
   render();
   if (G.stm !== G.user) cpuTimer = setTimeout(cpuMove, 420);
 }
@@ -584,7 +584,7 @@ function showHint() {
   const ms = moves(G), v = value(G);
   const good = G.user === 'w' ? ms.filter(m => value(m.next) === v - 1) : ms.filter(m => value(m.next) === -1);
   const m = rnd(good.length ? good : ms);
-  hint = { from: m.from, to: m.to }; G.hints++; G.fb = `Probá ${san(G, m)}.`; render();
+  hint = { from: m.from, to: m.to }; G.hints++; G.fb = `Intentá ${san(G, m)}.`; render();
 }
 
 // ---------- board ----------
@@ -686,7 +686,7 @@ function render() {
       const used = G.hist.filter(h => h.side === 'w').length, left = budget() - used;
       if (G.over && G.stm === 'b' && inCheck(G)) { big = `Mate en ${used}`; sub = `El mínimo era ${Math.ceil(G.v0 / 2)} y el límite era ${budget()}.`; }
       else if (v >= 0) { big = st.dtm ? `Mate en ${Math.ceil(v / 2)}` : 'Ganando'; sub = left >= Math.ceil(v / 2) ? `${left} jugadas disponibles` : `Necesitás ${Math.ceil(v / 2)}, quedan ${Math.max(left, 0)}`; }
-      else { big = 'Tablas'; sub = 'Se escapó la victoria'; }
+      else { big = 'Tablas'; sub = 'Victoria perdida'; }
     } else {
       const holds = G.stm === 'b' && !G.over ? moves(G).filter(m => value(m.next) === -1).length : 0;
       if (v === -1) { big = 'Resistiendo'; sub = holds ? `${holds} de ${moves(G).length} jugadas mantienen las tablas` : 'Por ahora, tablas'; }
@@ -841,12 +841,12 @@ function onlyKing(col) { return C.board().flat().filter(p => p && p.color === co
 function engEnd() { // chess-rule endings
   const u = G.user, them = u === 'w' ? 'b' : 'w';
   if (!C.game_over()) {
-    if (G.cfg.goalType === 'win' && onlyKing(them) && !onlyKing(u)) return { ok: true, msg: 'Le quedó solo el rey. ¡Ganaste!' };
+    if (G.cfg.goalType === 'win' && onlyKing(them) && !onlyKing(u)) return { ok: true, msg: 'El rival quedó solo con el rey. Victoria.' };
     return null;
   }
   if (C.in_checkmate()) return C.turn() === u ? { ok: false, msg: 'Checkmated.' } : { ok: G.cfg.goalType === 'win', msg: 'Checkmate!' };
   const why = C.in_stalemate() ? 'Ahogado' : C.insufficient_material() ? 'No alcanza el material para ganar' : C.in_threefold_repetition() ? 'Triple repetición' : 'Regla de las cincuenta jugadas';
-  return G.cfg.goalType === 'hold' ? { ok: true, msg: `${why}. ¡Lograste las tablas!` } : { ok: false, msg: `${why}. Es tablas.` };
+  return G.cfg.goalType === 'hold' ? { ok: true, msg: `${why}. Tablas logradas.` } : { ok: false, msg: `${why}. Tablas.` };
 }
 function newEng(fen) {
   const d = DRILLS[st.drill];
@@ -910,7 +910,7 @@ async function engUser(m) {
   const bestSan = bestB ? uciSan(before, bestB) : null;
   const isBest = bestB && bestB.slice(0, 4) === mv.from + mv.to;
   if (isBest || drop < 0.025) { h.grade = 'best'; G.fb = isBest ? 'La mejor jugada.' : 'Excelente, tan buena como la del motor.'; }
-  else if (drop < 0.07) { h.grade = 'good'; G.fb = `Bien. ${bestSan ? bestSan + ' era apenas mejor.' : ''}`; }
+  else if (drop < 0.07) { h.grade = 'good'; G.fb = `Correcto. ${bestSan ? bestSan + ' era apenas mejor.' : ''}`; }
   else if (drop < 0.15) { h.grade = 'fine'; G.fb = `Imprecisión: de ${fmt(u * evB)} a ${fmt(ua)}.${bestSan ? ' Era mejor ' + bestSan + '.' : ''}`; }
   else { h.grade = 'bad'; G.fb = `Error: de ${fmt(u * evB)} a ${fmt(ua)}.${bestSan ? ' Lo mejor era ' + bestSan + '.' : ''}`; }
   h.drop = drop; h.e0 = u * evB; h.e1 = ua; h.bestSan = bestSan;
@@ -920,12 +920,12 @@ async function engUser(m) {
   const promoted = mv.promotion && d.goalType === 'win';
   let end = null;
   if (d.goalType === 'win') {
-    if (ua >= d.goal || promoted && ua >= 300) end = { ok: true, msg: promoted ? '¡Coronaste! Ganaste.' : `Ventaja decisiva (${fmt(ua)}). ¡Ganaste!` };
-    else if (ua <= d.fail) end = { ok: false, soft: true, msg: 'Se escapó la victoria.' };
+    if (ua >= d.goal || promoted && ua >= 300) end = { ok: true, msg: promoted ? 'Peón coronado. Victoria.' : `Ventaja decisiva (${fmt(ua)}). Victoria.` };
+    else if (ua <= d.fail) end = { ok: false, soft: true, msg: 'La victoria se perdió.' };
     else if (n >= G.lim) end = { ok: false, msg: `Se acabaron las ${G.lim} jugadas sin convertir.` };
   } else {
-    if (ua <= d.fail) end = { ok: false, soft: true, msg: 'Se escaparon las tablas.' };
-    else if (n >= G.lim) end = { ok: true, msg: `Resististe ${G.lim} jugadas. ¡Tablas!` };
+    if (ua <= d.fail) end = { ok: false, soft: true, msg: 'Las tablas se perdieron.' };
+    else if (n >= G.lim) end = { ok: true, msg: `Resististe ${G.lim} jugadas. Tablas.` };
   }
   if (end) { G.over = end; G.busy = false; postMortem(); if (!end.soft) record(); render(); return; }
   G.busy = false;
@@ -944,14 +944,14 @@ function undoEng() {
   if (!G.hist.some(x => x.side === G.user) || G.busy) return;
   let h; do { h = G.hist.pop(); } while (G.hist.length && h.side !== G.user);
   C = new Chess(h.fen); G.fen = h.fen; G.stm = C.turn(); G.ev = h.ev; G.bestUser = h.best;
-  G.over = null; G.takebacks++; G.last = null; sel = null; hint = null; G.id = ++gid; G.fb = 'Volviste atrás. Probá de nuevo.';
+  G.over = null; G.takebacks++; G.last = null; sel = null; hint = null; G.id = ++gid; G.fb = 'Jugada deshecha. Intentá nuevamente.';
   if (!G.bestUser) engAfter(G.id); else render();
 }
 async function hintEng() {
   if (G.busy || G.over || G.stm !== G.user) return;
   let b = G.bestUser;
   if (!b) { G.busy = true; render(); const r = await SF.search(G.fen, 1500); G.busy = false; b = r.best; }
-  hint = { from: sqi(b.slice(0, 2)), to: sqi(b.slice(2, 4)) }; G.hints++; G.fb = `Probá ${uciSan(G.fen, b)}.`; render();
+  hint = { from: sqi(b.slice(0, 2)), to: sqi(b.slice(2, 4)) }; G.hints++; G.fb = `Intentá ${uciSan(G.fen, b)}.`; render();
 }
 function posKey(drill, f) {
   if (mineList(drill)) return drill + ':' + f;

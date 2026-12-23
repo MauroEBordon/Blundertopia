@@ -33,7 +33,7 @@ const inicioPanel = (() => {
   // Sin partidas: qué va a haber acá y, en internet, dónde conectar la cuenta si todavía no hay ninguna.
   async function vacias() {
     const falta = window.ChessJourney.web && !(await journeyCuentas.leer().catch(() => [1])).length;
-    if (!G.length) $('#ultimas').innerHTML = `<div class="fila cab"><h2>Últimas partidas</h2></div><p class="mut">Todavía no hay partidas. Podés jugar con Maia${falta ? ' o <a class="lk" href="/connect/">conectar una cuenta</a> de Lichess o Chess.com' : ''}.</p>`;
+    if (!G.length) $('#ultimas').innerHTML = `<div class="fila cab"><h2>Últimas partidas</h2></div><p class="mut">No hay partidas. Se puede jugar con Maia${falta ? ' o <a class="lk" href="/connect/">conectar una cuenta</a> de Lichess o Chess.com' : ''}.</p>`;
   }
   // Un consejo, solo si la diferencia es clara (los mismos de Estadísticas).
   function pinta() {
@@ -45,17 +45,17 @@ const inicioPanel = (() => {
       .join('')}</div>`;
     const abierto = $('#ideas')?.open;
     $('#porDia').innerHTML = `<div class="fila cab"><h2>Tus jugadas por día</h2><a class="lk" href="/secciones/#est-actividad">Ver todo</a></div>${semana()}${c ? `<p><b>${c.h}</b> ${c.p}</p>` : ''}
- <details id="ideas"><summary>Ideas para hoy, si querés</summary><div class="lst"></div></details>`;
+ <details id="ideas"><summary>Sugerencias para hoy</summary><div class="lst"></div></details>`;
     const d = $('#ideas');
     d.ontoggle = () => d.open && ideas(d.lastElementChild);
     d.open = !!abierto;
   }
   async function ideas(el) {
-    el.innerHTML = '<p class="mut">Mirando tus partidas…</p>';
+    el.innerHTML = '<p class="mut">Analizando tus partidas…</p>';
     try {
       const L = await journeyHoy.ideas(sesion);
       el.innerHTML =
-        L.map(x => `<${x.href ? `a href="${X(x.href)}"` : 'div'} class="r"><b>${X(x.title)}</b><span class="mut ch eli">${X(x.detail)}</span></${x.href ? 'a' : 'div'}>`).join('') || '<p class="mut">Estás al día.</p>';
+        L.map(x => `<${x.href ? `a href="${X(x.href)}"` : 'div'} class="r"><b>${X(x.title)}</b><span class="mut ch eli">${X(x.detail)}</span></${x.href ? 'a' : 'div'}>`).join('') || '<p class="mut">No hay tareas pendientes.</p>';
     } catch (e) {
       console.error(e);
       el.innerHTML = '<p class="mut">No se pudieron leer tus datos. Recargá la página.</p>';

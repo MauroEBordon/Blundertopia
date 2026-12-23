@@ -98,7 +98,7 @@ async function apX() {
   T.ver({ fen: INI, gira: !!O.lado });
   $('#apb').innerHTML = '';
   $('#ap').innerHTML =
-    `<h1>Hasta dónde <em>llegás</em></h1><p style="margin:14px 0 24px;max-width:560px">Jugás de memoria, sin pistas. El rival responde con jugadas del libro y el examen termina con tu primera jugada que no está en él.</p>
+    `<h1>Hasta dónde <em>llegás</em></h1><p style="margin:14px 0 24px;max-width:560px">Examen de memoria, sin pistas. El rival responde con jugadas del libro y el examen termina con tu primera jugada que no figure en él.</p>
  <label class="mut ch" for="exf" style="display:grid;gap:6px;max-width:420px">Qué apertura${sel('exf', MIO.exf, [['', 'Cualquiera'], ...F.map(([f, n]) => [f, n ? `${f} (${n} ${n > 1 ? 'partidas' : 'partida'})` : f])])}</label><div class="fila" style="margin-top:18px"><button class="bt" data-k="exya" style="min-width:200px">Empezar</button><button class="b2" data-k="recya">Reconocer aperturas</button></div>
  ${
    m.size
@@ -108,7 +108,7 @@ async function apX() {
          .map(
            ([f, x]) => `<tr data-a data-k="exde" data-v="${X(f)}" tabindex="0"><td>${X(f || 'Cualquiera')}</td><td><b>${x.b}</b></td><td>${x.u}</td><td>${x.n}</td></tr>`,
          )
-         .join('')}</tbody></table><p class="mut ch" style="margin-top:8px">Jugadas tuyas de libro. Tocá una fila para repetir ese examen.</p>`
+         .join('')}</tbody></table><p class="mut ch" style="margin-top:8px">Jugadas de libro acertadas. Seleccioná una fila para repetir ese examen.</p>`
      : ''
  }`;
 }
@@ -194,7 +194,7 @@ function exJuega(u) {
     return exFin('fuera');
   }
   if (!exPuede(a)) {
-    x.av = `<b>${X(sanes(x.c.fen(), [u])[0].san)}</b> está en el libro, pero no lleva a ${X(x.f)}. Probá otra.`;
+    x.av = `<b>${X(sanes(x.c.fen(), [u])[0].san)}</b> está en el libro, pero no lleva a ${X(x.f)}. Intentá otra.`;
     return pintaX();
   }
   exPaso(a);
@@ -235,14 +235,14 @@ function pintaX() {
       (x.mala ? `<span style="padding:3px 7px" class="mal"><b>${x.s.length % 2 ? '' : x.s.length / 2 + 1 + '. '}${X(x.msan)}</b></span>` : ''),
     tit = x.f || 'Cualquier apertura';
   $('#ap').innerHTML =
-    `<p class="mut">Examen · ${X(tit)}</p>${x.fin ? `<div class="exn"><b class="n">${x.n}</b><div><h2>${x.n === 1 ? 'jugada' : 'jugadas'} de libro</h2><p class="mut">${x.rec < 0 ? 'Es tu primera marca en este examen.' : x.n > x.rec ? `Superaste tu marca, que era ${x.rec}.` : x.n === x.rec ? 'Igualaste tu marca.' : `Tu marca es ${x.rec}.`}</p></div></div>` : `<h1 style="margin:6px 0 12px">${mio ? 'Te toca' : 'Juega el rival'}</h1>`}
+    `<p class="mut">Examen · ${X(tit)}</p>${x.fin ? `<div class="exn"><b class="n">${x.n}</b><div><h2>${x.n === 1 ? 'jugada' : 'jugadas'} de libro</h2><p class="mut">${x.rec < 0 ? 'Primera marca en este examen.' : x.n > x.rec ? `Superaste tu marca, que era ${x.rec}.` : x.n === x.rec ? 'Igualaste tu marca.' : `Tu marca es ${x.rec}.`}</p></div></div>` : `<h1 style="margin:6px 0 12px">${mio ? 'Tu turno' : 'Juega el rival'}</h1>`}
  <div class="lin" style="min-height:62px;align-content:start">${p}</div>${x.fin && x.nom ? `<p style="margin-top:4px">Llegaste a <b>${X(x.nom)}</b>.</p>` : ''}
  ${
    x.fin
      ? `<div style="margin-top:18px">${
          x.fin === 'libro'
-           ? '<p>Llegaste al final del libro sin salirte.</p>'
-           : `<p>${x.mala ? `<b class="mal">${X(x.msan)}</b> no está en el libro. Puede ser jugable, pero no es teoría.` : 'Dejaste el examen acá.'}</p>${
+           ? '<p>Completaste el libro sin desvíos.</p>'
+           : `<p>${x.mala ? `<b class="mal">${X(x.msan)}</b> no está en el libro. Puede ser jugable, pero no es teoría.` : 'Examen interrumpido.'}</p>${
                x.L.length
                  ? `<h3 style="margin:18px 0 6px">En el libro estaba</h3><p>${x.L.slice(0, 6)
                      .map(a => `<b>${X(sanes(x.c.fen(), [a.u])[0].san)}</b>${B.nom.get(a.t) ? ` <span class="mut">${X(B.nom.get(a.t))}</span>` : ''}`)
@@ -251,7 +251,7 @@ function pintaX() {
              }${S1.length > 1 ? `<h3 style="margin:18px 0 4px">Cómo seguía</h3><div class="lin">${S1.map((m, i) => `<button data-k="exve" data-v="${i + 1}" class="${i % 2 ? '' : 'mia'} ${x.ve === i + 1 ? 'on' : ''}">${X(m.san)}</button>`).join('')}</div>` : ''}`
        }</div>
  <div class="fila" style="margin-top:24px"><button class="bt" data-k="exya">Rendir de nuevo</button><button class="b2" data-k="exotra">Elegir otra apertura</button></div>`
-     : `<div style="min-height:52px;margin-top:10px">${x.av ? `<p>${x.av}</p>` : `<p class="mut">${x.n ? `Llevás ${x.n} ${x.n === 1 ? 'jugada' : 'jugadas'} de libro${x.nom ? ` en <b style="color:var(--ape)">${X(x.nom)}</b>` : ''}.` : 'Jugá lo que recuerdes.'}</p>`}</div><div class="fila"><button class="b2" data-k="exdejo">Terminar acá</button></div>`
+     : `<div style="min-height:52px;margin-top:10px">${x.av ? `<p>${x.av}</p>` : `<p class="mut">${x.n ? `Llevás ${x.n} ${x.n === 1 ? 'jugada' : 'jugadas'} de libro${x.nom ? ` en <b style="color:var(--ape)">${X(x.nom)}</b>` : ''}.` : 'Jugá la línea de memoria.'}</p>`}</div><div class="fila"><button class="b2" data-k="exdejo">Terminar acá</button></div>`
  }`;
 }
 ACC.exdejo = () => {

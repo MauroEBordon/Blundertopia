@@ -12,7 +12,7 @@
     r.onsuccess = () => ok(r.result);
     r.onerror = () => no(r.error);
   });
-  base.catch(e => console.error('Este navegador no deja guardar datos', e));
+  base.catch(e => console.error('El navegador no permite guardar datos', e));
   const ARCHIVO = 'archivo';
   const NOMBRE = /^[a-z0-9][a-z0-9_-]{0,59}$/; // las que empiezan con «_» son de nube.js
   const todo = ns => IDBKeyRange.bound([ns], [ns, []]);

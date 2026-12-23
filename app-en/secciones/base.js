@@ -156,12 +156,12 @@ const ICO = {
   ic = k => `<svg class="gl" viewBox="0 0 24 24" aria-hidden="true" style="color:var(--${ICOL[k] || 'ac'})"><path d="${ICO[k]}"/></svg>`;
 // [clave, nombre, dónde está, para qué sirve]
 const HERR = [
-  ['tujugada', 'Fix your moves', '/tools/blunder/', 'A position of yours where you went wrong. Find something better.'],
-  ['errores', 'Repeated mistake', '/tools/blunder/?modo=repetidos', 'The mistakes that repeat the most, spaced out so they don\'t come back.'],
-  ['puzzles', 'Tactics puzzles', '/tools/puzzles/', 'Lichess combinations with the themes you miss the most.'],
+  ['tujugada', 'Fix your moves', '/tools/blunder/', 'Positions from your games with mistakes. Find the best move.'],
+  ['errores', 'Repeated mistake', '/tools/blunder/?modo=repetidos', 'Spaced review of your most frequent mistakes.'],
+  ['puzzles', 'Tactics puzzles', '/tools/puzzles/', 'Lichess combinations on your weakest themes.'],
   ['vision', 'Spot threats', '/tools/vision/', 'See what each piece attacks before moving.'],
-  ['finales', 'My endgames', '/tools/endgames/', 'Endgames you played, to win them this time.'],
-  ['sesion', 'A bit of everything', '/#sesion', 'Fifteen mixed positions.'],
+  ['finales', 'My endgames', '/tools/endgames/', 'Endgames from your games to practice.'],
+  ['sesion', 'Mixed practice', '/#sesion', 'Fifteen mixed positions.'],
 ];
 const gravesDe = L => {
   const o = [];

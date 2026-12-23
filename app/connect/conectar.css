@@ -24,7 +24,7 @@
 }
 .sitio {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-columns: 44px minmax(0, 1fr) auto;
   gap: 4px 24px;
   align-items: center;
   width: 100%;
@@ -38,10 +38,28 @@
   font-size: 38px;
 }
 .sitio .mut {
-  grid-column: 1;
+  grid-column: 2;
 }
-.sitio svg {
-  grid-area: 1/2/3/3;
+.sitio .marca {
+  grid-area: 1/1/3/2;
+  width: 44px;
+  height: 44px;
+}
+.sitio.ya .marca {
+  color: var(--ac);
+}
+.de {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.de .marca {
+  width: 22px;
+  height: 22px;
+  color: var(--ink);
+}
+.sitio svg:not(.marca) {
+  grid-area: 1/3/3/4;
   color: var(--ac);
   transition: transform 0.25s;
 }
@@ -49,7 +67,7 @@ button.sitio:is(:hover, :focus-visible) {
   background: var(--pan);
   padding-inline: 22px;
 }
-button.sitio:hover svg {
+button.sitio:hover svg:not(.marca) {
   transform: translateX(6px);
 }
 .sitio.ya .n {

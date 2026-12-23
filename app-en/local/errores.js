@@ -5,8 +5,8 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   const DAY = 86400000, WAIT = [1, 3, 7, 16, 30], ACTIVE = 3, PER = 4, PASS = 3;
   const NAMES = {
-    mate: 'You allow a mate', mate_perdido: 'You miss a mate', colgada: 'You leave a piece hanging', cambio: 'You miscalculate a trade',
-    doble: 'You allow a double attack', oportunidad: 'You don\'t see a weak enemy piece', carrera: 'You lose a pawn race', amenaza: 'You don\'t see the opponent\'s threat', tablas: 'You let a win slip into a draw'
+    mate: 'You allow a mate', mate_perdido: 'You miss a mate', colgada: 'You leave a piece undefended', cambio: 'You miscalculate a trade',
+    doble: 'You allow a double attack', oportunidad: 'You don\'t see a weak enemy piece', carrera: 'You lose a pawn race', amenaza: 'You don\'t see the opponent\'s threat', tablas: 'You turn a win into a draw'
   };
   const score = v => Math.abs(v) >= 9000 ? { mate: Math.sign(v) * Math.max(1, 10000 - Math.abs(v)) } : { cp: v };
   function uci(Chess, fen, text) {

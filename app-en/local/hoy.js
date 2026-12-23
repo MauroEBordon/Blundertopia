@@ -15,7 +15,7 @@ window.journeyHoy = (() => {
     if (repeat.length) list.push({ title: 'Practice your repeated mistakes', detail: repeat.slice(0, 2).join(' · '), href: '/tools/blunder/?modo=repetidos' });
     if (due.length) {
       const total = due.reduce((s, d) => s + d.count, 0), first = due.reduce((a, b) => b.count > a.count ? b : a);
-      list.push({ title: total === 1 ? 'You have one review due' : 'You have ' + total + ' reviews due', detail: due.map(d => d.name + ' ' + d.count).join(' · '), href: first.href });
+      list.push({ title: total === 1 ? 'One review due' : 'You have ' + total + ' reviews due', detail: due.map(d => d.name + ' ' + d.count).join(' · '), href: first.href });
     }
     if (session.total) {
       const left = session.total - session.done;

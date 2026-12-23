@@ -246,7 +246,7 @@ function diaElegido() {
   if (!s) return (e.innerHTML = '');
   const y = S.dia,
     d = new Date((y / 1e4) | 0, (((y / 100) | 0) % 100) - 1, y % 100);
-  e.innerHTML = `<div class="fila" style="justify-content:space-between;margin:26px 0 12px"><h2>${d.getDate()} ${MES[d.getMonth()]} ${d.getFullYear()}, ${s.p + s.e} moves</h2><button class="lk" data-k="dia" data-v="${y}">Close</button></div><div class="lst">${s.gs.map(g => filaP(g)).join('') || '<p class="mut">That day you only did exercises.</p>'}</div>`;
+  e.innerHTML = `<div class="fila" style="justify-content:space-between;margin:26px 0 12px"><h2>${d.getDate()} ${MES[d.getMonth()]} ${d.getFullYear()}, ${s.p + s.e} moves</h2><button class="lk" data-k="dia" data-v="${y}">Close</button></div><div class="lst">${s.gs.map(g => filaP(g)).join('') || '<p class="mut">There were only exercises that day.</p>'}</div>`;
 }
 // Qué pasa dentro de un mismo día: la partida número tanto, y la que sigue a una victoria o a una derrota.
 function dentro() {
@@ -289,7 +289,7 @@ ACC.dmas = v => {
   pintaDia();
 };
 function actividad(_, el) {
-  if (!porDia().size) return (el.innerHTML = '<p>No moves yet. Here you\'ll see how many you make each day.</p>');
+  if (!porDia().size) return (el.innerHTML = '<p>No moves recorded. This chart shows the number per day.</p>');
   const m = porDia(),
     K = [...m.keys()].sort((a, b) => a - b),
     tot = d => d.p + d.e,
@@ -315,7 +315,7 @@ function actividad(_, el) {
     return `${d.getDate()} ${MES[d.getMonth()]} ${d.getFullYear()}`;
   };
   if (!m.has(S.dia)) S.dia = null;
-  el.innerHTML = `<div id="dd"></div><div class="g12" style="margin:44px 0">${dentro()}</div><h2 style="margin-bottom:10px">All your moves, year by year</h2><p style="max-width:900px">Your most active day was ${F(mej)}, with ${tot(m.get(mej))} moves. Your longest streak was ${rm} days in a row, up to ${F(ru)}.</p><p class="mut ch" style="margin:10px 0 24px">Counts your moves in every time control. The day starts at 5 in the morning. Tap a day to see its games.</p>
+  el.innerHTML = `<div id="dd"></div><div class="g12" style="margin:44px 0">${dentro()}</div><h2 style="margin-bottom:10px">All your moves, year by year</h2><p style="max-width:900px">Your most active day was ${F(mej)}, with ${tot(m.get(mej))} moves. Your longest streak was ${rm} days in a row, up to ${F(ru)}.</p><p class="mut ch" style="margin:10px 0 24px">Includes moves from every time control. The day starts at 5 am. Select a day to see its games.</p>
  <div class="ano" style="border:0;padding:0"><span></span><div class="meses">${MES.map((x, i) => `<span style="left:${((i * 30.44 + 1) / 371) * 100}%">${x}</span>`).join('')}</div><span></span></div>
  ${A1.map(a => {
    const p = new Date(a, 0, 1),

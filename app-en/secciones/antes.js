@@ -14,16 +14,16 @@ function antes(_, el) {
     q = journeyEpocas.compare(filas, S.pool),
     f = (m, x) => (x ? num(x.m, m.digits) + (m.unit || '') : '—'),
     dia = d => (d ? d.split('-').reverse().map(Number).slice(0, 2).join('/') : '');
-  el.innerHTML = `<div class="g12"><section class="c7"><h2>Have you improved since you started training?</h2>
+  el.innerHTML = `<div class="g12"><section class="c7"><h2>Progress since you started training</h2>
  <p style="margin-bottom:16px">${
    q.now >= journeyEpocas.MIN
      ? `Your ${q.now} new ${X(S.pool)} games against the ${q.before} from before.`
-     : `Can't tell yet. ${plural(q.missing, 'new analyzed game', 'new analyzed games')} of ${X(S.pool)} to go${q.waiting ? `, and ${q.waiting === 1 ? 'there is one' : 'there are ' + q.waiting} not analyzed` : ''}.`
+     : `Not enough data. ${plural(q.missing, 'new analyzed game', 'new analyzed games')} of ${X(S.pool)} to go${q.waiting ? `, and ${q.waiting === 1 ? 'there is one' : 'there are ' + q.waiting} not analyzed` : ''}.`
  }</p>
  <table><thead><tr><th></th><th>Before</th><th>Now</th><th></th></tr></thead><tbody>${q.rows
    .map(m => {
      const v = VERD[m.verdict];
-     return `<tr ${tip(m.name, ['Before', `${f(m, m.before)}${m.before ? ` in ${plural(m.before.n, 'game', 'games')}` : ''}`, 'riv'], ['Now', `${f(m, m.now)}${m.now ? ` in ${plural(m.now.n, 'game', 'games')}` : ''}`, 'ac'], m.verdict === 'same' && 'The difference is within what changes by chance.')}><td>${m.name}</td><td>${f(m, m.before)}</td><td><b>${f(m, m.now)}</b></td><td class="${v ? v[0] : 'mut'}">${v ? v[1] : ''}</td></tr>`;
+     return `<tr ${tip(m.name, ['Before', `${f(m, m.before)}${m.before ? ` in ${plural(m.before.n, 'game', 'games')}` : ''}`, 'riv'], ['Now', `${f(m, m.now)}${m.now ? ` in ${plural(m.now.n, 'game', 'games')}` : ''}`, 'ac'], m.verdict === 'same' && 'The difference is within random variation.')}><td>${m.name}</td><td>${f(m, m.before)}</td><td><b>${f(m, m.now)}</b></td><td class="${v ? v[0] : 'mut'}">${v ? v[1] : ''}</td></tr>`;
    })
    .join('')}</tbody></table>
  <p class="mut ch" style="margin-top:12px">“Before” is your last ${q.before} analyzed games from before using the app${q.from ? ` (since ${dia(q.from)}/${q.from.slice(0, 4)})` : ''}. “Now” is the ones you've played since.</p></section>
@@ -43,7 +43,7 @@ function ultimas(L) {
     b = L.slice(n, 2 * n);
   $('#ult').innerHTML =
     b.length < 5
-      ? '<p class="mut">There are no earlier games to compare yet.</p>'
+      ? '<p class="mut">There are no earlier games to compare.</p>'
       : `<table><thead><tr><th></th><th>${b.length} before</th><th>Last ${a.length}</th><th></th></tr></thead><tbody>${MED_ULT.map(k => {
           const M = METRICAS[k],
             x = uno(a, k),

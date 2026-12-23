@@ -112,8 +112,8 @@ function arbol(L) {
   const r = raiz.length ? sanDe(raiz.join(' ')) : { fen: INI };
   $('#arbm').innerHTML = raiz.length
     ? `<button class="lk" data-k="rama" data-v="${raiz.slice(0, -1).join(' ')}">← Volver una jugada</button><span>${raiz.map((_, i) => (i % 2 ? '' : i / 2 + 1 + '. ') + X(sanDe(raiz.slice(0, i + 1).join(' ')).san)).join(' ')}</span>`
-    : '<span class="mut">Tocá una jugada para entrar en esa rama.</span>';
-  $('#arbn').innerHTML = en.length ? `<b>${en.length}</b> partidas, <b>${puntosDe(en)} %</b> de los puntos` : 'No hay partidas acá.';
+    : '<span class="mut">Seleccioná una jugada para abrir esa rama.</span>';
+  $('#arbn').innerHTML = en.length ? `<b>${en.length}</b> partidas, <b>${puntosDe(en)} %</b> de los puntos` : 'No hay partidas en esta posición.';
   TA = new Tablero($('#taba'), () => {});
   TA.ver({ fen: r.fen, gira: !!yo, ult: raiz.at(-1) || '' });
 }

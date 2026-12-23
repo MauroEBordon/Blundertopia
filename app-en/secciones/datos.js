@@ -7,13 +7,13 @@ const MOTIVO = [
   'No clear cause',
   'You allow a mate',
   'You miss a mate',
-  'You leave a piece hanging',
+  'You leave a piece undefended',
   'You miscalculate a trade',
   'You allow a double attack',
   'You don\'t see a weak enemy piece',
   'You lose a pawn race',
   'You don\'t see the opponent\'s threat',
-  'You let a win slip into a draw',
+  'You turn a win into a draw',
 ];
 const REGLA = [
   'Compare your move with the alternative, step by step.',

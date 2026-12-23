@@ -112,8 +112,8 @@ function arbol(L) {
   const r = raiz.length ? sanDe(raiz.join(' ')) : { fen: INI };
   $('#arbm').innerHTML = raiz.length
     ? `<button class="lk" data-k="rama" data-v="${raiz.slice(0, -1).join(' ')}">← Back one move</button><span>${raiz.map((_, i) => (i % 2 ? '' : i / 2 + 1 + '. ') + X(sanDe(raiz.slice(0, i + 1).join(' ')).san)).join(' ')}</span>`
-    : '<span class="mut">Tap a move to go into that branch.</span>';
-  $('#arbn').innerHTML = en.length ? `<b>${en.length}</b> games, <b>${puntosDe(en)}%</b> of the points` : 'No games here.';
+    : '<span class="mut">Select a move to open that branch.</span>';
+  $('#arbn').innerHTML = en.length ? `<b>${en.length}</b> games, <b>${puntosDe(en)}%</b> of the points` : 'No games in this position.';
   TA = new Tablero($('#taba'), () => {});
   TA.ver({ fen: r.fen, gira: !!yo, ult: raiz.at(-1) || '' });
 }

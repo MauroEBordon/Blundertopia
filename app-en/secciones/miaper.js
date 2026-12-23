@@ -116,15 +116,15 @@ function miA() {
     `<span>${O.k ? nj(O.k - 1, X(c.s[O.k - 1].san)) : 'Move the pieces to explore'}</span><div><button class="ib" data-k="apk" data-v="ini" aria-label="To the start">⏮</button><button class="ib" data-k="apk" data-v="-1" aria-label="Previous move">←</button><button class="ib" data-k="apk" data-v="1" aria-label="Next move">→</button><button class="ib" data-k="apk" data-v="fin" aria-label="To the end">⏭</button></div>`;
   const y = $('.aplista')?.scrollTop || 0;
   let que;
-  if (sale >= 0 && sale === O.k - 1 && tuya) que = '<p>You haven\'t chosen a reply to this enemy move yet. Play yours and add it to your repertoire.</p>';
+  if (sale >= 0 && sale === O.k - 1 && tuya) que = '<p>No reply is assigned to this opponent\'s move. Play yours to add it to the repertoire.</p>';
   else if (sale >= 0) {
     const cambia = O.c.slice(0, O.k).map((u, i) => [r.nodos.get(c.keys[i]), u, i]).filter(([n, u, i]) => i % 2 === O.lado && n && n.u !== u);
     que = `<p>This line isn't in your repertoire.${cambia.length ? ` Adding it changes your ${cambia.map(([n, , i]) => `<b>${nj(i, X(sanMi(n, n.u)))}</b> to <b>${X(c.s[i].san)}</b>`).join(' and your ')}.` : ''}</p><button class="b2" data-k="misuma" style="margin-top:12px">Add it to your repertoire</button>`;
-  } else if (!tuya) que = `<p class="mut">${x ? 'It\'s the opponent\'s turn. These are their most common replies against you.' : 'Your repertoire ends here. You can go on through theory.'}</p>`;
+  } else if (!tuya) que = `<p class="mut">${x ? 'It\'s the opponent\'s turn. These are their most common replies against you.' : 'End of your repertoire. You can continue with theory.'}</p>`;
   else if (x) {
-    const d = x.n ? `You played it ${x.veces} of the ${plural(x.n, 'time', 'times')} times you got here.` : 'You never got here: it comes from theory.';
+    const d = x.n ? `Played ${x.veces} of the ${plural(x.n, 'time', 'times')} in this position.` : 'Theoretical position, with no games of yours.';
     que = `<h3>Your move is <span style="color:var(--ape)">${X(sanMi(x, x.u))}</span></h3><p style="margin-top:6px">${X(tuNota(x))}</p><p class="mut ch" style="margin-top:6px">${d}${x.por === 'cambio' ? ` You usually play ${X(sanMi(x, x.antes))}, which costs ${num(x.costoAntes, 1)} points of chances.` : ''}</p>`;
-  } else que = '<p class="mut">You don\'t have a move here yet: it\'s a position that has hardly come up for you.</p>';
+  } else que = '<p class="mut">No move assigned: this position is rare in your games.</p>';
   $('#ap').innerHTML =
     `<input type="search" id="mibus" placeholder="Search for an opening" aria-label="Search for an opening" autocomplete="off" style="width:100%;max-width:420px"><div class="lst" id="mires"></div>
  <h2 style="margin:20px 0 8px;color:${nom ? 'var(--ape)' : 'inherit'}">${nom ? X(nom) : 'Starting position'}</h2><div class="lin" id="aplin" style="min-height:34px">${lineaH(c.s, O.k, 'miir')}</div>
@@ -138,7 +138,7 @@ function miA() {
              `<tr data-a data-k="mimueve" data-v="${o.u}" tabindex="0" class="${tuya && o.u === x?.u ? 'on' : ''}" ${tip(o.san, o.nom || 'Stays in the same opening', B && (o.teo ? 'It\'s in the opening database.' : 'It isn\'t in the opening database.'), o.n && ['Games', o.n])}><td style="text-align:left"><b>${X(o.san)}</b></td><td style="text-align:left" class="${o.nom ? '' : 'mut'}">${o.nom ? X(o.nom) : o.teo ? 'Theory' : B ? 'Not in the database' : ''}</td><td>${o.n || '—'}</td><td class="${o.n < 20 ? 'mut' : ''}">${o.p == null ? '—' : o.p + '%'}</td>${tuya ? `<td class="${o.c >= 5 ? 'mal' : 'mut'}">${o.c == null ? '—' : o.c < 2 ? 'nothing' : num(o.c, 1)}</td><td>${x && sale < 0 && o.u !== x.u ? `<button class="lk ch" data-k="miusa" data-v="${o.u}">Use this one</button>` : ''}</td>` : ''}</tr>`,
          )
          .join('')}</tbody></table>${L.length > corto.length ? `<button class="lk" data-k="mitodas" style="margin-top:6px">See the ${L.length} moves</button>` : ''}`
-     : '<p class="mut" style="margin-top:14px">The opening database ends here.</p>'
+     : '<p class="mut" style="margin-top:14px">End of the opening database.</p>'
  }
  <h2 style="margin:30px 0 4px">Your whole repertoire</h2><div class="aplista lst" tabindex="0">${miLista()}</div>`;
   $('.aplista').scrollTop = y;
@@ -167,7 +167,7 @@ function miLista() {
         `<h3>${X(f)}</h3>${L.map(x => {
           const fin = x.c.s.slice(-3),
             d = x.c.s.length - fin.length;
-          return `<button class="r" style="grid-template-columns:minmax(0,1fr) minmax(0,190px) 130px;min-height:44px" data-k="milinea" data-v="${x.i}" ${tip(x.n, x.c.s.map((m, i) => (i % 2 ? '' : i / 2 + 1 + '. ') + m.san).join(' '))}><span class="eli">${X(x.n.slice(f.length + 2) || f)}</span><span class="eli mut num">${fin.map((m, i) => ((d + i) % 2 && i ? '' : nj(d + i, '')) + X(m.san)).join(' ')}</span><span class="ch ${x.due ? '' : x.du ? 'mut' : 'bien'}" style="text-align:right">${x.due ? x.due + ' to review' : x.du ? x.du + ' to firm up' : 'You know it'}</span></button>`;
+          return `<button class="r" style="grid-template-columns:minmax(0,1fr) minmax(0,190px) 130px;min-height:44px" data-k="milinea" data-v="${x.i}" ${tip(x.n, x.c.s.map((m, i) => (i % 2 ? '' : i / 2 + 1 + '. ') + m.san).join(' '))}><span class="eli">${X(x.n.slice(f.length + 2) || f)}</span><span class="eli mut num">${fin.map((m, i) => ((d + i) % 2 && i ? '' : nj(d + i, '')) + X(m.san)).join(' ')}</span><span class="ch ${x.due ? '' : x.du ? 'mut' : 'bien'}" style="text-align:right">${x.due ? x.due + ' to review' : x.du ? x.du + ' being consolidated' : 'Learned'}</span></button>`;
         }).join('')}`,
     )
     .join('');
@@ -300,13 +300,13 @@ function miQ() {
     D = listaMi('dudas').length,
     cab = `<div style="margin-bottom:30px">${seg('mimodo', Q.una ? '' : O.mmodo, [
       ['repasar', `To review (${R1})`],
-      ['dudas', `Where you hesitate (${D})`],
+      ['dudas', `To reinforce (${D})`],
       ['todo', 'From the first move'],
     ])}</div>`;
   $('#apb').innerHTML = '';
   if (!Q.L.length) {
     T.ver({ fen: INI, gira: !!O.lado });
-    return ($('#ap').innerHTML = `${cab}<h2>${O.mmodo === 'repasar' ? 'You\'re all caught up' : 'You have no doubts left here'}</h2><p class="mut" style="margin-top:10px">Try the other color or another list.</p>`);
+    return ($('#ap').innerHTML = `${cab}<h2>${O.mmodo === 'repasar' ? 'No reviews due' : 'No positions left to reinforce'}</h2><p class="mut" style="margin-top:10px">Select the other color or another list.</p>`);
   }
   const c = senda(Q.us),
     x = miNodo(),
@@ -314,13 +314,13 @@ function miQ() {
     fen = c.fens.at(-1);
   T.ver({ fen: Q.fen || fen, gira: !!O.lado, ult: Q.u || Q.us.at(-1) || '', legales: mia && !Q.fen ? legales(new Chess(fen)) : null, pista: Q.pista && mia ? x.u.slice(0, 2) : null });
   $('#ap').innerHTML =
-    `${cab}<p style="color:var(--ape);font-weight:500">${X(c.nom.at(-1) || 'Starting position')}</p><h1 style="margin:6px 0 12px">${Q.fin ? (Q.mal || Q.ay ? 'Line finished' : 'Clean line') : mia ? 'What do you play here?' : 'Opponent to move'}</h1>
+    `${cab}<p style="color:var(--ape);font-weight:500">${X(c.nom.at(-1) || 'Starting position')}</p><h1 style="margin:6px 0 12px">${Q.fin ? (Q.mal || Q.ay ? 'Line finished' : 'Line without mistakes') : mia ? 'What is your move?' : 'Opponent to move'}</h1>
  <div class="lin" style="min-height:62px;align-content:start">${lineaH(c.s)}</div>
  <div style="min-height:112px;margin-top:10px">${Q.msg}${Q.nota ? `<p>${X(Q.nota)}</p>` : ''}${Q.fin ? `<p class="mut" style="margin-top:8px">You got ${Q.bien} of ${Q.tot} right the first time, without help.</p>` : !Q.msg && !Q.nota ? '<p class="mut">Move your piece on the board.</p>' : ''}</div>
  <div class="fila">${
    Q.fin
      ? `${Q.una ? '' : '<button class="bt" data-k="misig">Next</button>'}<button class="b2" data-k="mirep">Repeat</button><button class="lk" data-k="miver">See it in Learn</button>`
-     : `<button class="b2" data-k="mipista">Hint</button><button class="b2" data-k="midice">Show the move</button><button class="lk" data-k="miver">See it in Learn</button>${Q.una ? '' : '<button class="lk" data-k="misig">Skip to another</button>'}`
+     : `<button class="b2" data-k="mipista">Hint</button><button class="b2" data-k="midice">Show the move</button><button class="lk" data-k="miver">See it in Learn</button>${Q.una ? '' : '<button class="lk" data-k="misig">Next line</button>'}`
  }</div>`;
 }
 function miAnota(x, e) {
@@ -363,9 +363,9 @@ function miJuega(u) {
   Q.msg = vale
     ? `<p>${san} is good too. Look for the other one, the one you play most.</p>`
     : j && j.c >= 5
-      ? `<p class="mal">${san} is what you usually play, and it costs you ${num(j.c, 1)} points of winning chances.</p><p class="mut">Look for a better one.</p>`
+      ? `<p class="mal">${san} is what you usually play, and it costs you ${num(j.c, 1)} points of winning chances.</p><p class="mut">There is a better one.</p>`
       : `<p class="mal">${san} ${teo ? 'is theory, but it isn\'t your repertoire move.' : 'isn\'t your repertoire move.'}</p><p class="mut">Try another.</p>`;
-  if (j && j.c >= 5 && u !== x.antes) Q.msg = `<p class="mal">${san} costs ${num(j.c, 1)} points of winning chances.</p><p class="mut">Look for a better one.</p>`;
+  if (j && j.c >= 5 && u !== x.antes) Q.msg = `<p class="mal">${san} costs ${num(j.c, 1)} points of winning chances.</p><p class="mut">There is a better one.</p>`;
   if (vale && x.por !== 'tuya') Q.msg = `<p>${san} is good too. Look for your repertoire move.</p>`;
   miQ();
   apT = setTimeout(() => {
@@ -468,7 +468,7 @@ function miE() {
     d = despues(r);
   if (!N.length) {
     T.ver({ fen: INI, gira: !!O.lado });
-    return ($('#ap').innerHTML = '<p>There are no online games with this color yet.</p>');
+    return ($('#ap').innerHTML = '<p>There are no online games with this color.</p>');
   }
   if (x) O.mnodo = x.id;
   const j = x?.jugadas[0],
@@ -478,11 +478,11 @@ function miE() {
     ? `<span class="fila" style="gap:18px;color:var(--ink)"><span class="cl"><i style="background:var(--${cam.includes(x) ? 'fmal' : 'riv'})"></i>You play ${X(sanMi(x, j.u))}</span><span class="cl"><i style="background:var(--ape)"></i>${cam.includes(x) ? 'Better' : 'Also'} ${X(sanMi(x, otra))}</span></span>`
     : '';
   $('#ap').innerHTML =
-    `<p style="font:500 23px/1.25 News;margin-bottom:6px">${cam.length ? `Of ${N.length} positions that repeat for you, in ${N.length - cam.length} your usual move works. In ${cam.length} it's better to change it.` : `In the ${N.length} positions that repeat for you, your usual move works.`}</p><p class="mut ch" style="margin-bottom:20px">Taken from your last ${miles(online().length)} online games. “Costs you” is points of winning chances, according to Stockfish.</p>
+    `<p style="font:500 23px/1.25 News;margin-bottom:6px">${cam.length ? `Of ${N.length} frequent positions, your usual move is good in ${N.length - cam.length}. In ${cam.length} a change is recommended.` : `In the ${N.length} frequent positions, your usual move is good.`}</p><p class="mut ch" style="margin-bottom:20px">Taken from your last ${miles(online().length)} online games. “Costs you” is points of winning chances, according to Stockfish.</p>
  ${cam.length ? `<h2 style="margin-bottom:6px">To change</h2>${tabla(cam, 'Better')}` : ''}
- ${x ? `<div style="margin:18px 0 6px"><p>${X(cam.includes(x) || x.u !== j.u ? tuNota(x) : 'Both work. Sticking with one gives you more games to get to know it.')}</p><div class="fila" style="margin-top:12px"><button class="bt" data-k="mival">Practice it</button><button class="b2" data-k="miex">See it in Learn</button></div></div>` : ''}
- ${dud.length ? `<h2 style="margin:26px 0 6px">You don't always play the same</h2>${tabla(dud, 'Also')}` : ''}
- ${d.length ? `<h2 style="margin:26px 0 6px">What you practiced, in new games</h2><table><thead><tr><th style="text-align:left">Opening</th><th style="text-align:left">Your move</th><th>You played it</th></tr></thead><tbody>${d.map(([n, a, b]) => `<tr><td style="text-align:left">${X(senda(n.camino).nom.at(-1))}</td><td style="text-align:left"><b>${nj(n.k, X(sanMi(n, n.u)))}</b></td><td class="${a === b ? 'bien' : a ? '' : 'mal'}">${a} of ${b}</td></tr>`).join('')}</tbody></table>` : ''}
+ ${x ? `<div style="margin:18px 0 6px"><p>${X(cam.includes(x) || x.u !== j.u ? tuNota(x) : 'Both are good. Keeping one lets you know it better.')}</p><div class="fila" style="margin-top:12px"><button class="bt" data-k="mival">Practice it</button><button class="b2" data-k="miex">See it in Learn</button></div></div>` : ''}
+ ${dud.length ? `<h2 style="margin:26px 0 6px">Alternating moves</h2>${tabla(dud, 'Also')}` : ''}
+ ${d.length ? `<h2 style="margin:26px 0 6px">Practice results in new games</h2><table><thead><tr><th style="text-align:left">Opening</th><th style="text-align:left">Your move</th><th>You played it</th></tr></thead><tbody>${d.map(([n, a, b]) => `<tr><td style="text-align:left">${X(senda(n.camino).nom.at(-1))}</td><td style="text-align:left"><b>${nj(n.k, X(sanMi(n, n.u)))}</b></td><td class="${a === b ? 'bien' : a ? '' : 'mal'}">${a} of ${b}</td></tr>`).join('')}</tbody></table>` : ''}
  ${x ? `<h3 style="margin:26px 0 8px">Latest games with ${X(sanMi(x, j.u))}</h3><div class="lst">${partidasCon(x, j.u).slice(0, 4).map(([g, k]) => filaP(g, 1, k)).join('')}</div>` : ''}`;
 }
 // Dónde pasó cada partida por una posición: [partida, media jugada].
@@ -568,7 +568,7 @@ function recV() {
   $('#apb').innerHTML = '';
   $('#ap').innerHTML =
     `<p class="mut">Recognize openings${r.tot ? ` · ${r.bien} of ${r.tot}` : ''}</p><h1 style="margin:6px 0 12px">Which opening is it?</h1><div class="lin" style="min-height:62px;align-content:start">${c.s.map((m, i) => `<span style="padding:3px 7px">${i % 2 ? '' : i / 2 + 1 + '. '}${X(m.san)}</span>`).join('')}</div>
- <div class="lst" style="margin-top:14px;max-width:560px">${r.op.map((n, i) => `<button class="r" style="grid-template-columns:1fr auto" data-k="recdice" data-v="${i}" ${r.dio ? 'disabled' : ''}><b class="${r.dio && n === r.n ? 'bien' : r.dio === n ? 'mal' : ''}">${X(n)}</b><span class="ch ${n === r.n ? 'bien' : 'mal'}">${r.dio && n === r.n ? 'It\'s this one' : r.dio === n ? 'That wasn\'t it' : ''}</span></button>`).join('')}</div>
+ <div class="lst" style="margin-top:14px;max-width:560px">${r.op.map((n, i) => `<button class="r" style="grid-template-columns:1fr auto" data-k="recdice" data-v="${i}" ${r.dio ? 'disabled' : ''}><b class="${r.dio && n === r.n ? 'bien' : r.dio === n ? 'mal' : ''}">${X(n)}</b><span class="ch ${n === r.n ? 'bien' : 'mal'}">${r.dio && n === r.n ? 'Correct' : r.dio === n ? 'Incorrect' : ''}</span></button>`).join('')}</div>
  <div style="min-height:58px;margin-top:14px">${r.dio ? `<p class="mut">You recognized it ${b} of ${plural(t, 'time', 'times')} times.</p>` : ''}</div><div class="fila">${r.dio ? '<button class="bt" data-k="recya">Next</button><button class="b2" data-k="recver">See it in Learn</button>' : ''}<button class="lk" data-k="recfin">Back to the exams</button></div>`;
 }
 ACC.recya = () => {

@@ -73,7 +73,7 @@ function grade(id,errs){
  store.log=store.log.concat({t,id,e:errs}).slice(-1500);
  save();return s;
 }
-function when(ms){const d=ms-now();if(d<=0)return"a moment";if(d<36e5)return Math.round(d/6e4)+" min";if(d<20*36e5)return Math.round(d/36e5)+" h";const n=Math.round(d/DAY);return n+(n===1?" day":" days")}
+function when(ms){const d=ms-now();if(d<=0)return"loading";if(d<36e5)return Math.round(d/6e4)+" min";if(d<20*36e5)return Math.round(d/36e5)+" h";const n=Math.round(d/DAY);return n+(n===1?" day":" days")}
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
 // ---------- engine ----------
@@ -208,13 +208,13 @@ function userMove(from,to){
  if(mv.san===exp){
   window.ChessSound&&ChessSound.move(mv);lastMv=mv;wrongSq=null;arrowsList=[];hintSq=null;ply++;hist.push({san:mv.san,mine:true,g:plyErr?"err":""});
   const n=mode==="drill"?cur.k&&cur.k[ply-1]:noteFor(kB,mv.san);setNote(n||"");
-  setMsg(plyErr?"That's it.":(["Good.","Right.","Correct."][ply%3]),"ok");plyErr=0;$("warn").textContent="";
+  setMsg(plyErr?"Correct.":(["Good.","Right.","Correct."][ply%3]),"ok");plyErr=0;$("warn").textContent="";
   renderMoves();draw();if(mode==="drill")autoPlay();else simStep();
  }else{
   game.undo();if(window.ChessSound){ChessSound.move(mv);setTimeout(()=>ChessSound.play("wrong"),130)}if(!plyErr){errs++;mist.add(ply)}plyErr++;wrongSq=to;
   $("bwrap").classList.remove("shake");void $("bwrap").offsetWidth;$("bwrap").classList.add("shake");
-  if(plyErr>=2){const t=new Chess(game.fen());const c=t.move(exp);arrowsList=[[c.from,c.to,"#6496ca"]];setMsg(`Not ${mv.san}. Your move here is ${exp}.`,"bad")}
-  else setMsg(`${mv.san} isn't your repertoire move. Try again.`,"bad");
+  if(plyErr>=2){const t=new Chess(game.fen());const c=t.move(exp);arrowsList=[[c.from,c.to,"#6496ca"]];setMsg(`${mv.san} is not correct. The move is ${exp}.`,"bad")}
+  else setMsg(`${mv.san} is not your repertoire move. Try again.`,"bad");
   renderMoves();draw();const id=pid;setTimeout(()=>{if(id===pid){wrongSq=null;draw()}},600);
  }
 }
@@ -243,7 +243,7 @@ function step(d){if(mode!=="learn"||!cur)return;
  if(d>0&&ply<cur.mv.length){lastMv=game.move(cur.mv[ply]);window.ChessSound&&ChessSound.move(lastMv);hist.push({san:lastMv.san,mine:(ply%2===0?"w":"b")===cur.side});ply++}
  else if(d<0&&ply>0){game.undo();hist.pop();ply--;const h=game.history({verbose:true});lastMv=h[h.length-1]||null}
  const mine=ply>0&&((ply-1)%2===0?"w":"b")===cur.side;setNote(ply===0?"Starting position":(cur.k&&cur.k[ply-1])||(mine?"Your turn.":"Opponent's turn."));
- if(d!==0)setMsg(ply>=cur.mv.length?"End of the line. Now try it from memory.":"");
+ if(d!==0)setMsg(ply>=cur.mv.length?"End of the line. Repeat it from memory.":"");
  if(d>0&&ply===cur.mv.length)track("study",true,{line:cur.id});showHabit();updButtons();renderMoves();draw()}
 // ----- sim: walk the tree -----
 function simStep(){
@@ -322,7 +322,7 @@ async function playUser(from,to,promo){
   st.mist.push({ply:hist.length-1,san:mv.san,best:bm?bm.san:st.best,loss,fen:before});
   st.pendingMistake={before,bm};busy=false;window.ChessSound&&ChessSound.play("wrong");
   setMsg(`${loss>=300?"Blunder":"Mistake"}: ${mv.san} loses ${(loss/100).toFixed(1)} pawns.`,"bad");
-  setNote(`${bm?bm.san:st.best} was better. Go back and look for a good one, or continue.`);
+  setNote(`${bm?bm.san:st.best} was better. Go back to correct it, or continue.`);
   if(bm)arrowsList=[[bm.from,bm.to,"#6496ca"]];
   $("evl").textContent="Your evaluation: "+fmt(after);updButtons();renderMoves();draw();
   return;
@@ -331,14 +331,14 @@ async function playUser(from,to,promo){
  $("evl").textContent="Your evaluation: "+fmt(after);busy=false;renderMoves();draw();playCycle();
 }
 function takeBack(){const st=playSt;if(!st||!st.pendingMistake)return;game.undo();hist.pop();const h=game.history({verbose:true});lastMv=h[h.length-1]||null;
- st.pendingMistake=false;arrowsList=[];setMsg("Look for a better one. The mistake still counts.");setNote("");updButtons();renderMoves();draw()}
+ st.pendingMistake=false;arrowsList=[];setMsg("Look for a better one. The mistake is recorded.");setNote("");updButtons();renderMoves();draw()}
 function playOn(){const st=playSt;st.pendingMistake=false;arrowsList=[];updButtons();draw();playCycle()}
 function endPlay(){
  const st=playSt;st.over=true;done=true;busy=false;
  const clean=st.mist.length===0;const n=Math.min(20,Math.ceil(hist.length/2));
  track("play-to-20",clean,{line:st.from,mist:st.mist.length});window.ChessSound&&setTimeout(()=>ChessSound.end(game.in_checkmate()?(game.turn()===side?"loss":"win"):game.game_over()?"draw":clean?"win":"end"),300);
  store.play=store.play.concat({t:now(),from:st.from,side,clean,mist:st.mist.length,book:Math.ceil(bookPly/2),moves:n,ev:st.ev,errs}).slice(-500);save();
- setMsg(clean?`No mistakes up to move ${n}!`:`You reached move ${n} with ${st.mist.length} mistake${st.mist.length>1?"s":""}.`,clean?"ok":"bad");
+ setMsg(clean?`No mistakes up to move ${n}.`:`You reached move ${n} with ${st.mist.length} mistake${st.mist.length>1?"s":""}.`,clean?"ok":"bad");
  setNote(clean?"No move lost 1.5 pawns or more. That's the goal.":"Mistakes: "+st.mist.map(m=>`${Math.floor(m.ply/2)+1}${m.ply%2?"...":"."}${m.san} (best ${m.best})`).join(", ")+".");
  $("evl").textContent=st.ev!=null?"Final evaluation: "+fmt(st.ev):"";
  updButtons();renderMoves();renderProg();
@@ -390,14 +390,14 @@ function renderProg(){
  const bars=[["known","var(--ok)"],["learning","var(--acc)"],["due","var(--bad)"],["new","var(--line)"]];
  const worst=LINES.map(l=>[l,store.srs[l.id]]).filter(x=>x[1]&&x[1].lapses).sort((a,b)=>b[1].lapses-a[1].lapses).slice(0,6);
  const pl=store.play.slice(-20),pc=pl.filter(x=>x.clean).length;
- $("progBox").innerHTML=`${localDeviations.length?`<div class="card" style="margin-bottom:16px"><h2>Deviations in your local games</h2><p class="small">First move outside the repertoire in each Maia game or analyzed PGN. Leaving the line doesn't mean a mistake.</p>${localDeviations.slice(0,8).map(h=>`<div class="hab"><div><b>${esc(byId[h.id].n)} · ${Math.floor(h.i/2)+1}${h.i%2?'...':'.'} ${esc(h.played)}</b><div class="sub">${h.count}× · Repertoire: ${esc(h.expected.join(' / '))}</div></div><button class="btn" data-l="${h.id}" data-i="${h.i}">Review</button></div>`).join('')}</div>`:''}<div class="card"><p class="kicker">Goal · first 20 moves without mistakes</p>${pl.length?`<div class="mrow"><span class="big">${Math.round(pc/pl.length*100)}%</span><span>of your last ${pl.length} games with no mistakes up to move 20</span></div>`:`<h3>You haven't reached move 20 yet</h3><p class="small">Finish a line and choose to continue up to move 20.</p>`}
+ $("progBox").innerHTML=`${localDeviations.length?`<div class="card" style="margin-bottom:16px"><h2>Deviations in your local games</h2><p class="small">First move outside the repertoire in each Maia game or analyzed PGN. Leaving the line doesn't mean a mistake.</p>${localDeviations.slice(0,8).map(h=>`<div class="hab"><div><b>${esc(byId[h.id].n)} · ${Math.floor(h.i/2)+1}${h.i%2?'...':'.'} ${esc(h.played)}</b><div class="sub">${h.count}× · Repertoire: ${esc(h.expected.join(' / '))}</div></div><button class="btn" data-l="${h.id}" data-i="${h.i}">Review</button></div>`).join('')}</div>`:''}<div class="card"><p class="kicker">Goal · first 20 moves without mistakes</p>${pl.length?`<div class="mrow"><span class="big">${Math.round(pc/pl.length*100)}%</span><span>of your last ${pl.length} games with no mistakes up to move 20</span></div>`:`<h3>No games up to move 20</h3><p class="small">Finish a line and choose to continue up to move 20.</p>`}
  <div class="mini">${pl.map(x=>`<i class="${x.clean?"c":"x"}" title="${x.clean?"no mistakes":x.mist+" mistakes"}"></i>`).join("")}</div></div>
  <div class="card" style="margin-top:14px"><h2>${cnt.known} of ${LINES.length} lines learned</h2><p class="small">A line counts as learned when its review interval reaches three weeks.</p>
  <div class="bar">${bars.map(([k,c])=>`<i style="width:${cnt[k]/LINES.length*100}%;background:${c}" title="${EST[k]}"></i>`).join("")}</div>
  <div class="stats" style="margin-top:16px">${bars.map(([k])=>`<div class="stat"><b>${cnt[k]}</b><span>${EST[k]}</span></div>`).join("")}
  <div class="stat"><b>${wk.length}</b><span>exercises in 7 days</span></div><div class="stat"><b>${wk.length?Math.round(clean/wk.length*100)+"%":"–"}</b><span>no mistakes in 7 days</span></div></div></div>
  <div class="card" style="margin-top:14px"><h3>Deviations in the game archive</h3><p class="small">Games since 2023. Review opens the line at the position where you deviated.</p>${HABITS.slice(0,10).map(h=>`<div class="hab"><div><span class="nm">${h.i?"After "+esc(byId[h.id].mv.slice(0,h.i).map((m,i)=>(i%2?"":(i/2+1)+".")+m).join(" ")):"First move"}</span><div class="sub">You played ${h.d.slice(0,2).map(x=>`${esc(x[0])} ${x[1]}× (${x[2]}%)`).join(", ")} · repertoire: <b>${esc(h.exp)}</b></div></div><button class="btn" data-l="${h.id}" data-i="${h.i}">Review</button></div>`).join("")}</div>
- <div class="card" style="margin-top:14px"><h3>Lines you forget most</h3>${worst.length?worst.map(([l,s])=>`<div class="ln"><div><span class="nm">${esc(l.n)}</span><div class="sub">${esc(l.g)} · forgotten ${s.lapses}×</div></div><button class="btn" data-l="${l.id}">Review</button></div>`).join(""):'<p class="small">The lines you keep missing will appear here.</p>'}</div>`;
+ <div class="card" style="margin-top:14px"><h3>Most forgotten lines</h3>${worst.length?worst.map(([l,s])=>`<div class="ln"><div><span class="nm">${esc(l.n)}</span><div class="sub">${esc(l.g)} · forgotten ${s.lapses}×</div></div><button class="btn" data-l="${l.id}">Review</button></div>`).join(""):'<p class="small">Lines with repeated mistakes are shown here.</p>'}</div>`;
 }
 $("progBox").onclick=e=>{const b=e.target.closest("button");if(!b)return;show("drill");startLine(byId[b.dataset.l],"learn");step(0);for(let i=0;i<(+b.dataset.i||0);i++)step(1)};
 addEventListener("claude:export",e=>e.detail.setRows("#lineList",LINES.map(l=>({Group:l.g,Line:l.n,Moves:l.m,Status:status(l)[1],"Faced":l.faced}))));

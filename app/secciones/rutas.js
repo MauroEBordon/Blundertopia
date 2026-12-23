@@ -38,7 +38,7 @@ document.addEventListener('keydown', e => {
 // Que nunca quede esperando sin decir nada. Si después abre, el cartel se va solo.
 setTimeout(() => {
   const c = $('#carga');
-  if (c) c.textContent = 'Está tardando más de lo normal. Si sigue así, cerrá Safari del todo (o el navegador que uses) y volvé a entrar.';
+  if (c) c.textContent = 'La carga tarda más de lo normal. Si continúa, cerrá Safari por completo (o el navegador que uses) y volvé a abrirlo.';
 }, 12000);
 Promise.all([abrir(), abrirProgreso()])
   .then(() => {

@@ -42,7 +42,7 @@ function calcLogros(L) {
   const al = mejorDe(W.filter(conNivel), g => g.o);
   if (al) a(al.o, 'The highest-rated opponent you beat', quien(al), al);
   const f = mejorDe(W.filter(g => g.r && g.rated && conNivel(g)), g => g.o - g.r);
-  if (f && f.o > f.r) a('+' + (f.o - f.r), 'The biggest upset', `You beat a ${f.o} while rated ${f.r}. ${quien(f)}`, f);
+  if (f && f.o > f.r) a('+' + (f.o - f.r), 'The biggest upset', `Win against a ${f.o} while rated ${f.r}. ${quien(f)}`, f);
   // Las primeras 20 de cada cuenta no valen: el rating todavía se está acomodando.
   const van = {},
     rt = mejorDe(enOrden(L).filter(g => g.r && g.rated && (van[g.cta] = (van[g.cta] || 0) + 1) > 20), g => g.r);
@@ -50,13 +50,13 @@ function calcLogros(L) {
   const p = mejorDe(ev.filter(g => g.n >= 50), g => g.acc[g.yo]);
   if (p) a(conPct(p.acc[p.yo]), 'Your most accurate win', `In ${Math.ceil(p.n / 2)} moves. ${quien(p)}`, p);
   const li = mejorDe(ev.filter(g => !(g.lado[g.yo].gr + g.lado[g.yo].er + g.lado[g.yo].im)), g => g.n);
-  if (li && li.n >= 40) a(Math.ceil(li.n / 2), 'The longest clean win', `Moves without a single inaccuracy. ${quien(li)}`, li);
+  if (li && li.n >= 40) a(Math.ceil(li.n / 2), 'Longest win without inaccuracies', `Moves without a single inaccuracy. ${quien(li)}`, li);
   const [b, bg] = racha(L, g => g.res === 2);
   if (b > 2) a(b, 'Winning streak', `Up to ${fecha(bg.t)}`, bg);
   const [nb, ng] = racha(L, g => g.res > 0);
   if (nb > Math.max(3, b)) a(nb, 'Unbeaten streak', `Wins and draws, up to ${fecha(ng.t)}`, ng);
   const di = diaDe(L, 2, 0);
-  if (di?.n > 2) a(di.n + '-0', 'Your perfect day', `Most wins in a day without losing any. ${fecha(di.g.t)}`, di.g);
+  if (di?.n > 2) a(di.n + '-0', 'Best day', `Most wins in a day without losing any. ${fecha(di.g.t)}`, di.g);
   const q = mejorDe(mt, g => -g.n);
   if (q) a(Math.ceil(q.n / 2), 'Your fastest mate', `Moves to mate. ${quien(q)}`, q);
   // Material antes de tu última jugada, visto desde tu lado.
@@ -65,14 +65,14 @@ function calcLogros(L) {
   if (dm >= 3) a('−' + dm, 'Mate with fewer pieces', `You gave mate ${dm} points of material down. ${quien(mm)}`, mm);
   const rj = mejorDe(W.filter(g => (g.fin === 0 || g.fin === 1) && g.n > 40 && C[3][g.a + g.n - 1 - ((g.n - 1 - g.yo) % 2)] < 255), g => -C[3][g.a + g.n - 1 - ((g.n - 1 - g.yo) % 2)]),
     qr = rj && C[3][rj.a + rj.n - 1 - ((rj.n - 1 - rj.yo) % 2)];
-  if (rj && qr <= 5) a(conPct(qr || '<1'), 'Down to the wire', `What was left on your clock when you won. ${quien(rj)}`, rj);
+  if (rj && qr <= 5) a(conPct(qr || '<1'), 'Win with the least time', `Clock left when you won. ${quien(rj)}`, rj);
   const ve = venganza(L);
-  if (ve) a(ve[1], 'The rematch', `Losses in a row to ${X(ve[0].opp)} before beating them, on ${fecha(ve[0].t)}`, ve[0]);
+  if (ve) a(ve[1], 'Rematch', `Losses in a row to ${X(ve[0].opp)} before beating them, on ${fecha(ve[0].t)}`, ve[0]);
   const raro = (bit, v, h, p, l = W) => { const g = l.find(g => g.sp & bit); if (g) a(v, h, (p ? p + ' ' : '') + quien(g), g); };
-  raro(32, '♞', 'Smothered mate', 'The enemy king had nowhere to go.');
+  raro(32, '♞', 'Smothered mate', 'The enemy king had no escape squares.');
   raro(16, '0-0', 'Mate by castling', '');
   raro(8, '♛', 'Mate by promotion', 'The last move was a promotion.');
-  raro(4, '♘', 'Underpromotion', 'You promoted to something other than a queen.', L);
+  raro(4, '♘', 'Underpromotion', 'Promotion to a piece other than a queen.', L);
   const pm = mt.find(g => g.mp === 1);
   if (pm) a('♟', 'Mate with a pawn', quien(pm), pm);
   const rm = mt.find(g => g.mp === 6 && !(g.sp & 16));
@@ -99,7 +99,7 @@ function calcPapelones(L) {
     D = L.filter(g => g.res === 0),
     ev = D.filter(g => g.ev);
   const e = mejorDe(ev, g => g.lado[g.yo].ma);
-  if (e && e.lado[e.yo].ma > 85) a(conPct(e.lado[e.yo].ma), 'The one that got away', `You got up to ${e.lado[e.yo].ma}% chances and lost. ${quien(e)}`, e);
+  if (e && e.lado[e.yo].ma > 85) a(conPct(e.lado[e.yo].ma), 'Largest advantage lost', `You got up to ${e.lado[e.yo].ma}% chances and lost. ${quien(e)}`, e);
   // La jugada que más chances costó de todas.
   let ca = null,
     pe = null;
@@ -112,20 +112,20 @@ function calcPapelones(L) {
       if (d >= 15 && s < 250 && (!pe || s > pe[1])) pe = [g, s, k];
     }
   }
-  if (ca) a('−' + ca[1], 'The most expensive move', `Points of chances lost with ${sanEn(ca[0], ca[2])}. ${quien(ca[0])}`, ca[0], ca[2]);
-  if (pe?.[1] >= 30) a(reloj(pe[1]), 'All that thinking for this', `What you thought before ${sanEn(pe[0], pe[2])}, a blunder. ${quien(pe[0])}`, pe[0], pe[2]);
+  if (ca) a('−' + ca[1], 'Costliest mistake', `Points of chances lost with ${sanEn(ca[0], ca[2])}. ${quien(ca[0])}`, ca[0], ca[2]);
+  if (pe?.[1] >= 30) a(reloj(pe[1]), 'Longest-considered mistake', `Time spent before ${sanEn(pe[0], pe[2])}, a blunder. ${quien(pe[0])}`, pe[0], pe[2]);
   const ba = mejorDe(D.filter(conNivel), g => -g.o);
   if (ba) a(ba.o, 'The lowest-rated opponent who beat you', quien(ba), ba);
   const [r, rg] = racha(L, g => g.res === 0);
   if (r > 2) a(r, 'Losing streak', `Up to ${fecha(rg.t)}`, rg);
   const di = diaDe(L, 0, 2);
-  if (di?.n > 2) a('0-' + di.n, 'Your black day', `Most losses in a day without winning any. ${fecha(di.g.t)}`, di.g);
+  if (di?.n > 2) a('0-' + di.n, 'Worst day', `Most losses in a day without winning any. ${fecha(di.g.t)}`, di.g);
   const q = mejorDe(D.filter(g => g.fin === 0), g => -g.n);
-  if (q) a(Math.ceil(q.n / 2), 'The fastest mate against you', `Moves. ${quien(q)}`, q);
+  if (q) a(Math.ceil(q.n / 2), 'Fastest mate received', `Moves. ${quien(q)}`, q);
   const ti = mejorDe(ev.filter(g => g.fin === 2), g => alFinal(g));
-  if (ti && alFinal(ti) >= 70) a(conPct(alFinal(ti)), 'You flagged while winning', `Your chances when time ran out. ${quien(ti)}`, ti);
+  if (ti && alFinal(ti) >= 70) a(conPct(alFinal(ti)), 'Loss on time when ahead', `Your chances when time ran out. ${quien(ti)}`, ti);
   const ah = mejorDe(L.filter(g => g.res === 1 && g.fin === 3 && g.ev && (g.n - 1) % 2 === g.yo && C[6][g.a + g.n - 1] >= 70 && !new Chess(fenEn(g, g.n)).moves().length), g => C[6][g.a + g.n - 1]);
-  if (ah) a(conPct(C[6][ah.a + ah.n - 1]), 'You stalemated the opponent', `Your chances before leaving them without moves and drawing. ${quien(ah)}`, ah, ah.n - 1);
+  if (ah) a(conPct(C[6][ah.a + ah.n - 1]), 'Stalemate when ahead', `Your chances before leaving them without moves and drawing. ${quien(ah)}`, ah, ah.n - 1);
   const pr = mejorDe(ev.filter(g => g.n >= 30), g => -g.acc[g.yo]);
   if (pr) a(conPct(pr.acc[pr.yo]), 'Your least accurate loss', `In ${Math.ceil(pr.n / 2)} moves. ${quien(pr)}`, pr);
   return o;
@@ -149,8 +149,8 @@ const METAS = [
     ['Games in which you promoted', g => (g.sp & 6) > 0, [5, 10, 25, 50, 100, 200, 300]],
   ],
   METAS_MAL = [
-    ['Mates you missed', g => (g.reasons || []).filter(r => r[1] === 2).length, [10, 25, 50, 100, 200, 400]],
-    ['Pieces you left hanging', g => (g.reasons || []).filter(r => r[1] === 3).length, [50, 100, 250, 500, 750, 1000]],
+    ['Missed mates', g => (g.reasons || []).filter(r => r[1] === 2).length, [10, 25, 50, 100, 200, 400]],
+    ['Pieces lost without compensation', g => (g.reasons || []).filter(r => r[1] === 3).length, [50, 100, 250, 500, 750, 1000]],
     ['Won games you lost', g => g.res === 0 && g.ev && g.lado[g.yo].ma > 80, [10, 25, 50, 100, 200, 300]],
     ['Losses on time', g => g.res === 0 && g.fin === 2, [5, 10, 25, 50, 100, 200]],
   ];
@@ -166,7 +166,7 @@ function meta(L, [n, f, E]) {
 }
 const metaH = (L, mal) => m => {
   const x = mal ? 'mal' : 'ac';
-  return `<div class="cons" ${tip(m.n, ['You have', m.v, x], m.sig && ['Next step', m.sig], ...m.pasos.slice(-4).map(([e, g]) => ['You got to ' + e, fecha(g.t)]))}><div class="fila" style="justify-content:space-between"><span>${m.n}</span><b class="num">${m.v}${m.sig ? `<span class="mut" style="font-weight:400"> of ${m.sig}</span>` : ''}</b></div><div class="prog${mal ? ' mal' : ''}"><i style="width:${m.sig ? Math.min(100, (m.v / m.sig) * 100) : 100}%"></i></div><div class="esc">${m.pasos.map(([e]) => `<i>${e}</i>`).join('')}</div></div>`;
+  return `<div class="cons" ${tip(m.n, ['You have', m.v, x], m.sig && ['Next goal', m.sig], ...m.pasos.slice(-4).map(([e, g]) => ['You got to ' + e, fecha(g.t)]))}><div class="fila" style="justify-content:space-between"><span>${m.n}</span><b class="num">${m.v}${m.sig ? `<span class="mut" style="font-weight:400"> of ${m.sig}</span>` : ''}</b></div><div class="prog${mal ? ' mal' : ''}"><i style="width:${m.sig ? Math.min(100, (m.v / m.sig) * 100) : 100}%"></i></div><div class="esc">${m.pasos.map(([e]) => `<i>${e}</i>`).join('')}</div></div>`;
 };
 function logros(L, el) {
   const W = L.filter(g => g.res === 2),
@@ -175,7 +175,7 @@ function logros(L, el) {
     pz = ['Pawn', 'Knight', 'Bishop', 'Rook', 'Queen', 'King'].map((n, i) => [n, W.filter(g => g.mp === i + 1).length]).filter(x => x[1]),
     m = Math.max(1, ...pz.map(x => x[1])),
     tot = pz.reduce((s, x) => s + x[1], 0);
-  el.innerHTML = `<div class="g12"><section class="c7"><h2>Your records</h2><div class="marcas">${calcLogros(L).map(logroH).join('')}</div>${P.length ? `<h2 style="margin-top:44px">Facepalms</h2><p class="mut">They happen to everyone. These are yours.</p><div class="marcas papel">${P.map(logroH).join('')}</div>` : ''}</section>
- <section class="c5"><h2>What's coming</h2>${METAS.map(x => meta(T1, x)).filter(x => x.v).map(metaH(L)).join('')}<h2 style="margin:34px 0 4px">What you don't want to add to</h2>${METAS_MAL.map(x => meta(T1, x)).filter(x => x.v).map(metaH(L, 1)).join('')}
- ${pz.length ? `<h2 style="margin:34px 0 12px">What you mate with</h2>${pz.map(([n, v]) => `<div class="bar" style="grid-template-columns:80px minmax(0,1fr) 40px;min-height:36px" ${tip(n, ['Mates', v, 'ac'], ['Of your mates', Math.round((v / tot) * 100) + '%'])}><span>${n}</span><span class="p"><i style="width:${(v / m) * 100}%"></i></span><b>${v}</b></div>`).join('')}` : ''}</section></div>`;
+  el.innerHTML = `<div class="g12"><section class="c7"><h2>Records</h2><div class="marcas">${calcLogros(L).map(logroH).join('')}</div>${P.length ? `<h2 style="margin-top:44px">Facepalms</h2><p class="mut">Record of your most frequent mistakes.</p><div class="marcas papel">${P.map(logroH).join('')}</div>` : ''}</section>
+ <section class="c5"><h2>Next goals</h2>${METAS.map(x => meta(T1, x)).filter(x => x.v).map(metaH(L)).join('')}<h2 style="margin:34px 0 4px">To improve</h2>${METAS_MAL.map(x => meta(T1, x)).filter(x => x.v).map(metaH(L, 1)).join('')}
+ ${pz.length ? `<h2 style="margin:34px 0 12px">Mates by piece</h2>${pz.map(([n, v]) => `<div class="bar" style="grid-template-columns:80px minmax(0,1fr) 40px;min-height:36px" ${tip(n, ['Mates', v, 'ac'], ['Of your mates', Math.round((v / tot) * 100) + '%'])}><span>${n}</span><span class="p"><i style="width:${(v / m) * 100}%"></i></span><b>${v}</b></div>`).join('')}` : ''}</section></div>`;
 }

@@ -1,8 +1,8 @@
 /* ---------- Jugar: elegís acá y la partida se abre en su herramienta ---------- */
 const MODOS = [
-  ['jugar', 'Game', 'A normal game. Maia plays like a person of your level.'],
-  ['m1', 'Clean 20', 'The goal is to reach move 20 without a mistake.'],
-  ['m2', 'Hold on', 'You start in a worse position.'],
+  ['jugar', 'Game', 'Standard game. Maia plays like a person of your level.'],
+  ['m1', 'Clean 20', 'The goal is to reach move 20 without mistakes.'],
+  ['m2', 'Hold on', 'The game starts in a worse position.'],
 ];
 const RELOJ = ['3 + 2', '5 + 3', '10 + 5', '15 + 10', '0'];
 const opciones = () => ({ time: '5 + 3', side: 'w', ...journeyLevel.options.read() });
@@ -28,7 +28,7 @@ const eleccion = o => (o.time === '0' ? 'No clock' : o.time) + ' · ' + LADO[o.s
 function botonesJugar(o) {
   const p = pendiente();
   return p
-    ? `<a class="bt doble" href="/tools/warmup/?seguir=1">Resume game<small>${p}</small></a><a class="b2 doble" href="${nuevaURL(o)}">Start another<small>${eleccion(o)}</small></a>`
+    ? `<a class="bt doble" href="/tools/warmup/?seguir=1">Resume game<small>${p}</small></a><a class="b2 doble" href="${nuevaURL(o)}">New game<small>${eleccion(o)}</small></a>`
     : `<a class="bt doble" href="${nuevaURL(o)}">Play now<small>${eleccion(o)}</small></a>`;
 }
 function jugarCel() {
@@ -46,7 +46,7 @@ function jugarCel() {
  <a class="lk" href="/tools/tilt-guard/">Mental check before playing</a>
  <dialog id="dnivel" aria-labelledby="dnt"><form method="dialog"><h2 id="dnt">Maia level</h2>
   <label class="op"><input type="radio" name="niv" value="auto"><span><b>Automatic</b><small>Goes up when you win and down when you lose.</small></span></label>
-  <label class="op"><input type="radio" name="niv" value="fijo"><span><b>Pick it myself</b><small>From 600 to 2230.</small></span><input type="number" id="nfijo" min="600" max="2230" step="10" inputmode="numeric" aria-label="Level"></label>
+  <label class="op"><input type="radio" name="niv" value="fijo"><span><b>Choose level</b><small>From 600 to 2230.</small></span><input type="number" id="nfijo" min="600" max="2230" step="10" inputmode="numeric" aria-label="Level"></label>
   <button class="bt">Done</button></form></dialog></div>`;
   verNivel();
 }

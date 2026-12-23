@@ -34,7 +34,7 @@
     const said = SAID.find(([, words]) => words.test(plain(think)));
     if (said) { score[said[0]] = 100; found.set(said[0], 'Es lo que escribiste sobre la jugada.'); }
     const keys = ORDER.filter(k => score[k] > 0).sort((a, b) => score[b] - score[a]);
-    if (!keys.length) { keys.push('plan'); found.set('plan', 'No hay una pérdida directa de material ni una amenaza que se te haya pasado.'); }
+    if (!keys.length) { keys.push('plan'); found.set('plan', 'No hay una pérdida directa de material ni una amenaza sin ver.'); }
     return keys.map(k => ({ k, t: found.get(k) || '' }));
   }
   return { rank };

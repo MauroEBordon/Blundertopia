@@ -80,7 +80,7 @@ const AREAS = [
   ['Apertura', 'acc', 'fase', 0],
   ['Medio juego', 'acc', 'fase', 1],
   ['Final', 'acc', 'fase', 2],
-  ['Castigar errores del rival', 'aten'],
+  ['Aprovechar errores del rival', 'aten'],
   ['Rematar partidas ganadas', 'conv'],
   ['Salvar partidas perdidas', 'ing'],
   ['Errores graves', 'grave'],
@@ -140,8 +140,8 @@ function consejos(L) {
   if (s && s.ri && s.tu.n > 500 && z(s.tu, s.ri) < -3)
     a(
       9,
-      'Te sobra reloj.',
-      `Pensás ${val(METRICAS.seg, s.tu.m)} por jugada y tus rivales ${val(METRICAS.seg, s.ri.m)}. Usá ese margen en las posiciones con capturas o amenazas.`,
+      'Margen de reloj sin usar.',
+      `Tu promedio es de ${val(METRICAS.seg, s.tu.m)} por jugada y el de tus rivales, ${val(METRICAS.seg, s.ri.m)}. Conviene usar ese margen en posiciones con capturas o amenazas.`,
       'seg|fase|',
       'Ver el tiempo por fase',
     );
@@ -164,8 +164,8 @@ function consejos(L) {
   if (mj && pa && mj.tu.n > 200 && z(mj.tu, pa.tu) > 2)
     a(
       8,
-      'Cuidá las ventajas.',
-      `Con ventaja cometés un error grave en ${val(METRICAS.grave, mj.tu.m)} de las jugadas. En posiciones parejas, en ${val(METRICAS.grave, pa.tu.m)}.${mj.ri ? ` A tus rivales les pasa en ${val(METRICAS.grave, mj.ri.m)}.` : ''}`,
+      'Errores con ventaja.',
+      `Con ventaja cometés un error grave en ${val(METRICAS.grave, mj.tu.m)} de las jugadas. En posiciones parejas, en ${val(METRICAS.grave, pa.tu.m)}.${mj.ri ? ` En tus rivales, ${val(METRICAS.grave, mj.ri.m)}.` : ''}`,
       'grave|situ|',
       'Ver según la posición',
     );
@@ -190,7 +190,7 @@ function consejos(L) {
       a(
         8.5,
         `${n}: por debajo de tus rivales.`,
-        `Vos ${val(METRICAS[met], x.tu.m)}, ellos ${val(METRICAS[met], x.ri.m)}.`,
+        `Tu valor: ${val(METRICAS[met], x.tu.m)}. Rivales: ${val(METRICAS[met], x.ri.m)}.`,
         met + '|' + (dim || 'fecha') + '|',
         'Ver el detalle',
       );
@@ -243,14 +243,14 @@ function resumen(L, el) {
         r.length > 1
           ? ((v, a, b) =>
               v.indexOf(a) < v.lastIndexOf(b)
-                ? `Tu <em>camino</em>: de un piso de ${a} a un techo de ${b}`
-                : `Tu <em>camino</em>: terminaste en ${v.at(-1)}, con un techo de ${b}`)(
+                ? `Tu <em>rating</em>: mínimo ${a}, máximo ${b}`
+                : `Tu <em>rating</em>: actual ${v.at(-1)}, máximo ${b}`)(
               r.map(g => g.r),
               Math.min(...r.map(g => g.r)),
               Math.max(...r.map(g => g.r)),
             )
           : 'Rating'
-      }</h2><svg id="rat" class="cg" height="270" width="100%" role="img" aria-label="Evolución del rating"></svg><p class="mut ch" style="margin-top:6px">Las estrellas son tus logros. Tocá una para abrir la partida.</p></section>
+      }</h2><svg id="rat" class="cg" height="270" width="100%" role="img" aria-label="Evolución del rating"></svg><p class="mut ch" style="margin-top:6px">Las estrellas indican logros. Seleccioná una para abrir la partida.</p></section>
  <section class="c4"><h2>Resultados</h2><div style="display:grid;gap:14px">${[
    ['Total', L],
    ['Blancas', L.filter(g => !g.yo)],
@@ -289,16 +289,16 @@ function resumen(L, el) {
   if (r.length > 1) camino($('#rat'), r);
 }
 const PREG = [
-  ['¿Me equivoco más cuando pienso mucho?', 'grave|pensar|'],
-  ['¿Qué pieza muevo peor?', 'grave|pieza|'],
-  ['¿Aflojo cuando voy ganando?', 'grave|situ|'],
-  ['¿Qué aperturas me rinden?', 'puntos|aper|'],
-  ['¿Me conviene enrocar corto o largo?', 'puntos|enroque|'],
-  ['¿Cambiar damas me ayuda?', 'puntos|damas|'],
-  ['¿Juego peor apurado?', 'grave|apuro|'],
-  ['¿A qué hora juego mejor?', 'puntos|hora|'],
-  ['¿Mejoré con el tiempo?', 'acc|fecha|'],
-  ['¿Juego distinto desde que entreno?', 'grave|etapa|'],
+  ['Errores según el tiempo de reflexión', 'grave|pensar|'],
+  ['Errores según la pieza', 'grave|pieza|'],
+  ['Precisión con ventaja', 'grave|situ|'],
+  ['Rendimiento por apertura', 'puntos|aper|'],
+  ['Rendimiento según el enroque', 'puntos|enroque|'],
+  ['Rendimiento según el cambio de damas', 'puntos|damas|'],
+  ['Precisión con poco reloj', 'grave|apuro|'],
+  ['Rendimiento por hora', 'puntos|hora|'],
+  ['Evolución en el tiempo', 'acc|fecha|'],
+  ['Antes y después del entrenamiento', 'grave|etapa|'],
 ];
 function explorador(L, el) {
   const M = METRICAS[S.met];
@@ -321,7 +321,7 @@ function explorador(L, el) {
     ds.map(([k, d]) => [k, d.n]),
   )}</label>${opsF.map(k => `<label for="f-${k}">${DIMS[k].n}<select id="f-${k}" data-k="filtro" data-f="${k}"><option value="">Cualquiera</option>${DIMS[k].e.map((e, i) => `<option value="${i}" ${String(S.f[k]) === String(i) ? 'selected' : ''}>${e}</option>`).join('')}</select></label>`).join('')}${Object.keys(S.f).length ? '<button class="lk" data-k="limpiar">Quitar filtros</button>' : ''}</aside>
  <div><h2>${M.n} según ${DIMS[S.dim].n.toLowerCase()}</h2><p class="mut" style="margin:6px 0 16px">${M.q}</p><div class="bar cab"><span></span><span class="fila" style="gap:18px"><span><i style="display:inline-block;width:12px;height:10px;background:var(--t);margin-right:6px"></i>Vos</span>${M.solo ? '' : '<span><i style="display:inline-block;width:12px;height:6px;background:var(--riv);margin:0 6px 2px 0"></i>Tus rivales</span>'}${mn ? `<span>Las barras empiezan en ${num(mn)}</span>` : S.met === 'puntos' ? '<span>La línea del medio es el 50 %</span>' : ''}</span><span>Vos</span><span>${M.solo ? '' : 'Rivales'}</span><span>${M.j ? 'Jugadas' : 'Partidas'}</span></div>
- ${R.map(x => `<button class="bar ${x.tu.n < 30 ? 'poco' : ''}" data-k="barra" data-v="${X(x.k)}" aria-pressed="${String(x.k) === S.barra}" ${tipMedida(x.n, S.met, x, 'Tocá para ver las partidas.')}><span>${X(x.n)}</span>${S.met === 'puntos' ? medio(x.tu.m, de) : `<span class="p"><i style="width:${w(x.tu.m)}%"></i>${x.ri ? `<i class="o" style="width:${w(x.ri.m)}%"></i>` : ''}</span>`}<b>${val(M, x.tu.m)}</b><span class="mut">${x.ri ? val(M, x.ri.m) : ''}</span><span class="mut">${x.tu.n}</span></button>`).join('') || '<p>No hay jugadas con esos filtros.</p>'}
+ ${R.map(x => `<button class="bar ${x.tu.n < 30 ? 'poco' : ''}" data-k="barra" data-v="${X(x.k)}" aria-pressed="${String(x.k) === S.barra}" ${tipMedida(x.n, S.met, x, 'Seleccioná para ver las partidas.')}><span>${X(x.n)}</span>${S.met === 'puntos' ? medio(x.tu.m, de) : `<span class="p"><i style="width:${w(x.tu.m)}%"></i>${x.ri ? `<i class="o" style="width:${w(x.ri.m)}%"></i>` : ''}</span>`}<b>${val(M, x.tu.m)}</b><span class="mut">${x.ri ? val(M, x.ri.m) : ''}</span><span class="mut">${x.tu.n}</span></button>`).join('') || '<p>No hay jugadas con esos filtros.</p>'}
  ${R.some(x => x.tu.n < 30) ? '<p class="mut ch" style="margin-top:10px">Las filas atenuadas tienen menos de 30 datos.</p>' : ''}
  <div id="ejs" style="margin-top:24px">${
    b
@@ -331,7 +331,7 @@ function explorador(L, el) {
          .join('')}</div>`
      : ''
  }</div>
- <div class="sec" style="margin-top:28px"><h3 style="margin-bottom:8px">Preguntas para empezar</h3><div class="herr">${PREG.map(([n, v]) => `<button data-k="preg" data-v="${X(v)}"><b>${n}</b></button>`).join('')}</div></div></div></div>`;
+ <div class="sec" style="margin-top:28px"><h3 style="margin-bottom:8px">Consultas sugeridas</h3><div class="herr">${PREG.map(([n, v]) => `<button data-k="preg" data-v="${X(v)}"><b>${n}</b></button>`).join('')}</div></div></div></div>`;
 }
 ACC.met = v => {
   S.met = v;
@@ -464,8 +464,8 @@ function errores(L, el) {
     nu = ta(mit.slice(0, h)),
     vi = ta(mit.slice(h)),
     d10 = (o, m, q) => num(((o[m] || 0) / q) * 10, 1);
-  el.innerHTML = `<div class="g12"><section class="c5"><h2>Dónde caen tus errores graves</h2><div id="tab"></div><p class="mut" style="margin-top:12px">El número es cuántas veces terminó ahí una jugada tuya que fue un error grave. Tocá una casilla para ver los casos.</p></section>
- <section class="c7"><h2>Por qué pasan</h2><div class="bar cab" style="grid-template-columns:250px minmax(0,1fr) 62px 62px 56px"><span style="grid-column:span 2">Causa comprobada en el tablero: ${con} de ${graves.length}</span><span>1.ª mitad</span><span>2.ª mitad</span><span>Casos</span></div>${M.map(([m, c]) => `<button class="bar" style="grid-template-columns:250px minmax(0,1fr) 62px 62px 56px" data-k="causaE" data-v="${m}" aria-pressed="${m === S.mot}" ${tip(MOTIVO[m], ['Errores graves', c, 'mal'], ['Primera mitad', d10(vi, m, mit.length - h) + ' cada 10 partidas'], ['Segunda mitad', d10(nu, m, h) + ' cada 10 partidas'], REGLA[m])}><span>${MOTIVO[m]}</span><span class="p"><i style="width:${(c / mx) * 100}%;background:var(--mal)"></i></span><span class="mut">${d10(vi, m, mit.length - h)}</span><b>${d10(nu, m, h)}</b><span class="mut">${c}</span></button>`).join('')}<p class="mut ch" style="margin:12px 0 22px">Las mitades son errores cada 10 partidas, en la primera y la segunda parte del período elegido.</p>
+  el.innerHTML = `<div class="g12"><section class="c5"><h2>Ubicación de los errores graves</h2><div id="tab"></div><p class="mut" style="margin-top:12px">El número indica cuántos errores graves terminaron en esa casilla. Seleccioná una para ver los casos.</p></section>
+ <section class="c7"><h2>Causas</h2><div class="bar cab" style="grid-template-columns:250px minmax(0,1fr) 62px 62px 56px"><span style="grid-column:span 2">Causa comprobada en el tablero: ${con} de ${graves.length}</span><span>1.ª mitad</span><span>2.ª mitad</span><span>Casos</span></div>${M.map(([m, c]) => `<button class="bar" style="grid-template-columns:250px minmax(0,1fr) 62px 62px 56px" data-k="causaE" data-v="${m}" aria-pressed="${m === S.mot}" ${tip(MOTIVO[m], ['Errores graves', c, 'mal'], ['Primera mitad', d10(vi, m, mit.length - h) + ' cada 10 partidas'], ['Segunda mitad', d10(nu, m, h) + ' cada 10 partidas'], REGLA[m])}><span>${MOTIVO[m]}</span><span class="p"><i style="width:${(c / mx) * 100}%;background:var(--mal)"></i></span><span class="mut">${d10(vi, m, mit.length - h)}</span><b>${d10(nu, m, h)}</b><span class="mut">${c}</span></button>`).join('')}<p class="mut ch" style="margin:12px 0 22px">Las mitades son errores cada 10 partidas, en la primera y la segunda parte del período elegido.</p>
  ${S.mot != null ? `<p style="margin-bottom:16px">${REGLA[S.mot]}</p><div class="fila" style="margin-bottom:18px"><a class="bt" href="${practicar(S.mot)}">Practicar esta causa</a>${puzzlesDe(S.mot) ? `<a class="lk" href="${puzzlesDe(S.mot)}">Puzzles de este tema</a>` : ''}</div>` : ''}<h3 style="margin-bottom:8px">${S.mot != null ? 'Últimos casos' : S.cas ? 'Casos en ' + S.cas : 'Los más recientes'}</h3><div class="lst">${ff
    .slice(0, 6)
    .map(([g, k]) => {
@@ -530,5 +530,5 @@ function tiempo(L, el) {
   const s = uno(L, 'seg'),
     t = L.filter(g => g.fin === 2),
     p = t.filter(g => g.res === 0).length;
-  el.innerHTML = `<p style="font:500 25px/1.25 News;max-width:900px;margin-bottom:30px">${s ? `Pensás ${val(METRICAS.seg, s.tu.m)} por jugada y tus rivales ${val(METRICAS.seg, s.ri.m)}. ` : ''}Perdiste ${p} ${p === 1 ? 'partida' : 'partidas'} por tiempo y ganaste ${t.filter(g => g.res === 2).length}.</p><div class="g12"><section class="c5">${dial(L)}</section><section class="c7" style="align-self:center">${(f => `<h2>El ${f[2]} % de tus partidas empieza entre las ${f[0]} y las ${f[1]} h</h2>`)(franja(L))}<p class="mut">Cada barra es una hora del día. Más larga, más partidas. Pasá el mouse o tocala para ver los puntos que sacaste.</p></section>${mini(L, 'grave', 'pensar', 'Errores graves según cuánto pensaste')}${mini(L, 'grave', 'apuro', 'Errores graves según el reloj que te queda')}${mini(L, 'seg', 'fase', 'Cuánto pensás en cada fase')}${mini(L, 'puntos', 'hora', 'Puntos según la hora')}</div><p class="mut ch" style="margin-top:22px">La barra fina son tus rivales. En los puntos, la línea del medio es el 50 %. Las posiciones difíciles también llevan más tiempo, así que pensar no es la causa del error.</p>`;
+  el.innerHTML = `<p style="font:500 25px/1.25 News;max-width:900px;margin-bottom:30px">${s ? `Pensás ${val(METRICAS.seg, s.tu.m)} por jugada y tus rivales ${val(METRICAS.seg, s.ri.m)}. ` : ''}Perdiste ${p} ${p === 1 ? 'partida' : 'partidas'} por tiempo y ganaste ${t.filter(g => g.res === 2).length}.</p><div class="g12"><section class="c5">${dial(L)}</section><section class="c7" style="align-self:center">${(f => `<h2>El ${f[2]} % de tus partidas empieza entre las ${f[0]} y las ${f[1]} h</h2>`)(franja(L))}<p class="mut">Cada barra representa una hora del día y su longitud, la cantidad de partidas. Seleccionala para ver los puntos obtenidos.</p></section>${mini(L, 'grave', 'pensar', 'Errores graves según cuánto pensaste')}${mini(L, 'grave', 'apuro', 'Errores graves según el reloj que te queda')}${mini(L, 'seg', 'fase', 'Cuánto pensás en cada fase')}${mini(L, 'puntos', 'hora', 'Puntos según la hora')}</div><p class="mut ch" style="margin-top:22px">La barra fina son tus rivales. En los puntos, la línea del medio es el 50 %. Las posiciones difíciles también llevan más tiempo, así que pensar no es la causa del error.</p>`;
 }

@@ -103,7 +103,7 @@ window.reviewPractice = (() => {
       title.textContent = 'To move: ' + (color==='w'?'White':'Black');
       dialog.querySelector('small').textContent = (index+1)+' of '+rows.length+' · '+r.opp+' · Move '+r.move;
       dialog.querySelector('.retryProgress').value = (index+1)/rows.length;
-      message.textContent = 'What would you play now?';
+      message.textContent = 'Find the best move';
       message.dataset.state = '';
       note.textContent = 'Choose a piece and where it goes. Stockfish analyzes the alternatives on this computer.';
       lesson.textContent = '';
@@ -158,7 +158,7 @@ window.reviewPractice = (() => {
         }
         save(r,record(r,outcome.ok,Date.now()));
         message.dataset.state = outcome.ok?'good':'review';
-        message.textContent = exact?'You found the recommended move!':original?'You repeated the original move':!move?'Solution':outcome.ok?'That works too!':'There\'s a better option';
+        message.textContent = exact?'Recommended move':original?'You repeated the original move':!move?'Solution':outcome.ok?'Also correct':'There\'s a better option';
         note.textContent = outcome.detail || 'The analysis recommends '+best.san+'.';
         if (outcome.line) {
           const label = document.createElement('small');

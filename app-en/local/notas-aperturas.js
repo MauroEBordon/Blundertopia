@@ -82,7 +82,7 @@
     [1, 'e4 e5 Nf3 Nc6 Bb5 a6 Bxc6 dxc6 Nxe5 Qd4 Nf3', 'Qxe4+', 'You win the pawn back with check.'],
     [1, 'e4 e5 Nf3 Nc6 Bb5 a6 Bxc6 dxc6 Nxe5 Qd4 Nf3 Qxe4+ Qe2', 'Qxe2+', 'Trade queens: you keep the bishop pair.'],
     [1, 'e4 e5 Nf3 Nc6 Bb5 a6 Bxc6 dxc6 Nxe5 Qd4 Nf3 Qxe4+ Qe2 Qxe2+ Kxe2', 'Nf6', 'Develops. ...f6 is slightly better: it takes e5 from the knight.'],
-    [1, 'e4 e5 Nf3 Nc6 d4', 'exd4', 'Take: it\'s the only move that doesn\'t hand White the center.'],
+    [1, 'e4 e5 Nf3 Nc6 d4', 'exd4', 'Capture: it is the only move that does not concede the center to White.'],
     [1, 'e4 e5 Nf3 Nc6 d4 exd4 Nxd4', 'Nf6', 'If you trade on d4, the white queen is strong in the center and you no longer have the c6 knight to kick it. ...Nf6 attacks e4.'],
     [1, 'e4 e5 Nf3 Nc6 Nc3', 'Bc5', 'Allows a trick: Nxe5 and, if you capture, d4 wins the piece back. ...Nf6 is safer.'],
     [1, 'e4 e5 Nf3 Nc6 Nc3 Bc5 Nxe5', 'Nxe5', 'Capture. After d4, which attacks two pieces, continue with ...Bd6.'],

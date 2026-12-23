@@ -15,11 +15,11 @@ window.journeyHoy = (() => {
     if (repeat.length) list.push({ title: 'Practicá tus errores repetidos', detail: repeat.slice(0, 2).join(' · '), href: '/tools/blunder/?modo=repetidos' });
     if (due.length) {
       const total = due.reduce((s, d) => s + d.count, 0), first = due.reduce((a, b) => b.count > a.count ? b : a);
-      list.push({ title: total === 1 ? 'Tenés un repaso pendiente' : 'Tenés ' + total + ' repasos pendientes', detail: due.map(d => d.name + ' ' + d.count).join(' · '), href: first.href });
+      list.push({ title: total === 1 ? 'Un repaso pendiente' : 'Tenés ' + total + ' repasos pendientes', detail: due.map(d => d.name + ' ' + d.count).join(' · '), href: first.href });
     }
     if (session.total) {
       const left = session.total - session.done;
-      list.push(left ? { title: session.done ? 'Seguí la sesión de hoy' : 'Sesión de hoy', detail: session.done ? session.done + ' de ' + session.total + ' posiciones' : session.total + ' posiciones · ' + 2 * session.total + ' min', href: '/#sesion' }
+      list.push(left ? { title: session.done ? 'Continuar la sesión de hoy' : 'Sesión de hoy', detail: session.done ? session.done + ' de ' + session.total + ' posiciones' : session.total + ' posiciones · ' + 2 * session.total + ' min', href: '/#sesion' }
         : { title: 'Sesión de hoy completa', detail: session.total + ' posiciones', done: true });
     }
     return list;

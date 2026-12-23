@@ -14,16 +14,16 @@ function antes(_, el) {
     q = journeyEpocas.compare(filas, S.pool),
     f = (m, x) => (x ? num(x.m, m.digits) + (m.unit || '') : '—'),
     dia = d => (d ? d.split('-').reverse().map(Number).slice(0, 2).join('/') : '');
-  el.innerHTML = `<div class="g12"><section class="c7"><h2>¿Mejoraste desde que entrenás?</h2>
+  el.innerHTML = `<div class="g12"><section class="c7"><h2>Evolución desde el inicio del entrenamiento</h2>
  <p style="margin-bottom:16px">${
    q.now >= journeyEpocas.MIN
      ? `Tus ${q.now} partidas nuevas de ${X(S.pool)} contra las ${q.before} de antes.`
-     : `Todavía no se puede decir. Faltan ${plural(q.missing, 'partida nueva analizada', 'partidas nuevas analizadas')} de ${X(S.pool)}${q.waiting ? `, y ${q.waiting === 1 ? 'hay una' : 'hay ' + q.waiting} sin analizar` : ''}.`
+     : `Datos insuficientes. Faltan ${plural(q.missing, 'partida nueva analizada', 'partidas nuevas analizadas')} de ${X(S.pool)}${q.waiting ? `, y ${q.waiting === 1 ? 'hay una' : 'hay ' + q.waiting} sin analizar` : ''}.`
  }</p>
  <table><thead><tr><th></th><th>Antes</th><th>Ahora</th><th></th></tr></thead><tbody>${q.rows
    .map(m => {
      const v = VERD[m.verdict];
-     return `<tr ${tip(m.name, ['Antes', `${f(m, m.before)}${m.before ? ` en ${plural(m.before.n, 'partida', 'partidas')}` : ''}`, 'riv'], ['Ahora', `${f(m, m.now)}${m.now ? ` en ${plural(m.now.n, 'partida', 'partidas')}` : ''}`, 'ac'], m.verdict === 'same' && 'La diferencia entra en lo que cambia por azar.')}><td>${m.name}</td><td>${f(m, m.before)}</td><td><b>${f(m, m.now)}</b></td><td class="${v ? v[0] : 'mut'}">${v ? v[1] : ''}</td></tr>`;
+     return `<tr ${tip(m.name, ['Antes', `${f(m, m.before)}${m.before ? ` en ${plural(m.before.n, 'partida', 'partidas')}` : ''}`, 'riv'], ['Ahora', `${f(m, m.now)}${m.now ? ` en ${plural(m.now.n, 'partida', 'partidas')}` : ''}`, 'ac'], m.verdict === 'same' && 'La diferencia está dentro de la variación por azar.')}><td>${m.name}</td><td>${f(m, m.before)}</td><td><b>${f(m, m.now)}</b></td><td class="${v ? v[0] : 'mut'}">${v ? v[1] : ''}</td></tr>`;
    })
    .join('')}</tbody></table>
  <p class="mut ch" style="margin-top:12px">«Antes» son tus últimas ${q.before} partidas analizadas antes de usar la app${q.from ? ` (desde el ${dia(q.from)}/${q.from.slice(0, 4)})` : ''}. «Ahora», las que jugaste desde entonces.</p></section>
@@ -43,7 +43,7 @@ function ultimas(L) {
     b = L.slice(n, 2 * n);
   $('#ult').innerHTML =
     b.length < 5
-      ? '<p class="mut">Todavía no hay partidas anteriores para comparar.</p>'
+      ? '<p class="mut">No hay partidas anteriores para comparar.</p>'
       : `<table><thead><tr><th></th><th>${b.length} anteriores</th><th>Últimas ${a.length}</th><th></th></tr></thead><tbody>${MED_ULT.map(k => {
           const M = METRICAS[k],
             x = uno(a, k),

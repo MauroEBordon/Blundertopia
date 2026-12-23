@@ -60,8 +60,8 @@ ACC.nuevas = async (_, b) => {
     console.error(e);
     r = { added: 0, failed: ['Lichess', 'Chess.com'] };
   }
-  const mal = r.failed?.length ? ' No pude leer ' + r.failed.join(' ni ') + '.' : '';
-  aviso(r.sinCuentas ? 'Conectá una cuenta de Lichess o Chess.com en Perfil para importar partidas.' : r.skipped ? 'Las partidas nuevas se buscan desde tu compu.' : (r.added ? (r.added === 1 ? 'Llegó una partida nueva.' : `Llegaron ${r.added} partidas nuevas.`) + ' Abrí la que quieras para analizarla.' : mal ? '' : 'No hay partidas nuevas.') + mal);
+  const mal = r.failed?.length ? ' No se pudo consultar ' + r.failed.join(' ni ') + '.' : '';
+  aviso(r.sinCuentas ? 'Conectá una cuenta de Lichess o Chess.com en Perfil para importar partidas.' : r.skipped ? 'Las partidas nuevas se buscan desde la computadora.' : (r.added ? (r.added === 1 ? 'Se importó 1 partida nueva.' : `Se importaron ${r.added} partidas nuevas.`) + ' Seleccioná una para analizarla.' : mal ? '' : 'No hay partidas nuevas.') + mal);
   if (b.isConnected) b.disabled = false;
 };
 // El PGN se lee y se analiza en la herramienta de análisis.

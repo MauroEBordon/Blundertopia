@@ -82,7 +82,7 @@
     [1, 'e4 e5 Nf3 Nc6 Bb5 a6 Bxc6 dxc6 Nxe5 Qd4 Nf3', 'Qxe4+', 'Recuperás el peón con jaque.'],
     [1, 'e4 e5 Nf3 Nc6 Bb5 a6 Bxc6 dxc6 Nxe5 Qd4 Nf3 Qxe4+ Qe2', 'Qxe2+', 'Cambiá damas: te queda la pareja de alfiles.'],
     [1, 'e4 e5 Nf3 Nc6 Bb5 a6 Bxc6 dxc6 Nxe5 Qd4 Nf3 Qxe4+ Qe2 Qxe2+ Kxe2', 'Nf6', 'Desarrolla. ...f6 es algo mejor: le quita e5 al caballo.'],
-    [1, 'e4 e5 Nf3 Nc6 d4', 'exd4', 'Tomá: es lo único que no le regala el centro al blanco.'],
+    [1, 'e4 e5 Nf3 Nc6 d4', 'exd4', 'Capturá: es la única jugada que no cede el centro a las blancas.'],
     [1, 'e4 e5 Nf3 Nc6 d4 exd4 Nxd4', 'Nf6', 'Si cambiás en d4, la dama blanca queda fuerte en el centro y ya no tenés el caballo de c6 para echarla. ...Nf6 ataca e4.'],
     [1, 'e4 e5 Nf3 Nc6 Nc3', 'Bc5', 'Permite un truco: Nxe5 y, si capturás, d4 recupera la pieza. ...Nf6 es más segura.'],
     [1, 'e4 e5 Nf3 Nc6 Nc3 Bc5 Nxe5', 'Nxe5', 'Capturá. Después de d4, que ataca dos piezas, seguí con ...Bd6.'],

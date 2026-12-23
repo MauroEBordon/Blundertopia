@@ -136,7 +136,7 @@
   :host([data-en=herramienta]) #volver{display:flex;align-items:center;gap:6px;margin:0 auto 0 -8px;padding:0 10px 0 0;min-height:44px;border:0;color:#e6dfd0}
  }
  @media(prefers-reduced-motion:no-preference){dialog[open]{animation:enter .16s ease-out}@keyframes enter{from{opacity:0;transform:translateY(8px)}}}
- </style><nav aria-label="Sections"><a id="volver" href="/">${icon('M15 5l-7 7 7 7')}<span></span></a><a class="marca" href="/">${icon('M4 21h16M6 18h12M7 15c1-3 7-3 6-7l-6 4-3-2 5-6 1-2 2 2c6 0 7 6 6 11H7Z M10 6h.3')}<span>${window.journeySitio.nombre.replace(/ (\S+)$/, ' <em>$1</em>')}</span></a>${NAV.map(([k, n, u]) => `<a data-k="${k}" href="${u}" aria-label="${n}">${icon(CEL[k][1])}<span>${n}</span><small>${CEL[k][0]}</small></a>`).join('')}<i id="raya"></i><button class="otra" data-idioma="${OTRO[0]}" lang="${OTRO[0]}">${OTRO[1]}</button><a id="entra" href="/account/login?volver=/profile/" hidden>Sign in</a><button id="reporta" title="Note something that's wrong or that you'd like to change">Report</button><button id="guia" aria-label="What you can do on this page" title="What you can do on this page">?</button><button id="abre" aria-expanded="false" aria-label="Settings">${icon('M4 7h9m5 0h2M4 17h2m5 0h9M18 7a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0ZM11 17a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Z')}<span>Settings</span></button><div id="aj" hidden></div></nav>
+ </style><nav aria-label="Sections"><a id="volver" href="/">${icon('M15 5l-7 7 7 7')}<span></span></a><a class="marca" href="/">${icon('M4 21h16M6 18h12M7 15c1-3 7-3 6-7l-6 4-3-2 5-6 1-2 2 2c6 0 7 6 6 11H7Z M10 6h.3')}<span>${window.journeySitio.nombre.replace(/ (\S+)$/, ' <em>$1</em>')}</span></a>${NAV.map(([k, n, u]) => `<a data-k="${k}" href="${u}" aria-label="${n}">${icon(CEL[k][1])}<span>${n}</span><small>${CEL[k][0]}</small></a>`).join('')}<i id="raya"></i><button class="otra" data-idioma="${OTRO[0]}" lang="${OTRO[0]}">${OTRO[1]}</button><a id="entra" href="/account/login?volver=/profile/" hidden>Sign in</a><button id="reporta" title="Report a problem or suggest a change">Report</button><button id="guia" aria-label="Guide to this page" title="Guide to this page">?</button><button id="abre" aria-expanded="false" aria-label="Settings">${icon('M4 7h9m5 0h2M4 17h2m5 0h9M18 7a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0ZM11 17a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Z')}<span>Settings</span></button><div id="aj" hidden></div></nav>
  <dialog aria-label="All tools">${window.journeyTools.map(([g, L]) => `<h3>${g}</h3>` + L.map(([n, u, h, d]) => `<a href="${u}">${icon(d)}${n}<span>${h}</span></a>`).join('')).join('')}</dialog><dialog id="rep" aria-label="Report"></dialog>`;
   const $ = s => root.querySelector(s),
     panel = $('#aj'),
@@ -219,7 +219,7 @@
     const si = k => (aj.get(k) === false ? 'No' : 'Yes'),
       s = son(),
       actual = aj.get('tablero') || 'salvia';
-    panel.innerHTML = `<div class="lengua" role="group" aria-label="Language"><p class="${window.ChessJourney.idioma}"><i></i>${LENGUAS.map(([k, n]) => `<button lang="${k}" data-idioma="${k}" aria-pressed="${k === window.ChessJourney.idioma}">${n}</button>`).join('')}</p></div><button data-si="coord"><span>Coordinates</span><b>${si('coord')}</b></button><button data-si="desliza"><span>Sliding pieces</span><b>${si('desliza')}</b></button>
+    panel.innerHTML = `<div class="lengua" role="group" aria-label="Language"><p class="${window.ChessJourney.idioma}"><i></i>${LENGUAS.map(([k, n]) => `<button lang="${k}" data-idioma="${k}" aria-pressed="${k === window.ChessJourney.idioma}">${n}</button>`).join('')}</p></div><button data-si="coord"><span>Coordinates</span><b>${si('coord')}</b></button><button data-si="desliza"><span>Piece animation</span><b>${si('desliza')}</b></button>
  <div class="tabl"><small>Board</small>${TABL.map(([k, n, a, b]) => `<button data-tabl="${k}" aria-pressed="${k === actual}"><i style="background:${a}"></i><i style="background:${b}"></i><b>${n}</b></button>`).join('')}</div>
  ${s ? `<div class="son"><small>Sound</small><input type="range" min="0" max="100" step="5" value="${s.muted ? 0 : Math.round(s.volume * 100)}" aria-label="Volume"><p>${s.sets.map((k, i) => `<button data-son="${k}" aria-pressed="${k === s.set}">${s.setNames[i]}</button>`).join('')}</p></div>` : ''}
  <a href="/tools/tilt-guard/">Mental check</a><a href="/creditos/">Credits and licenses</a>${window.ChessJourney.web ? '<a href="/privacy/">Privacy</a><a href="/terms/">Terms of service</a>' : ''}<button data-todas><span>All tools</span><small>K</small></button><button data-reporta>Report</button>`;
@@ -293,7 +293,7 @@
     return Object.entries(r).map(([p, x]) => ({ p, ...x.d, listo: a[x.d.t] })).sort((x, y) => y.t - x.t);
   }
   async function pintarRep(aviso = '') {
-    rep.innerHTML = `<h2>Report</h2><p>Something that's wrong, or an idea. It's saved along with the screen you're on.</p><textarea aria-label="What happened" maxlength="4000">${lim(borrador)}</textarea><div class="pie"><button class="bt" data-r="guardar">Save</button><button class="lk" data-r="cerrar">Close</button><span role="status">${aviso}</span></div><h3></h3><ul></ul>`;
+    rep.innerHTML = `<h2>Report</h2><p>Describe a problem or a suggestion. It is saved along with the current screen.</p><textarea aria-label="Description" maxlength="4000">${lim(borrador)}</textarea><div class="pie"><button class="bt" data-r="guardar">Save</button><button class="lk" data-r="cerrar">Close</button><span role="status">${aviso}</span></div><h3></h3><ul></ul>`;
     esperaRep();
     const L = await lista().catch(() => []);
     if (!L.length) return;
@@ -333,11 +333,11 @@
         const { codigo } = window.journeySitio;
         if (window.ChessJourney.web && codigo) {
           const cuerpo = texto + '\n\n---\n' + [donde.url, donde.ventana, navigator.userAgent, ...donde.errores].join('\n');
-          aviso = `Saved in this browser. <a href="${lim(codigo + '/issues/new?' + new URLSearchParams({ title: texto.split('\n')[0].slice(0, 80), body: cuerpo.slice(0, 4000) }))}" target="_blank" rel="noopener">Send it on GitHub</a>`;
+          aviso = `Saved in this browser. <a href="${lim(codigo + '/issues/new?' + new URLSearchParams({ title: texto.split('\n')[0].slice(0, 80), body: cuerpo.slice(0, 4000) }))}" target="_blank" rel="noopener">Send via GitHub</a>`;
         }
       }
     } catch {
-      aviso = 'Couldn\'t save. Reload the page and try again.';
+      aviso = 'Could not save. Reload the page and try again.';
     }
     pintarRep(aviso);
   };

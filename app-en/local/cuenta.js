@@ -25,21 +25,21 @@
   const mandar = ruta => fetch('/account/' + ruta, { method: 'POST' }).catch(() => ({ ok: false }));
 
   const estado = await fetch('/account/yo', { cache: 'no-store' }).then(r => r.json()).catch(() => null);
-  if (!estado) return (await nube.cuenta()) ? caja('', 'You\'re offline. Sync resumes on its own.') : undefined;
+  if (!estado) return (await nube.cuenta()) ? caja('', 'Offline. Sync will resume automatically.') : undefined;
   if (!estado.activo) return;
   if (!estado.cuenta) {
     const vencida = await nube.cuenta();
-    caja(`<p>Optional: saves your progress and brings it to your other devices.</p><div class="fila"><a class="b2 entrar" href="/account/login?volver=${encodeURIComponent(location.pathname)}">${G}<span>Sign in with Google</span></a> ${PRIVACIDAD}</div>`,
-      q === 'error' ? 'Couldn\'t sign you in. Try again.' : vencida ? 'Sign in again to keep syncing.' : '');
+    caja(`<p>Optional. Saves your progress and syncs it across your devices.</p><div class="fila"><a class="b2 entrar" href="/account/login?volver=${encodeURIComponent(location.pathname)}">${G}<span>Sign in with Google</span></a> ${PRIVACIDAD}</div>`,
+      q === 'error' ? 'Could not sign in. Try again.' : vencida ? 'Sign in again to keep syncing.' : '');
     return;
   }
   const c = estado.cuenta;
   document.getElementById('avisoWeb')?.remove(); // con cuenta ya no está solo en este navegador
   if (!(await nube.unir(c))) {
-    caja(`<p>This browser holds another account's progress. You signed in as <b>${esc(c.correo)}</b>.</p><div class="fila"><button class="bt" id="cnOtra">Use the other account</button><button class="b2" id="cnUsar">Use this one</button></div>`);
+    caja(`<p>This browser contains another account's progress. Signed in as <b>${esc(c.correo)}</b>.</p><div class="fila"><button class="bt" id="cnOtra">Use the other account</button><button class="b2" id="cnUsar">Use this account</button></div>`);
     boton('cnOtra', async () => { await mandar('salir'); location.href = '/account/login?volver=' + encodeURIComponent(location.pathname); });
     boton('cnUsar', async b => {
-      if (!seguro(b, 'This removes the other account\'s progress from here. Continue?')) return;
+      if (!seguro(b, 'The other account\'s progress will be removed from this browser. Continue?')) return;
       await nube.vaciar(); await nube.unir(c); location.reload();
     });
     return;
@@ -50,21 +50,21 @@
     try {
       const r = await nube.sincronizar();
       if (!r.cuenta) return location.reload(), false;
-      decir('Everything is synced.');
+      decir('Sync complete.');
       // Recién entraste: que la página muestre lo que llegó.
       if (q === 'ok' && r.llegaron.size) location.reload();
       return true;
     } catch (e) {
       console.error(e);
-      decir(e.status === 429 ? 'No more changes can be saved right now. Try later: your progress is still in this browser.' : e.status === 507 ? 'Your account is full: new progress stays in this browser only.' : 'Couldn\'t sync. Your progress is still in this browser.');
+      decir(e.status === 429 ? 'The change limit was reached. Try again later. Your progress is still saved in this browser.' : e.status === 507 ? 'The account is full. New changes are saved in this browser only.' : 'Could not sync. Your progress is still saved in this browser.');
       return false;
     }
   };
   boton('cnYa', alDia);
   boton('cnSalir', async b => {
-    if (!seguro(b, 'Your progress stays in the account and is removed from here. Sign out?')) return;
+    if (!seguro(b, 'Your progress stays in the account and is removed from this browser. Sign out?')) return;
     if (!(await alDia())) return; // sin subir todo, no se borra nada
-    if (!(await mandar('salir')).ok) return decir('You\'re offline. Try again.');
+    if (!(await mandar('salir')).ok) return decir('Offline. Try again.');
     await nube.vaciar();
     location.href = '/';
   });
@@ -79,10 +79,10 @@
     setTimeout(() => URL.revokeObjectURL(a.href), 60000);
   });
   boton('cnBorrar', async b => {
-    if (!seguro(b, 'This erases it from the server for good. Delete?')) return;
-    if (!(await mandar('borrar')).ok) return decir('Couldn\'t delete it. Try again.');
+    if (!seguro(b, 'This will be permanently deleted from the server. Confirm?')) return;
+    if (!(await mandar('borrar')).ok) return decir('Could not delete. Try again.');
     await nube.soltar();
-    caja('', 'Account deleted. Your progress is now only in this browser.');
+    caja('', 'Account deleted. Your progress is kept in this browser only.');
   });
   alDia();
 })();

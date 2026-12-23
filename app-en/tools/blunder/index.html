@@ -4,7 +4,7 @@
 <link rel="stylesheet" href="/local/fonts/plex.css?v=30fadd6752">
 <script src="/local/themes.js?v=1cfad66a56"></script>
 <script src="/local/history.js?v=0106adce86"></script>
-<script src="/local/explain.js?v=b808fb10b4"></script><script src="/local/errores.js?v=37f865c7f6"></script><script src="/local/openings-es.js?v=41aed218d1"></script><script src="/local/shim.js?v=b24db4a58a" data-ns="blunder" data-tool="blunder"></script><script src="/local/dia.js?v=22490bbb8c"></script>
+<script src="/local/explain.js?v=f8defc757b"></script><script src="/local/errores.js?v=158766a1f4"></script><script src="/local/openings-es.js?v=41aed218d1"></script><script src="/local/shim.js?v=b24db4a58a" data-ns="blunder" data-tool="blunder"></script><script src="/local/dia.js?v=22490bbb8c"></script>
 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -140,7 +140,7 @@ input[type=checkbox],input[type=radio],input[type=range],progress{accent-color:v
 .cb-hover{box-shadow:inset 0 0 0 3px #6eb4a4cc!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:0s!important;animation-duration:0s!important}}
 </style>
-<link rel="stylesheet" href="/local/v2.css?v=f7063e27cd"><script defer src="/local/ink.js?v=a32ca9f3f0"></script><script defer src="/local/directory.js?v=85991239bf"></script><script defer src="/local/guia.js?v=52ee13d933"></script><script defer src="/local/v2.js?v=35e70174b2"></script><link rel="stylesheet" href="/local/desktop.css?v=0a48c56ae1">
+<link rel="stylesheet" href="/local/v2.css?v=f7063e27cd"><script defer src="/local/ink.js?v=a32ca9f3f0"></script><script defer src="/local/directory.js?v=2c52d33a0f"></script><script defer src="/local/guia.js?v=5eec622b06"></script><script defer src="/local/v2.js?v=2ede106224"></script><link rel="stylesheet" href="/local/desktop.css?v=0a48c56ae1">
 </head>
 <body data-studio="blunder">
 <header><div class="wrap"><h1 id="h1">Fix your moves</h1><span class="goal" id="goal"></span>
@@ -159,7 +159,7 @@ input[type=checkbox],input[type=radio],input[type=range],progress{accent-color:v
    </div>
    <div class="card">
     <p class="kicker" id="kick">Loading your positions…</p>
-    <h2 id="title">Find the move you missed</h2>
+    <h2 id="title">Find the correct move</h2>
     <div class="msg" id="msg"></div>
     <ul class="facts" id="facts"></ul>
     <p class="line" id="ctx"></p>
@@ -2553,7 +2553,7 @@ const sitTxt=p=>p.eb>=300?"You were winning":p.eb>=100?"Advantage":p.eb>-100?"Ev
 const fmtEv=v=>v>=9000?"mate for you":v<=-9000?"mate against you":(v>0?"+":"")+(v/100).toFixed(1);
 const fmtClk=s=>{if(s==null)return"";s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+":"+String(m).padStart(2,"0"):m)+":"+String(x).padStart(2,"0")};
 const JN={b:"Blunder",m:"Mistake",i:"Inaccuracy"};
-const SIT={win:"You were winning",eq:"Even",lose:"You were losing"};
+const SIT={win:"You were ahead",eq:"Even",lose:"You were behind"};
 // Nombres de los temas del etiquetador de puzzles de Lichess (dev/temas/etiquetar.py) + winsMaterial (propio).
 const TN=window.journeyThemes.names;
 const KN={allowed:"You allowed a tactic",missed:"You missed a tactic",quiet:"Positional mistake"};
@@ -2664,7 +2664,7 @@ function startPos(p,m){
  $("ctx").innerHTML=`${esc(p.src==="local"&&p.op===p.opp?"Local game":openingEs(p.op)||"Unidentified opening")} · vs ${esc(p.opp)}${p.or?` (${esc(p.or)})`:""} · ${esc(p.res==="win"?"win":p.res==="loss"?"loss":"draw")}`;
  setMsg("");
  if(step==="find")$("title").textContent=`${p.side==="white"?"White":"Black"} to move.`;
- if(step==="threat")$("title").textContent="Tap the square the opponent threatens.";
+ if(step==="threat")$("title").textContent="Select the square the opponent threatens.";
  if(step==="safe"){
   const unsafe=Math.random()<.55;
   safeCand=unsafe?{uci:p.plu,san:p.pl,safe:false}:{uci:p.good[0][0],san:p.good[0][1],safe:true};
@@ -2693,10 +2693,10 @@ function commit(from,to,promo){
  const g=cur.good.find(x=>x[0]===u||(x[0].length===5&&!promo&&x[0].slice(0,4)===u));
  if(g){game=t;lastMv={from,to};goodSq=to;wrongSq=null;draw();if(window.ChessSound){ChessSound.move(m);setTimeout(()=>ChessSound.play("correct"),140)}
   const best=g===cur.good[0]||cur.good[0][2]-g[2]<=15;
-  setMsg(best?`${g[1]}, good!`:`${g[1]} works too.`,"ok");finish(tries===0&&!usedHint,"ok",g);return}
+  setMsg(best?`${g[1]}: correct.`:`${g[1]} is also correct.`,"ok");finish(tries===0&&!usedHint,"ok",g);return}
  tries++;const g0=game;game=t;lastMv={from,to};wrongSq=to;draw();shake();if(window.ChessSound){ChessSound.move(m);setTimeout(()=>ChessSound.play("wrong"),130)}
  const undoWrong=()=>{pendingUndo=null;if(game===t){game=g0;lastMv=null}};pendingUndo=()=>{undoWrong();wrongSq=null;draw()};
- if(u.slice(0,4)===cur.plu.slice(0,4))setMsg(`${m.san} is what you played in the game. Look again.`,"bad");
+ if(u.slice(0,4)===cur.plu.slice(0,4))setMsg(`${m.san} is the move from the game. Try another.`,"bad");
  else setMsg(`${m.san} isn't the solution.${tries<2?" Try again.":""}`,"bad");
  setTimeout(()=>{undoWrong();wrongSq=null;draw()},700);
  if(tries>=2){undoWrong();finish(false,"wrong")}
@@ -2711,8 +2711,8 @@ function tapThreat(s){
 function answerSafe(saidSafe){
  if(!cur||done||step!=="safe")return;
  const ok=saidSafe===safeCand.safe;window.ChessSound&&ChessSound.play(ok?"correct":"wrong");
- if(safeCand.safe)setMsg(ok?`Good, ${safeCand.san} is safe and it's the engine's best.`:`It was safe. The engine recommends ${safeCand.san}.`,ok?"ok":"bad");
- else setMsg(ok?`Good, ${safeCand.san} loses. It's what happened in your game.`:`${safeCand.san} isn't safe. The opponent can take advantage of it.`,ok?"ok":"bad");
+ if(safeCand.safe)setMsg(ok?`Correct. ${safeCand.san} is safe and is the engine's best move.`:`It was safe. The engine recommends ${safeCand.san}.`,ok?"ok":"bad");
+ else setMsg(ok?`Correct. ${safeCand.san} loses, as in your game.`:`${safeCand.san} isn't safe. The opponent can take advantage of it.`,ok?"ok":"bad");
  finish(ok,ok?"ok":"wrong");
 }
 function hint(){if(!cur||done||step!=="find")return;usedHint=true;hintSq=cur.good[0][0].slice(0,2);draw();setMsg("Hint: move the marked piece.","")}
@@ -2735,7 +2735,7 @@ function practiceTag(t,cls=""){
 }
 function themeTags(p){
  const a=p.ta.map(t=>practiceTag(t)).join(""),m=p.tm.map(t=>practiceTag(t,"m")).join("");
- return (a?`<p class="small" style="margin-bottom:0">What your move allowed</p><div class="tags">${a}</div>`:"")+(m?`<p class="small" style="margin-bottom:0">What you could have played</p><div class="tags">${m}</div>`:"");
+ return (a?`<p class="small" style="margin-bottom:0">What your move allowed</p><div class="tags">${a}</div>`:"")+(m?`<p class="small" style="margin-bottom:0">Available move</p><div class="tags">${m}</div>`:"");
 }
 function reveal(g){
  const p=cur,b=p.good[0],alt=p.good.slice(1).map(x=>x[1]);
@@ -2767,7 +2767,7 @@ function playLine(){
  lastMv={from:m.from,to:m.to};lineIdx++;draw();window.ChessSound&&ChessSound.move(m);
  $("bLine").textContent=lineIdx>=lineMoves.length?"Back to the start":`Move ${lineIdx+1} of ${lineMoves.length} ▶`;
 }
-function empty(){cur=null;game=new Chess();lastMv=null;arrowsList=[];draw();$("kick").textContent="No positions for these filters";$("title").textContent="Try widening the filters";setMsg("");$("facts").innerHTML="";$("ctx").textContent="";$("reveal").hidden=true;$("safeBtns").hidden=true}
+function empty(){cur=null;game=new Chess();lastMv=null;arrowsList=[];draw();$("kick").textContent="No positions for these filters";$("title").textContent="Widen the filters";setMsg("");$("facts").innerHTML="";$("ctx").textContent="";$("reveal").hidden=true;$("safeBtns").hidden=true}
 function next(){
  if(sess){if(sess.i<sess.items.length-1&&done){sess.i++;const it=sess.items[sess.i];startPos(byId[it.id],it.m)}else if(!done)return;else sessionFor[mode]();return}
  if(mode==="rep"){startRepeat();return}
@@ -2790,7 +2790,7 @@ async function startRepeat(){
  const rep=RE.fill(store.rep||(store.rep={}),ranking),t=now(),motives=RE.pending(rep,seenAt,t).slice(0,2);
  if(!motives.length){
   empty();const next=Object.keys(rep).filter(m=>!rep[m].done).sort((a,b)=>RE.due(rep[a],seenAt[a])-RE.due(rep[b],seenAt[b]))[0];
-  $("kick").textContent="Repeated mistakes";$("title").textContent="That's it for today";
+  $("kick").textContent="Repeated mistakes";$("title").textContent="Session complete";
   setMsg(next?`${RE.NAMES[next]}: comes back ${inDays(RE.due(rep[next],seenAt[next]))}.`:"");return;
  }
  const items=[];
@@ -2813,7 +2813,7 @@ function endRepeat(){
  for(const mo of new Set(sess.items.map(x=>x.mo))){
   const res=sess.res.filter((_,i)=>sess.items[i].mo===mo),ok=res.filter(Boolean).length,s=store.rep[mo];
   RE.record(s,ok,res.length,now(),seenAt[mo]);
-  h+=`<p><b>${RE.NAMES[mo]}</b><br>${ok} of ${res.length} · ${s.done?"overcome, only comes back if you repeat it in a game":"comes back "+inDays(RE.due(s,0))}</p>`;
+  h+=`<p><b>${RE.NAMES[mo]}</b><br>${ok} of ${res.length} · ${s.done?"overcome, returns only if repeated in a game":"comes back "+inDays(RE.due(s,0))}</p>`;
  }
  RE.fill(store.rep,ranking);save();window.ChessSound&&setTimeout(()=>ChessSound.end("end"),500);
  $("reveal").insertAdjacentHTML("afterbegin",`<h3>Session complete</h3>${h}<h3 style="margin-top:16px">The last position</h3>`);renderProg();
@@ -2844,7 +2844,7 @@ function endSession(){
  const score=sess.res.filter(Boolean).length;
  store.sessions.push({t:sess.t,score,n:sess.items.length});save();window.ChessSound&&setTimeout(()=>ChessSound.end(score>=8?"win":"end"),500);
  const prev=store.sessions.slice(-6,-1).map(s=>s.score);
- $("reveal").insertAdjacentHTML("afterbegin",`<h3>Session: ${score} of ${sess.items.length} without mistakes</h3><p class="small">${prev.length?"Your latest sessions: "+prev.join(", ")+".":"Your first session."}</p>`);
+ $("reveal").insertAdjacentHTML("afterbegin",`<h3>Session: ${score} of ${sess.items.length} without mistakes</h3><p class="small">${prev.length?"Your latest sessions: "+prev.join(", ")+".":"First session."}</p>`);
  renderProg();
 }
 function renderSess(){const el=$("sess");if(!sess){el.hidden=true;return}el.hidden=false;
@@ -2854,7 +2854,7 @@ function setMode(m){mode=m;store.settings.mode=m;save();document.querySelectorAl
 $("modes").onclick=e=>{const b=e.target.closest("button");if(b){setMode(b.dataset.m);titulo()}};
 $("bNext").onclick=()=>{if(sess&&!done){finish(false,"skipped")}next()};$("bHint").onclick=hint;$("bLine").onclick=playLine;
 $("bSafe").onclick=()=>answerSafe(true);$("bUnsafe").onclick=()=>answerSafe(false);
-$("bShow").onclick=()=>{if(!cur||done)return;if(step==="safe"){answerSafe(!safeCand.safe);return}if(step==="threat"){tries=2;tapThreat("--");return}setMsg("This is what you missed.","");finish(false,"shown")};
+$("bShow").onclick=()=>{if(!cur||done)return;if(step==="safe"){answerSafe(!safeCand.safe);return}if(step==="threat"){tries=2;tapThreat("--");return}setMsg("This was the solution.","");finish(false,"shown")};
 $("bSkip").onclick=()=>{if(!cur)return;const r=store.pos[cur.id]||(store.pos[cur.id]={n:0,ok:0,miss:0,iv:0});r.skip=1;save();if(sess){if(!done)finish(false,"skipped");next()}else next()};
 addEventListener("keydown",e=>{if(e.defaultPrevented||e.target.closest("select,summary"))return;if(e.key==="n"||(e.key==="Enter"&&done))$("bNext").click();if(e.key==="ArrowRight"&&done)playLine();
  if(step==="safe"&&!done){if(e.key==="s")answerSafe(true);if(e.key==="u")answerSafe(false)}});
@@ -2885,16 +2885,16 @@ function renderProg(){
  const ss=store.sessions.slice(-12);
  // what the errors are made of (whole data set, not attempts)
  const allT={};P.forEach(p=>p.ta.forEach(x=>allT[x]=(allT[x]||0)+1));const topT=Object.entries(allT).sort((a,b)=>b[1]-a[1]).slice(0,6);const maxT=topT.length?topT[0][1]:1;
- $("progBox").innerHTML=repeatRows()+`<div class="card"><h2>${L.length?pct(L)+" on the first try":"No attempts yet"}</h2><p class="small">Only first-try answers count. Asking for a hint, going wrong, running out of time or viewing the solution counts as a miss.</p>
+ $("progBox").innerHTML=repeatRows()+`<div class="card"><h2>${L.length?pct(L)+" on the first try":"No attempts recorded"}</h2><p class="small">Only first-try answers count. Asking for a hint, going wrong, running out of time or viewing the solution counts as a miss.</p>
  <div class="stats" style="margin-top:12px"><div class="stat"><b>${d.length}</b><span>positions today</span></div><div class="stat"><b>${streak()}</b><span>days in a row</span></div><div class="stat"><b>${pct(wk)}</b><span>correct in the last 7 days</span></div><div class="stat"><b>${seen}</b><span>of ${P.length.toLocaleString("en-GB")} positions practiced</span></div></div></div>
- <div class="grid2"><div class="card"><h3>Clean 20 sessions</h3>${ss.length?ss.map(s=>row(new Date(s.t).toLocaleDateString(),Array.from({length:s.n},(_,i)=>({ok:i<s.score?1:0})))).join(""):'<p class="small">No sessions yet. Each session mixes the three exercises in 10 positions from moves 6 to 20.</p>'}
+ <div class="grid2"><div class="card"><h3>Clean 20 sessions</h3>${ss.length?ss.map(s=>row(new Date(s.t).toLocaleDateString(),Array.from({length:s.n},(_,i)=>({ok:i<s.score?1:0})))).join(""):'<p class="small">No sessions recorded. Each session combines the three exercises in 10 positions from moves 6 to 20.</p>'}
  <h3 style="margin-top:14px">By exercise</h3>${["find","safe","threat"].map(m=>row({find:"Best move",safe:"Is it safe?",threat:"Spot the threat"}[m],L.filter(l=>(l.m||"find")===m))).join("")}
  <h3 style="margin-top:14px">By phase</h3>${grp(p=>p.ph,["opening","middlegame","endgame"],TN)}
  <h3 style="margin-top:14px">By type of mistake</h3>${grp(p=>p.k,["allowed","missed","quiet"],KN)}
  <h3 style="margin-top:14px">By period</h3>${grp(p=>p.era,["VIEJA","NEW"],{VIEJA:"Earlier games",NEW:"Recent games"})}</div>
- <div class="card"><h3>Themes you solve least</h3>${thl.length?thl.map(([x,a])=>row(TN[x]||x,a,x)).join(""):'<p class="small">Appears after a few attempts per theme.</p>'}
+ <div class="card"><h3>Themes with fewest successes</h3>${thl.length?thl.map(([x,a])=>row(TN[x]||x,a,x)).join(""):'<p class="small">Available after a few attempts per theme.</p>'}
  <h3 style="margin-top:14px">What you allow most in your games</h3>${topT.map(([x,n])=>`<div class="brow"><span>${practiceTag(x)}</span><div class="tr"><i style="width:${n/maxT*100}%;background:var(--bad)"></i></div><span class="n">${n} times</span></div>`).join("")}
- <h3 style="margin-top:14px">Positions you still find hard</h3>${worst.length?worst.map(([id,r])=>{const p=byId[id];return `<div class="ln"><div>${esc(TN[p.ph]||p.ph)}, move ${p.mv} as ${p.side==="white"?"White":"Black"}<div class="sub">${esc((p.op||"").split(":")[0])} · misses: ${r.miss} · attempts: ${r.n}</div></div><button class="btn" data-id="${esc(id)}">Try again</button></div>`}).join(""):'<p class="small">Nothing pending. Missed positions come back after a few exercises and the next day.</p>'}</div></div>`;
+ <h3 style="margin-top:14px">Hardest positions</h3>${worst.length?worst.map(([id,r])=>{const p=byId[id];return `<div class="ln"><div>${esc(TN[p.ph]||p.ph)}, move ${p.mv} as ${p.side==="white"?"White":"Black"}<div class="sub">${esc((p.op||"").split(":")[0])} · misses: ${r.miss} · attempts: ${r.n}</div></div><button class="btn" data-id="${esc(id)}">Try again</button></div>`}).join(""):'<p class="small">Nothing pending. Missed positions come back after a few exercises and the next day.</p>'}</div></div>`;
 }
 $("progBox").onclick=e=>{const b=e.target.closest("button[data-id]");if(!b)return;show("drill");if(sessionFor[mode])setMode("find");startPos(byId[b.dataset.id],"find")};
 function show(v){document.querySelectorAll("#nav button").forEach(b=>b.setAttribute("aria-current",b.dataset.v===v));

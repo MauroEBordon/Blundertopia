@@ -4,7 +4,7 @@
 <link rel="stylesheet" href="/local/fonts/plex.css?v=30fadd6752">
 <script src="/local/themes.js?v=9614d630d5"></script>
 <script src="/local/history.js?v=d5f0041e71"></script>
-<script src="/local/explain.js?v=215b3b887c"></script><script src="/local/errores.js?v=787440cbce"></script><script src="/local/openings-es.js?v=f673e7738c"></script><script src="/local/shim.js?v=31eec1c624" data-ns="blunder" data-tool="blunder"></script><script src="/local/dia.js?v=22490bbb8c"></script>
+<script src="/local/explain.js?v=34e4c09439"></script><script src="/local/errores.js?v=185ad1b945"></script><script src="/local/openings-es.js?v=f673e7738c"></script><script src="/local/shim.js?v=31eec1c624" data-ns="blunder" data-tool="blunder"></script><script src="/local/dia.js?v=22490bbb8c"></script>
 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -140,7 +140,7 @@ input[type=checkbox],input[type=radio],input[type=range],progress{accent-color:v
 .cb-hover{box-shadow:inset 0 0 0 3px #6eb4a4cc!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:0s!important;animation-duration:0s!important}}
 </style>
-<link rel="stylesheet" href="/local/v2.css?v=f7063e27cd"><script defer src="/local/ink.js?v=a32ca9f3f0"></script><script defer src="/local/directory.js?v=545d06c0fb"></script><script defer src="/local/guia.js?v=936c7ce74b"></script><script defer src="/local/v2.js?v=6b1dcd8020"></script><link rel="stylesheet" href="/local/desktop.css?v=0a48c56ae1">
+<link rel="stylesheet" href="/local/v2.css?v=f7063e27cd"><script defer src="/local/ink.js?v=a32ca9f3f0"></script><script defer src="/local/directory.js?v=45c62821d5"></script><script defer src="/local/guia.js?v=32bb5d595c"></script><script defer src="/local/v2.js?v=2de45dc8c8"></script><link rel="stylesheet" href="/local/desktop.css?v=0a48c56ae1">
 </head>
 <body data-studio="blunder">
 <header><div class="wrap"><h1 id="h1">Corregir jugadas</h1><span class="goal" id="goal"></span>
@@ -159,7 +159,7 @@ input[type=checkbox],input[type=radio],input[type=range],progress{accent-color:v
    </div>
    <div class="card">
     <p class="kicker" id="kick">Cargando tus posiciones…</p>
-    <h2 id="title">Encontrá la jugada que se te pasó</h2>
+    <h2 id="title">Encontrá la jugada correcta</h2>
     <div class="msg" id="msg"></div>
     <ul class="facts" id="facts"></ul>
     <p class="line" id="ctx"></p>
@@ -181,7 +181,7 @@ input[type=checkbox],input[type=radio],input[type=range],progress{accent-color:v
      <label>Errores<select id="fJ"><option value="b">Errores graves</option><option value="bm" selected>Errores y errores graves</option><option value="bmi">Todos, con imprecisiones</option></select></label>
      <label>Jugadas<select id="fMv"><option value="">Cualquier jugada</option><option value="1-10">Jugadas 1–10</option><option value="11-20">Jugadas 11–20</option><option value="1-20">Jugadas 1–20</option><option value="21-999">Después de la 20</option></select></label>
      <label>Fase<select id="fPh"><option value="">Cualquiera</option><option value="opening">Apertura</option><option value="middlegame">Medio juego</option><option value="endgame">Final</option></select></label>
-     <label>Tipo de error<select id="fK"><option value="">Cualquiera</option><option value="allowed">Permitiste una táctica</option><option value="missed">Se te pasó una táctica</option><option value="quiet">Error posicional</option></select></label>
+     <label>Tipo de error<select id="fK"><option value="">Cualquiera</option><option value="allowed">Permitiste una táctica</option><option value="missed">No viste una táctica</option><option value="quiet">Error posicional</option></select></label>
      <label>Tema<select id="fT"><option value="">Cualquier tema</option></select></label>
      <label>Tu color<select id="fSide"><option value="">Ambos colores</option><option value="white">Blancas</option><option value="black">Negras</option></select></label>
      <label>Ritmo<select id="fSp"><option value="">Cualquiera</option><option value="rapid">Rápida</option><option value="classical">Clásica</option><option value="blitz">Blitz</option><option value="bullet">Bullet</option><option value="correspondence">Correspondencia</option></select></label>
@@ -2553,10 +2553,10 @@ const sitTxt=p=>p.eb>=300?"Ganabas":p.eb>=100?"Ventaja":p.eb>-100?"Igualada":p.e
 const fmtEv=v=>v>=9000?"mate a favor":v<=-9000?"mate en contra":(v>0?"+":"")+(v/100).toFixed(1).replace(".",",");
 const fmtClk=s=>{if(s==null)return"";s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+":"+String(m).padStart(2,"0"):m)+":"+String(x).padStart(2,"0")};
 const JN={b:"Error grave",m:"Error",i:"Imprecisión"};
-const SIT={win:"Ibas ganando",eq:"Igualada",lose:"Ibas perdiendo"};
+const SIT={win:"Tenías ventaja",eq:"Igualada",lose:"Tenías desventaja"};
 // Nombres de los temas del etiquetador de puzzles de Lichess (dev/temas/etiquetar.py) + winsMaterial (propio).
 const TN=window.journeyThemes.names;
-const KN={allowed:"Permitiste una táctica",missed:"Se te pasó una táctica",quiet:"Error posicional"};
+const KN={allowed:"Permitiste una táctica",missed:"No viste una táctica",quiet:"Error posicional"};
 const cap=s=>s?s[0].toUpperCase()+s.slice(1):"";
 const dayKey=t=>journeyDay.key(t);
 const ageW=p=>{const y=(now()-Date.parse(p.d))/(365*DAY);return Math.max(1,3-y)}; // recent games up to 3x likelier
@@ -2664,7 +2664,7 @@ function startPos(p,m){
  $("ctx").innerHTML=`${esc(p.src==="local"&&p.op===p.opp?"Partida local":openingEs(p.op)||"Apertura sin identificar")} · vs ${esc(p.opp)}${p.or?` (${esc(p.or)})`:""} · ${esc(p.res==="win"?"victoria":p.res==="loss"?"derrota":"tablas")}`;
  setMsg("");
  if(step==="find")$("title").textContent=`Juegan ${p.side==="white"?"blancas":"negras"}.`;
- if(step==="threat")$("title").textContent="Tocá la casilla que amenaza el rival.";
+ if(step==="threat")$("title").textContent="Seleccioná la casilla que amenaza el rival.";
  if(step==="safe"){
   const unsafe=Math.random()<.55;
   safeCand=unsafe?{uci:p.plu,san:p.pl,safe:false}:{uci:p.good[0][0],san:p.good[0][1],safe:true};
@@ -2693,11 +2693,11 @@ function commit(from,to,promo){
  const g=cur.good.find(x=>x[0]===u||(x[0].length===5&&!promo&&x[0].slice(0,4)===u));
  if(g){game=t;lastMv={from,to};goodSq=to;wrongSq=null;draw();if(window.ChessSound){ChessSound.move(m);setTimeout(()=>ChessSound.play("correct"),140)}
   const best=g===cur.good[0]||cur.good[0][2]-g[2]<=15;
-  setMsg(best?`${g[1]}, ¡bien!`:`${g[1]} también sirve.`,"ok");finish(tries===0&&!usedHint,"ok",g);return}
+  setMsg(best?`${g[1]}: correcto.`:`${g[1]} también es correcta.`,"ok");finish(tries===0&&!usedHint,"ok",g);return}
  tries++;const g0=game;game=t;lastMv={from,to};wrongSq=to;draw();shake();if(window.ChessSound){ChessSound.move(m);setTimeout(()=>ChessSound.play("wrong"),130)}
  const undoWrong=()=>{pendingUndo=null;if(game===t){game=g0;lastMv=null}};pendingUndo=()=>{undoWrong();wrongSq=null;draw()};
- if(u.slice(0,4)===cur.plu.slice(0,4))setMsg(`${m.san} es lo que jugaste en la partida. Volvé a mirar.`,"bad");
- else setMsg(`${m.san} no es la solución.${tries<2?" Probá de nuevo.":""}`,"bad");
+ if(u.slice(0,4)===cur.plu.slice(0,4))setMsg(`${m.san} es la jugada de la partida. Intentá otra.`,"bad");
+ else setMsg(`${m.san} no es la solución.${tries<2?" Intentá nuevamente.":""}`,"bad");
  setTimeout(()=>{undoWrong();wrongSq=null;draw()},700);
  if(tries>=2){undoWrong();finish(false,"wrong")}
 }
@@ -2711,8 +2711,8 @@ function tapThreat(s){
 function answerSafe(saidSafe){
  if(!cur||done||step!=="safe")return;
  const ok=saidSafe===safeCand.safe;window.ChessSound&&ChessSound.play(ok?"correct":"wrong");
- if(safeCand.safe)setMsg(ok?`Bien, ${safeCand.san} es segura y es la mejor del motor.`:`Era segura. El motor recomienda ${safeCand.san}.`,ok?"ok":"bad");
- else setMsg(ok?`Bien, ${safeCand.san} pierde. Es lo que pasó en tu partida.`:`${safeCand.san} no es segura. El rival puede aprovecharla.`,ok?"ok":"bad");
+ if(safeCand.safe)setMsg(ok?`Correcto. ${safeCand.san} es segura y es la mejor según el motor.`:`Era segura. El motor recomienda ${safeCand.san}.`,ok?"ok":"bad");
+ else setMsg(ok?`Correcto. ${safeCand.san} pierde, como en tu partida.`:`${safeCand.san} no es segura. El rival puede aprovecharla.`,ok?"ok":"bad");
  finish(ok,ok?"ok":"wrong");
 }
 function hint(){if(!cur||done||step!=="find")return;usedHint=true;hintSq=cur.good[0][0].slice(0,2);draw();setMsg("Pista: mové la pieza marcada.","")}
@@ -2735,7 +2735,7 @@ function practiceTag(t,cls=""){
 }
 function themeTags(p){
  const a=p.ta.map(t=>practiceTag(t)).join(""),m=p.tm.map(t=>practiceTag(t,"m")).join("");
- return (a?`<p class="small" style="margin-bottom:0">Lo que permitió tu jugada</p><div class="tags">${a}</div>`:"")+(m?`<p class="small" style="margin-bottom:0">Lo que podías jugar</p><div class="tags">${m}</div>`:"");
+ return (a?`<p class="small" style="margin-bottom:0">Lo que permitió tu jugada</p><div class="tags">${a}</div>`:"")+(m?`<p class="small" style="margin-bottom:0">Jugada disponible</p><div class="tags">${m}</div>`:"");
 }
 function reveal(g){
  const p=cur,b=p.good[0],alt=p.good.slice(1).map(x=>x[1]);
@@ -2767,7 +2767,7 @@ function playLine(){
  lastMv={from:m.from,to:m.to};lineIdx++;draw();window.ChessSound&&ChessSound.move(m);
  $("bLine").textContent=lineIdx>=lineMoves.length?"Volver al inicio":`Jugada ${lineIdx+1} de ${lineMoves.length} ▶`;
 }
-function empty(){cur=null;game=new Chess();lastMv=null;arrowsList=[];draw();$("kick").textContent="Sin posiciones para estos filtros";$("title").textContent="Probá ampliar los filtros";setMsg("");$("facts").innerHTML="";$("ctx").textContent="";$("reveal").hidden=true;$("safeBtns").hidden=true}
+function empty(){cur=null;game=new Chess();lastMv=null;arrowsList=[];draw();$("kick").textContent="Sin posiciones para estos filtros";$("title").textContent="Ampliá los filtros";setMsg("");$("facts").innerHTML="";$("ctx").textContent="";$("reveal").hidden=true;$("safeBtns").hidden=true}
 function next(){
  if(sess){if(sess.i<sess.items.length-1&&done){sess.i++;const it=sess.items[sess.i];startPos(byId[it.id],it.m)}else if(!done)return;else sessionFor[mode]();return}
  if(mode==="rep"){startRepeat();return}
@@ -2790,7 +2790,7 @@ async function startRepeat(){
  const rep=RE.fill(store.rep||(store.rep={}),ranking),t=now(),motives=RE.pending(rep,seenAt,t).slice(0,2);
  if(!motives.length){
   empty();const next=Object.keys(rep).filter(m=>!rep[m].done).sort((a,b)=>RE.due(rep[a],seenAt[a])-RE.due(rep[b],seenAt[b]))[0];
-  $("kick").textContent="Errores repetidos";$("title").textContent="Por hoy está";
+  $("kick").textContent="Errores repetidos";$("title").textContent="Sesión completa";
   setMsg(next?`${RE.NAMES[next]}: vuelve ${inDays(RE.due(rep[next],seenAt[next]))}.`:"");return;
  }
  const items=[];
@@ -2813,7 +2813,7 @@ function endRepeat(){
  for(const mo of new Set(sess.items.map(x=>x.mo))){
   const res=sess.res.filter((_,i)=>sess.items[i].mo===mo),ok=res.filter(Boolean).length,s=store.rep[mo];
   RE.record(s,ok,res.length,now(),seenAt[mo]);
-  h+=`<p><b>${RE.NAMES[mo]}</b><br>${ok} de ${res.length} · ${s.done?"superado, vuelve solo si lo repetís en una partida":"vuelve "+inDays(RE.due(s,0))}</p>`;
+  h+=`<p><b>${RE.NAMES[mo]}</b><br>${ok} de ${res.length} · ${s.done?"superado, reaparece solo si se repite en una partida":"vuelve "+inDays(RE.due(s,0))}</p>`;
  }
  RE.fill(store.rep,ranking);save();window.ChessSound&&setTimeout(()=>ChessSound.end("end"),500);
  $("reveal").insertAdjacentHTML("afterbegin",`<h3>Sesión completa</h3>${h}<h3 style="margin-top:16px">La última posición</h3>`);renderProg();
@@ -2821,7 +2821,7 @@ function endRepeat(){
 function repeatRows(){
  const rep=store.rep||{},keys=Object.keys(rep);if(!keys.length)return "";
  return `<div class="card"><h3>Errores repetidos</h3>${keys.sort((a,b)=>RE.due(rep[a],seenAt[a])-RE.due(rep[b],seenAt[b])).map(m=>{const s=rep[m],d=RE.due(s,seenAt[m]);
-  return `<div class="brow"><span>${RE.NAMES[m]}</span><div class="tr"><i style="width:${s.stage/RE.STEPS*100}%"></i></div><span class="n">${d===Infinity?"superado":d<=now()?"toca hoy":inDays(d)}</span></div>`}).join("")}
+  return `<div class="brow"><span>${RE.NAMES[m]}</span><div class="tr"><i style="width:${s.stage/RE.STEPS*100}%"></i></div><span class="n">${d===Infinity?"superado":d<=now()?"corresponde hoy":inDays(d)}</span></div>`}).join("")}
  <p class="small">Cada sesión con 3 de 4 al primer intento aleja el próximo repaso. Si el error aparece en una partida nueva, vuelve antes.</p></div>`;
 }
 const sessionFor={c20:()=>startSession(),rep:()=>startRepeat()};
@@ -2844,7 +2844,7 @@ function endSession(){
  const score=sess.res.filter(Boolean).length;
  store.sessions.push({t:sess.t,score,n:sess.items.length});save();window.ChessSound&&setTimeout(()=>ChessSound.end(score>=8?"win":"end"),500);
  const prev=store.sessions.slice(-6,-1).map(s=>s.score);
- $("reveal").insertAdjacentHTML("afterbegin",`<h3>Sesión: ${score} de ${sess.items.length} sin errores</h3><p class="small">${prev.length?"Tus últimas sesiones: "+prev.join(", ")+".":"Tu primera sesión."}</p>`);
+ $("reveal").insertAdjacentHTML("afterbegin",`<h3>Sesión: ${score} de ${sess.items.length} sin errores</h3><p class="small">${prev.length?"Tus últimas sesiones: "+prev.join(", ")+".":"Primera sesión."}</p>`);
  renderProg();
 }
 function renderSess(){const el=$("sess");if(!sess){el.hidden=true;return}el.hidden=false;
@@ -2854,7 +2854,7 @@ function setMode(m){mode=m;store.settings.mode=m;save();document.querySelectorAl
 $("modes").onclick=e=>{const b=e.target.closest("button");if(b){setMode(b.dataset.m);titulo()}};
 $("bNext").onclick=()=>{if(sess&&!done){finish(false,"skipped")}next()};$("bHint").onclick=hint;$("bLine").onclick=playLine;
 $("bSafe").onclick=()=>answerSafe(true);$("bUnsafe").onclick=()=>answerSafe(false);
-$("bShow").onclick=()=>{if(!cur||done)return;if(step==="safe"){answerSafe(!safeCand.safe);return}if(step==="threat"){tries=2;tapThreat("--");return}setMsg("Esto es lo que se te escapó.","");finish(false,"shown")};
+$("bShow").onclick=()=>{if(!cur||done)return;if(step==="safe"){answerSafe(!safeCand.safe);return}if(step==="threat"){tries=2;tapThreat("--");return}setMsg("Esta era la solución.","");finish(false,"shown")};
 $("bSkip").onclick=()=>{if(!cur)return;const r=store.pos[cur.id]||(store.pos[cur.id]={n:0,ok:0,miss:0,iv:0});r.skip=1;save();if(sess){if(!done)finish(false,"skipped");next()}else next()};
 addEventListener("keydown",e=>{if(e.defaultPrevented||e.target.closest("select,summary"))return;if(e.key==="n"||(e.key==="Enter"&&done))$("bNext").click();if(e.key==="ArrowRight"&&done)playLine();
  if(step==="safe"&&!done){if(e.key==="s")answerSafe(true);if(e.key==="u")answerSafe(false)}});
@@ -2885,16 +2885,16 @@ function renderProg(){
  const ss=store.sessions.slice(-12);
  // what the errors are made of (whole data set, not attempts)
  const allT={};P.forEach(p=>p.ta.forEach(x=>allT[x]=(allT[x]||0)+1));const topT=Object.entries(allT).sort((a,b)=>b[1]-a[1]).slice(0,6);const maxT=topT.length?topT[0][1]:1;
- $("progBox").innerHTML=repeatRows()+`<div class="card"><h2>${L.length?pct(L)+" al primer intento":"Todavía no hay intentos"}</h2><p class="small">Solo cuentan los aciertos al primer intento. Pedir una pista, equivocarte, agotar el tiempo o ver la solución cuenta como fallo.</p>
+ $("progBox").innerHTML=repeatRows()+`<div class="card"><h2>${L.length?pct(L)+" al primer intento":"Sin intentos registrados"}</h2><p class="small">Solo cuentan los aciertos al primer intento. Pedir una pista, equivocarte, agotar el tiempo o ver la solución cuenta como fallo.</p>
  <div class="stats" style="margin-top:12px"><div class="stat"><b>${d.length}</b><span>posiciones hoy</span></div><div class="stat"><b>${streak()}</b><span>días seguidos</span></div><div class="stat"><b>${pct(wk)}</b><span>aciertos en los últimos 7 días</span></div><div class="stat"><b>${seen}</b><span>de ${P.length.toLocaleString("es-AR")} posiciones practicadas</span></div></div></div>
- <div class="grid2"><div class="card"><h3>Sesiones de 20 sin errores</h3>${ss.length?ss.map(s=>row(new Date(s.t).toLocaleDateString(),Array.from({length:s.n},(_,i)=>({ok:i<s.score?1:0})))).join(""):'<p class="small">Todavía no hay sesiones. Cada sesión combina los tres ejercicios en 10 posiciones de las jugadas 6 a 20.</p>'}
+ <div class="grid2"><div class="card"><h3>Sesiones de 20 sin errores</h3>${ss.length?ss.map(s=>row(new Date(s.t).toLocaleDateString(),Array.from({length:s.n},(_,i)=>({ok:i<s.score?1:0})))).join(""):'<p class="small">No hay sesiones registradas. Cada sesión combina los tres ejercicios en 10 posiciones de las jugadas 6 a 20.</p>'}
  <h3 style="margin-top:14px">Por ejercicio</h3>${["find","safe","threat"].map(m=>row({find:"Mejor jugada",safe:"¿Es segura?",threat:"Detectá la amenaza"}[m],L.filter(l=>(l.m||"find")===m))).join("")}
  <h3 style="margin-top:14px">Por fase</h3>${grp(p=>p.ph,["opening","middlegame","endgame"],TN)}
  <h3 style="margin-top:14px">Por tipo de error</h3>${grp(p=>p.k,["allowed","missed","quiet"],KN)}
  <h3 style="margin-top:14px">Por época</h3>${grp(p=>p.era,["VIEJA","NEW"],{VIEJA:"Partidas anteriores",NEW:"Partidas recientes"})}</div>
- <div class="card"><h3>Temas que menos resolvés</h3>${thl.length?thl.map(([x,a])=>row(TN[x]||x,a,x)).join(""):'<p class="small">Aparece después de unos intentos por tema.</p>'}
+ <div class="card"><h3>Temas con menos aciertos</h3>${thl.length?thl.map(([x,a])=>row(TN[x]||x,a,x)).join(""):'<p class="small">Disponible después de algunos intentos por tema.</p>'}
  <h3 style="margin-top:14px">Lo que más permitís en tus partidas</h3>${topT.map(([x,n])=>`<div class="brow"><span>${practiceTag(x)}</span><div class="tr"><i style="width:${n/maxT*100}%;background:var(--bad)"></i></div><span class="n">${n} veces</span></div>`).join("")}
- <h3 style="margin-top:14px">Posiciones que te siguen costando</h3>${worst.length?worst.map(([id,r])=>{const p=byId[id];return `<div class="ln"><div>${esc(TN[p.ph]||p.ph)}, jugada ${p.mv} con ${p.side==="white"?"blancas":"negras"}<div class="sub">${esc((p.op||"").split(":")[0])} · errores: ${r.miss} · intentos: ${r.n}</div></div><button class="btn" data-id="${esc(id)}">Reintentar</button></div>`}).join(""):'<p class="small">Sin pendientes. Las posiciones falladas vuelven después de unos ejercicios y al día siguiente.</p>'}</div></div>`;
+ <h3 style="margin-top:14px">Posiciones más difíciles</h3>${worst.length?worst.map(([id,r])=>{const p=byId[id];return `<div class="ln"><div>${esc(TN[p.ph]||p.ph)}, jugada ${p.mv} con ${p.side==="white"?"blancas":"negras"}<div class="sub">${esc((p.op||"").split(":")[0])} · errores: ${r.miss} · intentos: ${r.n}</div></div><button class="btn" data-id="${esc(id)}">Reintentar</button></div>`}).join(""):'<p class="small">Sin pendientes. Las posiciones falladas vuelven después de unos ejercicios y al día siguiente.</p>'}</div></div>`;
 }
 $("progBox").onclick=e=>{const b=e.target.closest("button[data-id]");if(!b)return;show("drill");if(sessionFor[mode])setMode("find");startPos(byId[b.dataset.id],"find")};
 function show(v){document.querySelectorAll("#nav button").forEach(b=>b.setAttribute("aria-current",b.dataset.v===v));

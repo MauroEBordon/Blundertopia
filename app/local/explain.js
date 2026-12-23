@@ -243,7 +243,7 @@
     const capIdx = mineLine.findIndex((f, i) => i > 0 && f.move.color !== me && f.move.captured)
     if (loss >= 2 && capIdx > 0) {
       const cap = mineLine[capIdx].move
-      const hedge = lastRecapture(mineLine) ? ' En esta línea todavía queda una recaptura posible, así que la cuenta final puede cambiar.' : ''
+      const hedge = lastRecapture(mineLine) ? ' En esta línea queda una recaptura posible, por lo que el saldo final puede cambiar.' : ''
       const onSquare = f => f.move.captured && f.move.to === tried.to
       let run = 0
       for (let k = capIdx; mineLine[k] && onSquare(mineLine[k]); k++) run++
@@ -365,7 +365,7 @@
         let contrast = ''
         if (best && !altIsAttempt) {
           const altHits = attacksFrom(best.fen, best.move.to).filter(a => a.type !== 'k')
-          if (altHits.length >= 2) contrast = 'Con ' + best.move.san + ' sos vos quien ataca: ' + list(altHits.slice(0, 2).map(h => theAt(h.type, h.sq))) + '.'
+          if (altHits.length >= 2) contrast = 'Con ' + best.move.san + ' tu jugada ataca: ' + list(altHits.slice(0, 2).map(h => theAt(h.type, h.sq))) + '.'
           else if (!legal(best.fen, firstOpp.uci)) contrast = 'Así, ' + firstOpp.move.san + ' ya no es posible.'
         }
         const opts = [firstOpp.move].concat(distractMoves(afterFen, firstOpp.uci, 2))
@@ -378,8 +378,8 @@
 
     // 6. Sin evidencia suficiente.
     R.status = 'sin_evidencia'
-    const q = firstOpp ? { text: 'Mirá la posición después de ' + tried.san + '. ¿Qué respuesta del rival te parece más incómoda?', options: rotate([firstOpp.move].concat(distractMoves(afterFen, firstOpp.uci, 2)).map(m => ({ label: m.san })), seed), valid: [firstOpp.move.san], hint: 'Compará qué cambia en el tablero con cada jugada del rival.', open: true } : null
-    return finish('sin_evidencia', 'No encuentro una causa concreta que pueda comprobar. Compará tu jugada con la alternativa en el tablero.', q)
+    const q = firstOpp ? { text: 'Mirá la posición después de ' + tried.san + '. ¿Cuál es la respuesta más difícil del rival?', options: rotate([firstOpp.move].concat(distractMoves(afterFen, firstOpp.uci, 2)).map(m => ({ label: m.san })), seed), valid: [firstOpp.move.san], hint: 'Compará qué cambia en el tablero con cada jugada del rival.', open: true } : null
+    return finish('sin_evidencia', 'No se identificó una causa concreta. Compará tu jugada con la alternativa en el tablero.', q)
   }
 
   return { explain, see, pinned, attacksFrom, note, play, ledger }

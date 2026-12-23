@@ -169,7 +169,7 @@ h2{font-weight:600;letter-spacing:-.015em}
 .sq .co,.board span,.board .co,.coord{font-family:var(--cj-mono);font-weight:600;opacity:.95}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:0s!important;animation-duration:0s!important}}
 </style>
-<link rel="stylesheet" href="/local/v2.css?v=f7063e27cd"><script defer src="/local/ink.js?v=a32ca9f3f0"></script><script defer src="/local/directory.js?v=85991239bf"></script><script defer src="/local/guia.js?v=52ee13d933"></script><script defer src="/local/v2.js?v=35e70174b2"></script><link rel="stylesheet" href="/local/desktop.css?v=0a48c56ae1">
+<link rel="stylesheet" href="/local/v2.css?v=f7063e27cd"><script defer src="/local/ink.js?v=a32ca9f3f0"></script><script defer src="/local/directory.js?v=2c52d33a0f"></script><script defer src="/local/guia.js?v=5eec622b06"></script><script defer src="/local/v2.js?v=2ede106224"></script><link rel="stylesheet" href="/local/desktop.css?v=0a48c56ae1">
 </head>
 <!--cj-restyled-->
 <body data-studio="defend">
@@ -185,7 +185,7 @@ h2{font-weight:600;letter-spacing:-.015em}
 <div id="chance" class="chance" hidden></div>
 <p class="fb" id="fb"></p>
 <div class="trap" id="trapw" hidden><span>Difficulty for the opponent</span><span class="m"><i id="trapf"></i></span><b id="trapn"></b></div>
-<div class="btns" id="mbtns" hidden><button id="retry" class="pri">Look for another defense</button><button id="threat">Show answer</button><button id="showbest">Best defense</button><button id="playon">Keep playing</button></div>
+<div class="btns" id="mbtns" hidden><button id="retry" class="pri">Look for another defense</button><button id="threat">Show answer</button><button id="showbest">Best defense</button><button id="playon">Continue game</button></div>
 <div class="promo" id="promo" hidden><span>Promote to</span><button data-p="q">Queen</button><button data-p="r">Rook</button><button data-p="b">Bishop</button><button data-p="n">Knight</button></div>
 <svg class="graph" id="graph" aria-label="Evaluation per move"></svg>
 </div>
@@ -208,7 +208,7 @@ h2{font-weight:600;letter-spacing:-.015em}
 <div><label class="lbl" for="side">Your color</label><select id="side"><option value="a">Any</option><option value="w">White</option><option value="b">Black</option></select></div>
 <div><label class="lbl" for="real">Positions</label><select id="real"><option value="lost">From games I lost</option><option value="all">All, including the ones I saved</option></select></div>
 </div>
-<label class="opt"><input type="checkbox" id="stop" checked> Stop when I collapse, so I can fix it</label>
+<label class="opt"><input type="checkbox" id="stop" checked> Stop the game after a serious mistake</label>
 <label class="opt"><input type="checkbox" id="tell" checked> Tell me when the opponent goes wrong</label>
 <label class="opt"><input type="checkbox" id="trapon" checked> Show the difficulty for the opponent</label>
 <label class="opt"><input type="checkbox" id="evalon" checked> Show the evaluation</label>
@@ -236,12 +236,12 @@ h2{font-weight:600;letter-spacing:-.015em}
 <div class="lower">
 <div><h2>How to defend a worse position</h2>
 <dl class="rule">
-<dt>1</dt><dd><b>Ask yourself what the opponent wants.</b> The side that's winning has one or two plans. Find the plan and make it slow.</dd>
+<dt>1</dt><dd><b>Identify the opponent's plan.</b> The side that's winning has one or two plans. Find the plan and make it slow.</dd>
 <dt>2</dt><dd><b>Keep pieces, trade pawns.</b> When you're down material, every piece trade helps the opponent and every pawn trade helps you: with few pawns there are more drawn endgames.</dd>
-<dt>3</dt><dd><b>Make every move a question.</b> Checks, threats, ideas that need an answer. A move that asks nothing gives them a free tempo to finish you off.</dd>
-<dt>4</dt><dd><b>Set problems, not hopes.</b> Choose the move that gives a person the most ways to go wrong, as long as it doesn't lose on the spot. Difficulty for the opponent shows how often someone of their level slips there.</dd>
+<dt>3</dt><dd><b>Make every move a question.</b> Checks, threats and ideas that demand a reply. A passive move gives the opponent time to finish the game.</dd>
+<dt>4</dt><dd><b>Set concrete problems.</b> Choose the move that gives a person the most ways to go wrong, as long as it doesn't lose on the spot. Difficulty for the opponent shows how often someone of their level slips there.</dd>
 <dt>5</dt><dd><b>Aim for drawn endgames.</b> Opposite-colored bishops, rooks with pawns on one side, a rook pawn with the wrong bishop, a fortress.</dd>
-<dt>6</dt><dd><b>When they go wrong, stop.</b> The chance comes once. Spend real time on the move after their mistake.</dd>
+<dt>6</dt><dd><b>After an opponent's mistake, take your time.</b> The chance comes only once. Spend time on the move after their mistake.</dd>
 </dl></div>
 <div><h2>How it's scored</h2>
 <p class="small"><b>Comeback</b>: you reach +2 and hold it for two moves, or give mate. <b>Saved</b>: a draw, three moves in a row at −0.8 or better, or finishing at −1.5 or better. <b>Lost</b>: mate, resignation, two moves at −10, or finishing worse than −1.5.</p>
@@ -388,8 +388,8 @@ async function turn() {
   if (!G || G.over) { render(); return; }
   const id = G.id;
   if (C.game_over()) {
-    if (C.in_checkmate()) finish(C.turn() === G.user ? 'loss' : 'win', C.turn() === G.user ? 'You got mated.' : 'Checkmate! You turned it around.');
-    else finish('draw', C.in_stalemate() ? 'Stalemate. You saved it!' : C.in_threefold_repetition() ? 'Draw by repetition. You saved it!' : 'Draw. You saved it!');
+    if (C.in_checkmate()) finish(C.turn() === G.user ? 'loss' : 'win', C.turn() === G.user ? 'Checkmate. Loss.' : 'Checkmate. Win.');
+    else finish('draw', C.in_stalemate() ? 'Stalemate. Draw secured.' : C.in_threefold_repetition() ? 'Draw by repetition.' : 'Draw secured.');
     return;
   }
   if (!engReady) { render(); return; }
@@ -413,9 +413,9 @@ async function turn() {
     }
     // end conditions
     G.up = e >= 200 ? G.up + 1 : 0; G.eq = e >= -80 ? G.eq + 1 : 0; G.dead = e <= -1000 ? G.dead + 1 : 0;
-    if (G.up >= 2) { finish('win', `You turned it around: ${fmt(e)}.`); return; }
-    if (G.eq >= 3) { finish('draw', `You held ${fmt(e)} for three moves. You saved it!`); return; }
-    if (G.dead >= 2) { finish('loss', `The position collapsed (${fmt(e)}).`); return; }
+    if (G.up >= 2) { finish('win', `Comeback: ${fmt(e)}.`); return; }
+    if (G.eq >= 3) { finish('draw', `You held ${fmt(e)} for three moves. Position saved.`); return; }
+    if (G.dead >= 2) { finish('loss', `Position lost (${fmt(e)}).`); return; }
     if (G.own >= st.limit) { finish(e >= 200 ? 'win' : e >= -150 ? 'draw' : 'loss', `You finished ${G.own} moves at ${fmt(e)}.`); return; }
     if (qm) { G.thinkAt = qm.at; userMove(qm.from, qm.to, qm.promo, true); return; }
     render(); return;
@@ -558,9 +558,9 @@ function commit(h, bestSan, chance, trap) {
   else if (h.grade === 'slip') G.slips++; else if (h.grade === 'best') G.best++; else G.held++;
   if (trap !== null && trap !== undefined) G.traps.push({ t: trap, san: h.san, no: h.no, fen: h.fen });
   if (h.grade === 'coll') G.marks.push({ i: G.evs.length - 1, c: 'var(--bad)', a: true });
-  const tt = trap !== null && trap !== undefined && trap >= 0.3 ? ` Good problem: someone rated ${G.elo} slips here ${Math.round(trap * 100)}% of the time.` : '';
-  if (chance) G.fb = chance.taken ? `You took the chance: with ${h.san} you stay at ${fmt(h.evA)}.${tt}` : `You missed the chance. ${chance.best ? chance.best + ' would have taken it. ' : ''}You ended up at ${fmt(h.evA)}.`;
-  else G.fb = h.grade === 'best' ? 'The best defense.' + tt : h.grade === 'held' ? 'Holds the position.' + tt : h.grade === 'slip' ? `Slips a little. ${bestSan ? bestSan + ' held better.' : ''}${tt}` : `Collapse. ${bestSan ? 'The defense was ' + bestSan + '.' : ''}`;
+  const tt = trap !== null && trap !== undefined && trap >= 0.3 ? ` Good practical move: a player rated ${G.elo} errs here ${Math.round(trap * 100)}% of the time.` : '';
+  if (chance) G.fb = chance.taken ? `You took the chance: with ${h.san} you stay at ${fmt(h.evA)}.${tt}` : `Chance missed. ${chance.best ? chance.best + ' would have taken it. ' : ''}The evaluation is now ${fmt(h.evA)}.`;
+  else G.fb = h.grade === 'best' ? 'The best defense.' + tt : h.grade === 'held' ? 'Holds the position.' + tt : h.grade === 'slip' ? `Slight loss. ${bestSan ? bestSan + ' held better.' : ''}${tt}` : `Collapse. ${bestSan ? 'The defense was ' + bestSan + '.' : ''}`;
   G.chance = null;
 }
 function retry() {
@@ -691,7 +691,7 @@ function drawGraph(svg, evs, marks, start) {
     const pts = evs.map((e, i) => `${x(i).toFixed(1)},${y(e).toFixed(1)}`).join(' ');
     s += `<polygon points="${x(0)},${H} ${pts} ${x(evs.length - 1)},${H}" fill="#e6dfd0" fill-opacity=".10"/><polyline points="${pts}" fill="none" stroke="#e6dfd0" stroke-width="2.2" stroke-linejoin="round"/>`;
     (marks || []).forEach(m => { if (m.i < 0 || m.i >= evs.length) return; s += `<circle cx="${x(m.i)}" cy="${y(evs[m.i])}" r="5" fill="${m.c}" stroke="#141815" stroke-width="1.5"/>`; });
-  } else s += `<text x="${W / 2}" y="${H / 2}" fill="#aaaa9e" font-size="13" text-anchor="middle">Here you'll see your evaluation move by move.</text>`;
+  } else s += `<text x="${W / 2}" y="${H / 2}" fill="#aaaa9e" font-size="13" text-anchor="middle">The move-by-move evaluation is shown here.</text>`;
   svg.innerHTML = s;
 }
 
@@ -707,7 +707,7 @@ function render() {
   let t = '';
   if (engFail) t = 'Couldn\'t start the engine.';
   else if (!engReady) t = 'Loading the engine…';
-  else if (!G) t = POS.length ? 'Choose a position.' : posListo ? 'No positions yet.' : 'Loading positions…';
+  else if (!G) t = POS.length ? 'Choose a position.' : posListo ? 'No positions.' : 'Loading positions…';
   else if (G.over) t = RES[G.over.res] + '. ' + G.over.msg;
   else if (G.pending) t = 'Pause to review the mistake.';
   else if (maiaState === 'loading' && C.turn() !== G.user) t = maiaMsg;
@@ -742,7 +742,7 @@ function render() {
     $('hint').disabled = $('resign').disabled = !!(G.over || G.pending || G.busy);
     let ml = '';
     G.hist.forEach((h, i) => { if (h.side === 'w' || i === 0) ml += `<li class="n">${h.no}${h.side === 'b' ? '…' : '.'}</li>`; ml += `<li class="g-${h.grade === 'opp' ? 'opp' : h.grade}" title="${h.grade in GR ? GR[h.grade] : ''}">${esc(h.san)}</li>`; });
-    $('moves').innerHTML = ml || '<li class="n">No moves yet.</li>';
+    $('moves').innerHTML = ml || '<li class="n">No moves.</li>';
     $('moves').scrollTop = 1e6;
     const fenNow = (G.pending ? G.pending.before : C.fen()).replace(/ /g, '_');
     $('links').innerHTML = `<a href="https://lichess.org/analysis/standard/${encodeURI(fenNow)}" target="_blank" rel="noopener">View position on Lichess ↗</a> · <a href="${esc(p.url)}" target="_blank" rel="noopener">${p.p === 'z' ? 'Original puzzle' : 'Original game'} ↗</a>`;
@@ -764,7 +764,7 @@ function renderStats() {
     [ch ? pct(tk, ch) + '%' : '–', `chances taken (${tk} of ${ch})`],
     [tr.length ? Math.round(tr.reduce((a, b) => a + b, 0) / tr.length) + '%' : '–', 'average difficulty for the opponent']
   ].map(([b, s]) => `<div><b>${b}</b><span>${s}</span></div>`).join('');
-  $('dots').innerHTML = L.slice(-30).map(x => `<i class="${x.res === 'win' ? 'ok' : x.res === 'loss' ? 'no' : ''}" style="${x.res === 'draw' ? 'background:var(--emp)' : ''}" title="${RES[x.res]} in ${x.moves} moves, from ${fmt(x.start)}"></i>`).join('') || '<span class="small">No attempts yet.</span>';
+  $('dots').innerHTML = L.slice(-30).map(x => `<i class="${x.res === 'win' ? 'ok' : x.res === 'loss' ? 'no' : ''}" style="${x.res === 'draw' ? 'background:var(--emp)' : ''}" title="${RES[x.res]} in ${x.moves} moves, from ${fmt(x.start)}"></i>`).join('') || '<span class="small">No attempts.</span>';
   $('byband').innerHTML = ['1', '2', '3'].map(b => { const r = L.filter(x => x.band === b); const s = r.filter(x => x.res !== 'loss').length; return `<div class="row"><div class="nm">${BANDN[b]}<span>${r.length ? `${s} of ${r.length} saved` : 'not played'}</span></div><div class="bar"><i class="y" style="width:${pct(s, r.length)}%"></i></div></div>`; }).join('');
 }
 function renderReal() {
@@ -788,11 +788,11 @@ function renderReview(rec) {
   const pcs = (myP0 - myP1) + (opP0 - opP1), pw = g.m0.pawns - m1.pawns;
   const tips = [];
   if (g.p.md <= -2 && pcs >= 2 && pcs > pw) tips.push(`While down material, ${pcs} pieces and ${pw} pawns were traded. In that situation the opposite is better: keep pieces and trade pawns.`);
-  if (g.chances.some(c => !c.taken)) tips.push('The opponent gave you a chance and you didn\'t take it. After a mistake of theirs, take twice as long.');
+  if (g.chances.some(c => !c.taken)) tips.push('A chance was missed. After an opponent\'s mistake, take twice as long.');
   if (g.colls.length && g.colls.every(c => true)) { const c = g.colls[0]; tips.push(`Your biggest drop was ${c.san}, on move ${c.no}. Before each defense, look first at the opponent's checks and captures.`); }
   const tr = g.traps.slice().sort((a, b) => b.t - a.t)[0];
-  if (tr && tr.t >= 0.3) tips.push(`Your best problem was ${tr.san}, on move ${tr.no}: someone rated ${g.elo} slips there ${Math.round(tr.t * 100)}% of the time.`);
-  else if (g.traps.length) tips.push('No move gave the opponent a serious problem. Look for moves that force them to think, even if the engine likes them a little less.');
+  if (tr && tr.t >= 0.3) tips.push(`Your best practical move was ${tr.san}, on move ${tr.no}: a player rated ${g.elo} errs there ${Math.round(tr.t * 100)}% of the time.`);
+  else if (g.traps.length) tips.push('No move set the opponent a serious problem. Look for moves that require a precise answer, even if the engine rates them slightly lower.');
   const real = g.p.p === 'z' ? '' : g.p.res === 'loss' ? 'You lost your game.' : g.p.res === 'draw' ? 'You drew your game.' : 'You won your game.';
   $('review').innerHTML = `<h2>Your defense</h2><p class="res ${rec.res}">${RES[rec.res]}</p><p class="small">${esc(rec.msg)} ${real} Of ${rec.moves} moves, ${rec.best} were the best, ${rec.held} held, ${rec.slips} slipped and ${rec.coll} were collapses${rec.tb ? `. You went back ${rec.tb} ${rec.tb === 1 ? 'time' : 'times'}` : ''}${rec.hints ? `. Hints: ${rec.hints}` : ''}.</p><svg class="graph big" id="rgraph"></svg><ul>${tips.map(t => `<li>${esc(t)}</li>`).join('')}</ul><div class="btns"><button id="again">Repeat this position</button><button id="next2" class="pri">Another position</button></div>`;
   const items = [
@@ -886,7 +886,7 @@ function resumeGame() {
     const c = new Chess(s.G.fen0);
     for (const h of s.G.hist) if (!c.move(h.san)) return false;
     G = s.G; C = c; G.id = ++gid; G.busy = false;
-    setTimeout(() => window.CB && CB.toast($('board'), 'You resumed the game.'), 300);
+    setTimeout(() => window.CB && CB.toast($('board'), 'Game resumed.'), 300);
     return true;
   } catch (e) { return false; }
 }

@@ -64,7 +64,7 @@ select{min-height:44px;background:var(--cj-panel2);border:1px solid var(--cj-lin
 <script src="/shared/chess.js?v=25316928fc"></script>
 <script src="/sound.js?v=4662bd840f" data-tool="puzzles"></script>
 <script src="/board.js?v=5dea6ec7c8"></script>
-<link rel="stylesheet" href="/local/v2.css?v=f7063e27cd"><script defer src="/local/ink.js?v=a32ca9f3f0"></script><script defer src="/local/directory.js?v=85991239bf"></script><script defer src="/local/guia.js?v=52ee13d933"></script><script defer src="/local/v2.js?v=35e70174b2"></script>
+<link rel="stylesheet" href="/local/v2.css?v=f7063e27cd"><script defer src="/local/ink.js?v=a32ca9f3f0"></script><script defer src="/local/directory.js?v=2c52d33a0f"></script><script defer src="/local/guia.js?v=5eec622b06"></script><script defer src="/local/v2.js?v=2ede106224"></script>
 <link rel="stylesheet" href="practice.css?v=1f54527f01">
 </head>
 <body data-studio="puzzles">
@@ -81,7 +81,7 @@ select{min-height:44px;background:var(--cj-panel2);border:1px solid var(--cj-lin
    <div class="row" style="margin-top:12px;align-items:end">
     <label class="l" style="flex:1 1 220px">Theme or opening<select id="pick"></select></label>
    </div>
-   <button id="reviewDue" class="b" hidden style="margin-top:12px" title="Solve your misses again after 1, 3 and 7 days"></button>
+   <button id="reviewDue" class="b" hidden style="margin-top:12px" title="Review of mistakes after 1, 3 and 7 days"></button>
    <p class="msg" id="msg" style="margin-top:14px"></p>
    <p class="small" id="info" style="margin:2px 0 0"></p>
    <div class="row" style="margin-top:12px">
@@ -140,7 +140,7 @@ function draw(){
 }
 const canMove=()=>state==='solving'&&cur&&game.turn()===orient;
 CB.input(board,{
- blocked:()=>state==='wait'?'One moment…':null,
+ blocked:()=>state==='wait'?'Loading…':null,
  canDrag:s=>{if(!canMove())return false;const p=game.get(s);return !!(p&&p.color===game.turn())},
  isSel:s=>sel===s,
  drop:(f,t)=>{if(canMove())attempt(f,t)},
@@ -173,7 +173,7 @@ async function attempt(f,t){
   game.move({from:f,to:t,promotion:promo});lastMv={from:f,to:t};goodSq=t;wrongSq=null;window.ChessSound&&ChessSound.move(m);
   step++;draw();
   if(step>=cur.moves.length||game.in_checkmate())return finish(!failed);
-  setMsg('Good! Keep going.','ok');state='wait';
+  setMsg('Correct. Continue.','ok');state='wait';
   moveTimer=setTimeout(()=>{reply();state='solving';setMsg('Your turn.','')},420);
  }else{
   window.ChessSound&&ChessSound.play('wrong');
@@ -182,7 +182,7 @@ async function attempt(f,t){
   state='wait';
   if(!failed){failed=true;score(false)}
   moveTimer=setTimeout(()=>{game.load(back);wrongSq=null;lastMv=null;draw();state='solving';
-   setMsg(mode==='streak'?'That wasn\'t it. The streak is over.':'That wasn\'t it. Try another or look at the solution.','bad');
+   setMsg(mode==='streak'?'Incorrect. Streak ended.':'Incorrect. Try another or see the solution.','bad');
    if(mode==='streak'){showSolution()}},700);
  }
 }
@@ -206,7 +206,7 @@ function mineTop(){
 }
 function next(){
  if(!D)return;
- const P=pool();if(!P.length){setMsg('There are no puzzles for this choice.','bad');return}
+ const P=pool();if(!P.length){setMsg('There are no puzzles for this selection.','bad');return}
  const recent=new Set(store.log.slice(-400).map(x=>x[0]));
  const target=mode==='streak'?1200+streak*60:store.rating;
  let cand=[];
@@ -222,7 +222,7 @@ function load(p){
  game=new Chess(cur.fen);orient=game.turn()==='w'?'b':'w';step=0;failed=false;sel=null;hintSq=null;goodSq=null;wrongSq=null;lastMv=null;
  $('after').hidden=true;$('bShow').disabled=false;$('bHint').disabled=false;
  state='wait';draw();renderReview();
- setMsg('Watch the opponent\'s move…','');
+ setMsg('Opponent\'s move…','');
  $('info').textContent='Puzzle rated '+cur.rating+' on Lichess · you play '+(orient==='w'?'White':'Black')+'.';
  moveTimer=setTimeout(()=>{reply();state='solving';setMsg('Find the best move for '+(orient==='w'?'White':'Black')+'.','')},650);
 }
@@ -235,7 +235,7 @@ function showSolution(){
 }
 function finish(ok){
  state='done';
- if(ok){score(true);setMsg(mode==='streak'?'Solved! Streak: '+streak+'.':'Solved!','ok');window.ChessSound&&ChessSound.play('correct')}
+ if(ok){score(true);setMsg(mode==='streak'?'Solved. Streak: '+streak+'.':'Solved','ok');window.ChessSound&&ChessSound.play('correct')}
  else if(mode!=='streak')setMsg('This was the solution.','bad');
  $('bShow').disabled=true;$('bHint').disabled=true;
  $('tags').innerHTML=cur.themes.filter(t=>TN[t]&&!HIDE.has(t)).map(t=>`<span>${TN[t]}</span>`).join('')+(cur.op>=0?`<span>${ON(D.openings[cur.op])}</span>`:'');

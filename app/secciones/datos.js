@@ -7,13 +7,13 @@ const MOTIVO = [
   'Sin causa clara',
   'Permitís un mate',
   'Dejás pasar un mate',
-  'Dejás una pieza colgada',
+  'Dejás una pieza sin defensa',
   'Calculás mal un cambio',
   'Permitís un ataque doble',
   'No ves una pieza rival débil',
   'Perdés una carrera de peones',
   'No ves la amenaza rival',
-  'Dejás escapar el triunfo en tablas',
+  'Convertís una victoria en tablas',
 ];
 const REGLA = [
   'Compará tu jugada con la alternativa, paso a paso.',

@@ -223,7 +223,7 @@ body.inflow header h1{font-size:clamp(26px,3.4vw,36px)}
 
 </style>
 <script src="chess.js?v=25316928fc"></script>
-<script src="/local/explain.js?v=215b3b887c"></script><script src="sugerencia.js?v=b288da760c"></script><script src="practice.js?v=c8f525067b"></script>
+<script src="/local/explain.js?v=34e4c09439"></script><script src="sugerencia.js?v=7115c09bd3"></script><script src="practice.js?v=47c4057793"></script>
 <link rel="stylesheet" href="practice.css?v=af663b7e1a">
 <script src="sound.js?v=af6d4d7a80" data-tool="review-coach"></script>
 <script src="/local/aperturas.js?v=da5ccbe8a3"></script><script src="/local/medidas.js?v=f992d1b3dc"></script><script src="/secciones/formato.js?v=6f7104b4d0"></script><script src="archivo.js?v=55ade780db"></script><script src="vista.js?v=cc121b0039"></script>
@@ -262,7 +262,7 @@ input[type=checkbox],input[type=radio],input[type=range],progress{accent-color:v
 .cb-hover{box-shadow:inset 0 0 0 3px #6eb4a4cc!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:0s!important;animation-duration:0s!important}}
 </style>
-<link rel="stylesheet" href="/local/v2.css?v=f7063e27cd"><link rel="stylesheet" href="vista.css?v=1412286b4b"><script defer src="/local/ink.js?v=a32ca9f3f0"></script><script defer src="/local/directory.js?v=545d06c0fb"></script><script defer src="/local/guia.js?v=936c7ce74b"></script><script defer src="/local/v2.js?v=6b1dcd8020"></script></head>
+<link rel="stylesheet" href="/local/v2.css?v=f7063e27cd"><link rel="stylesheet" href="vista.css?v=1412286b4b"><script defer src="/local/ink.js?v=a32ca9f3f0"></script><script defer src="/local/directory.js?v=45c62821d5"></script><script defer src="/local/guia.js?v=32bb5d595c"></script><script defer src="/local/v2.js?v=2de45dc8c8"></script></head>
 <!--cj-restyled-->
 <body data-studio="review">
 <header class="band"><div class="in">
@@ -301,7 +301,7 @@ input[type=checkbox],input[type=radio],input[type=range],progress{accent-color:v
 <div id="cmps"></div>
 <div class="dosc"><div><div id="nota"></div>
 <section id="motor" aria-label="Análisis en vivo">
-<div class="mhead"><button type="button" role="switch" id="mOn" aria-checked="true">Stockfish 19</button><b id="mEv"></b><span id="mInfo"></span><button type="button" id="mMore" hidden>Pensar más</button><label>Líneas <select id="mCount"><option>1<option>2<option>3<option>4<option>5</select></label></div>
+<div class="mhead"><button type="button" role="switch" id="mOn" aria-checked="true">Stockfish 19</button><b id="mEv"></b><span id="mInfo"></span><button type="button" id="mMore" hidden>Analizar más</button><label>Líneas <select id="mCount"><option>1<option>2<option>3<option>4<option>5</select></label></div>
 <p id="mLocked" hidden><span id="mWhy"></span> <button type="button" id="mOpen">Ver igual</button></p>
 <ol id="mLines"></ol>
 <div id="mVar" hidden></div>
@@ -333,8 +333,8 @@ input[type=checkbox],input[type=radio],input[type=range],progress{accent-color:v
 <!-- LOG -->
 <section class="band" id="v-log" hidden><div class="in" style="display:grid;gap:14px">
 <div class="row2" style="justify-content:space-between"><h2 style="margin:0">Mis errores</h2>
-<div class="row2"><label class="small" for="lR">Motivo</label><select id="lR"></select><input type="text" id="lQ" placeholder="Buscar en tus notas" aria-label="Buscar en tus notas" style="width:220px"></div></div>
-<div class="card practiceCard"><div class="practiceLabel" id="practiceLabel">Repaso</div><div class="row2" style="justify-content:space-between"><h3>Volvé a jugar tus errores</h3><button class="pri" id="practiceDue" hidden></button></div>
+<div class="row2"><label class="small" for="lR">Motivo</label><select id="lR"></select><input type="text" id="lQ" placeholder="Buscar en las notas" aria-label="Buscar en las notas" style="width:220px"></div></div>
+<div class="card practiceCard"><div class="practiceLabel" id="practiceLabel">Repaso</div><div class="row2" style="justify-content:space-between"><h3>Práctica de errores</h3><button class="pri" id="practiceDue" hidden></button></div>
 <p class="small" id="practiceInfo"></p><details id="practiceRules"><summary>Cómo se evalúa</summary><p class="small">La jugada recomendada se acepta al instante. Otra jugada sirve si queda a 4 puntos porcentuales o menos de la mejor y mejora en más de 4 puntos la de la partida. Si perdiste un mate forzado, la alternativa debe mantenerlo. El cálculo local dura unos segundos y puede diferir del análisis guardado.</p></details></div>
 <div class="log" id="logList"></div>
 </div></section>
@@ -709,8 +709,8 @@ async function fetchNew(force) {
     const r = await journeySync.sync({ force });
     if (r.added) { await loadRaw(); renderPick(); }
     if (r.added) toast(r.added === 1 ? 'Llegó una partida nueva' : 'Llegaron ' + r.added + ' partidas nuevas');
-    else if (force) toast(r.sinCuentas ? 'Conectá una cuenta de Lichess o Chess.com en Perfil para importar partidas.' : r.failed?.length ? 'No pude conectar con ' + r.failed.join(' ni ') + '.' : 'No hay partidas nuevas.');
-  } catch (e) { if (force) toast('No pude buscar partidas nuevas. Revisá la conexión.'); }
+    else if (force) toast(r.sinCuentas ? 'Conectá una cuenta de Lichess o Chess.com en Perfil para importar partidas.' : r.failed?.length ? 'No se pudo conectar con ' + r.failed.join(' ni ') + '.' : 'No hay partidas nuevas.');
+  } catch (e) { if (force) toast('No se pudieron buscar partidas nuevas. Verificá la conexión.'); }
   b.disabled = false; b.textContent = 'Buscar partidas nuevas';
 }
 const pasted = {};
@@ -742,7 +742,7 @@ function parsePgn(txt, minPlies = 6) {
   const c = new Chess(hd.FEN && hd.SetUp === '1' ? hd.FEN : undefined);
   if (hd.FEN && hd.SetUp === '1') throw new Error('Solo se pueden analizar partidas desde la posición inicial.');
   const s = [], u = [];
-  for (const t of tokens) { const m = c.move(t, { sloppy: true }); if (!m) throw new Error('No pude leer la jugada «' + t + '».'); s.push(m.san); u.push(m.from + m.to + (m.promotion || '')); }
+  for (const t of tokens) { const m = c.move(t, { sloppy: true }); if (!m) throw new Error('No se pudo leer la jugada «' + t + '».'); s.push(m.san); u.push(m.from + m.to + (m.promotion || '')); }
   if (s.length < minPlies) throw new Error('La partida es muy corta para analizarla.');
   return { hd, s, u, c: clocks.length === s.length && clocks.every(x => x != null) ? clocks : [] };
 }
@@ -783,7 +783,7 @@ async function analizar(g) {
     try { await journeyHistory.save(g); } catch { toast('No se pudo guardar en el servidor. El análisis queda en este navegador.'); }
     pasted[g.id] = g; savePasted(); raw = raw.filter(x => x.id !== g.id);
     llegoAnalisis(g);
-  } catch (e) { console.error(e); if (cur?.espera) { cur = null; setView('pick'); } toast('Algo falló. Probá de nuevo.'); }
+  } catch (e) { console.error(e); if (cur?.espera) { cur = null; setView('pick'); } toast('Ocurrió un error. Intentá nuevamente.'); }
   finally { extra?.w?.terminate(); analizando = false; }
 }
 // Abre la partida sin evaluaciones: se puede recorrer y elegir la jugada, pero todavía no hay nada que mostrar del motor.
@@ -890,7 +890,7 @@ async function recheckOld() {
   } catch (e) { console.error(e); }
   engine.w?.terminate(); rechecking = false;
   el.hidden = !done;
-  if (done) { el.textContent = `Revisé ${done === 1 ? 'un análisis anterior' : done + ' análisis anteriores'} con Stockfish 19. ` + (fixed ? `${fixed === 1 ? 'Un error guardado no era un error' : fixed + ' errores guardados no eran errores'}: ya no ${fixed === 1 ? 'entra' : 'entran'} en tu práctica.` : 'Los errores que habías guardado siguen siendo errores.'); renderAll(); }
+  if (done) { el.textContent = `Se revisaron ${done === 1 ? 'un análisis anterior' : done + ' análisis anteriores'} con Stockfish 19. ` + (fixed ? `${fixed === 1 ? 'Un error guardado no era un error' : fixed + ' errores guardados no eran errores'}: ya no ${fixed === 1 ? 'entra' : 'entran'} en tu práctica.` : 'Los errores que habías guardado siguen siendo errores.'); renderAll(); }
 }
 // Pasa las evaluaciones nuevas a la partida y a los errores guardados. Lo que escribiste vos no cambia.
 function updateSaved(g) {
@@ -1052,7 +1052,7 @@ function graphTip() {
   // En medio de un intento no se muestra la mejor jugada.
   const best = m && cur.step !== 'try' && m.drop >= 2 && g.pos[i - 1].b && g.pos[i - 1].b !== g.u[i - 1] ? uciSan(fensOf(g)[i - 1], g.pos[i - 1].b) : '';
   tip.innerHTML = miniBoard(fensOf(g)[i], i ? g.u[i - 1] : null, B.flip) + `<div><b>${m ? classIcon(m.cls, 20) + esc(mvLbl(i - 1, m.san)) : 'Posición inicial'}</b>${mc ? mc.n + (m.mine ? '' : ', del rival') : ''}
-    <dl>${row('Tus chances', ev != null && winText(ev))}${row('Evaluación', ev != null && Math.abs(ev) < 9000 && (evText(ev) || '0,0'))}${row(m?.mine ? 'Costó' : 'Le costó', m?.drop >= 2 && Math.round(m.drop) + ' puntos')}${row('Mejor', esc(best))}${row('Tiempo', m?.spent != null && fmtT(m.spent), 't')}${row('Reloj', m?.left != null && fmtT(m.left), 't')}</dl></div>`;
+    <dl>${row('Tus chances', ev != null && winText(ev))}${row('Evaluación', ev != null && Math.abs(ev) < 9000 && (evText(ev) || '0,0'))}${row(m?.mine ? 'Costó' : 'Costo', m?.drop >= 2 && Math.round(m.drop) + ' puntos')}${row('Mejor', esc(best))}${row('Tiempo', m?.spent != null && fmtT(m.spent), 't')}${row('Reloj', m?.left != null && fmtT(m.left), 't')}</dl></div>`;
   reviewView.place(tip, $('graph'), g, i);
 }
 $('graph').addEventListener('pointermove', e => {
@@ -1213,7 +1213,7 @@ function openingLine() {
   if (!name) return '';
   let last = 0; if (BOOK) for (let i = 1; i < Math.min(fens.length, 41); i++) if (BOOK.has(bookKey(fens[i]))) last = i;
   const out = cur.st.mv[last];
-  const book = !last ? '' : !out ? 'Toda la partida está en el libro.' : `Libro hasta ${esc(mvLbl(last - 1, g.s[last - 1]))}. ${out.mine ? 'Saliste vos' : 'Salió el rival'} con <button class="lk" data-go="${last}">${esc(mvLbl(last, out.san))}</button>.`;
+  const book = !last ? '' : !out ? 'Toda la partida está en el libro.' : `Libro hasta ${esc(mvLbl(last - 1, g.s[last - 1]))}. ${out.mine ? 'Te desviaste vos' : 'Se desvió el rival'} con <button class="lk" data-go="${last}">${esc(mvLbl(last, out.san))}</button>.`;
   return `<p class="ape">${found ? `<b>${found.eco}</b>` : ''}${esc(name)}. <span>${book}</span></p>`;
 }
 // Qué pasó en el tablero, comprobado con las líneas del motor. null si no hay una causa clara.
@@ -1260,11 +1260,11 @@ function render() {
     showPly(cur.ply ?? 0, { hideEval: true });
     const limpia = cur.pick === 'clean', elegida = limpia ? '' : cur.pick == null ? '' : esc(mvLbl(cur.pick, g.s[cur.pick]));
     if (cur.espera) h += `<div class="esp"><div class="prog"><i id="espBar" style="width:${(cur.espera.f * 100).toFixed(0)}%"></i></div><p class="small" id="espTxt" role="status">${esc(cur.espera.t)}</p></div>`;
-    h += `<p class="q">${cur.espera ? 'Mientras tanto: ¿dónde estuvo tu primer error?' : cur.listo ? 'El análisis está listo.' : '¿Dónde estuvo tu primer error?'}</p>
+    h += `<p class="q">${cur.espera ? 'Mientras tanto, ¿cuál fue tu primer error?' : cur.listo ? 'El análisis está listo.' : '¿Cuál fue tu primer error?'}</p>
     <div class="mvl" id="mvl"></div>
-    ${cur.espera ? `<div class="row2"><button id="rClean" aria-pressed="${limpia}">Sin errores</button><span class="small">${cur.pick == null ? 'Recorré la partida y tocá la jugada.' : limpia ? 'Al terminar vemos si acertaste.' : `Elegiste ${elegida}. Al terminar vemos si acertaste.`}</span></div>`
-      : `<div class="row2"><button class="pri" id="rOk" ${cur.pick == null ? 'disabled' : ''}>${cur.pick == null ? 'Elegí una jugada' : limpia ? 'Ver si acertaste' : 'Comprobar ' + elegida}</button>${limpia ? '' : '<button id="rClean">Sin errores</button>'}${cur.listo ? '<button class="ghost" id="rVer">Ver el análisis</button>' : '<button class="ghost" id="rIdk">Saltar</button>'}</div>`}
-    <details id="ctxBox" ${cur.ctxOpen ? 'open' : ''}><summary>¿Cómo llegaste a la partida?</summary>
+    ${cur.espera ? `<div class="row2"><button id="rClean" aria-pressed="${limpia}">Sin errores</button><span class="small">${cur.pick == null ? 'Recorré la partida y seleccioná la jugada.' : limpia ? 'El resultado se muestra al terminar.' : `Seleccionaste ${elegida}. El resultado se muestra al terminar.`}</span></div>`
+      : `<div class="row2"><button class="pri" id="rOk" ${cur.pick == null ? 'disabled' : ''}>${cur.pick == null ? 'Elegí una jugada' : limpia ? 'Comprobar' : 'Comprobar ' + elegida}</button>${limpia ? '' : '<button id="rClean">Sin errores</button>'}${cur.listo ? '<button class="ghost" id="rVer">Ver el análisis</button>' : '<button class="ghost" id="rIdk">Saltar</button>'}</div>`}
+    <details id="ctxBox" ${cur.ctxOpen ? 'open' : ''}><summary>Estado antes de la partida</summary>
     ${chipRow('set', 'Concentración', [['focus', 'Plena'], ['audio', 'Con audio'], ['other', 'Distraído']])}
     ${chipRow('mood', 'Ánimo', [['calm', 'Tranquilo'], ['ok', 'Neutral'], ['frus', 'Frustrado'], ['tilt', 'En tilt']])}
     ${chipRow('energy', 'Energía', [['fresh', 'Alta'], ['ok', 'Media'], ['tired', 'Baja']])}</details>`;
@@ -1273,7 +1273,7 @@ function render() {
     const pend = st.errs.filter(i => !store.reviews[errId(i)]).length, seen = st.errs.length - pend, ia = st.inacc.length;
     const said = cur.step === 'clean' ? recallMsg(null) : '';
     h += st.errs.length ? `<div class="acc">${pend ? `<button class="pri" id="start">${seen ? `Seguir el repaso: ${pend === 1 ? 'falta 1 error' : 'faltan ' + pend + ' errores'}` : `Repasar ${pend === 1 ? 'tu error' : 'tus ' + pend + ' errores'}`}</button>` : '<span class="hecho">Partida revisada ✓</span><button class="lk" id="pickNext">Revisar otra partida</button>'}
-      ${store.games[g.id] ? '<a href="#log">Practicar mis errores</a>' : '<button class="lk" id="guess">Adivinar primero dónde fue</button>'}</div>
+      ${store.games[g.id] ? '<a href="#log">Practicar mis errores</a>' : '<button class="lk" id="guess">Identificar primero el error</button>'}</div>
       ${seen || cur.step === 'done' ? `<ul class="recap">${st.errs.map((i, k) => { const r = store.reviews[errId(i)]; return `<li><button data-err="${k}"><b class="k-${st.mv[i].kind || 'blun'}">${esc(mvLbl(i, g.s[i]))}</b><span>${r ? esc(r.noise ? 'No fue un error' : RBY[r.reason]?.n || '') : 'Sin repasar'}</span></button></li>`; }).join('')}</ul>` : ''}`
       : `<div class="acc"><span class="hecho">Partida sin errores ✓</span>${said ? `<span class="small">${esc(said)}</span>` : ''}${ia ? `<button class="lk" id="cIn">Repasar la imprecisión más grande</button>` : ''}</div>`;
   } else if (cur.step === 'try') {
@@ -1283,11 +1283,11 @@ function render() {
     const spent = m.spent != null ? `Usaste ${fmtT(m.spent)}${m.left != null ? ' y te quedaban ' + fmtT(m.left) : ''}.` : '';
     h += `${note ? `<p class="small" style="margin:0">${esc(note)}</p>` : ''}
       <div><span class="big k-${m.kind || 'blun'}">${esc(mvLbl(i, m.san))}</span> <b class="k-${m.kind || 'blun'}">${kindName(m)}</b><p class="small" style="margin:4px 0 0">${m.mateLost ? '' : `Tus chances bajaron de ${Math.round(m.wb)} % a ${Math.round(m.wa)} %. `}${spent}</p></div>
-      <p class="q">${m.mateLost ? 'Tenías mate. Encontralo en el tablero.' : 'Jugá algo mejor en el tablero.'}</p>
+      <p class="q">${m.mateLost ? 'Había mate. Encontralo en el tablero.' : 'Encontrá una jugada mejor en el tablero.'}</p>
       ${tries.length ? `<ul class="clues">${tries.slice(-4).map(t => `<li><b class="k-${t.ok ? 'good' : t.wait ? '' : 'blun'}">${esc(t.san)}</b> ${esc(t.wait ? 'Comprobando…' : t.note)}</li>`).join('')}</ul>` : ''}
-      ${cur.hint ? `<p class="small" style="margin:0">Pista: mirá ${esc(hintText(i))}.</p>` : ''}
-      <div class="row2"><button class="${cur.found ? 'pri' : ''}" id="go">Ver solución</button>${tries.length && !cur.found && !cur.hint && g.pos[i].b ? '<button id="hint">Pista</button>' : ''}${cur.found ? '<button id="again">Probar otra</button>' : ''}<button class="ghost" id="skip">Saltar</button></div>
-      <input type="text" id="think" aria-label="¿Qué buscabas con tu jugada?" placeholder="¿Qué buscabas con ${esc(m.san)}? (opcional)" value="${esc(cur.think || '')}">`;
+      ${cur.hint ? `<p class="small" style="margin:0">Pista: ${esc(hintText(i))}.</p>` : ''}
+      <div class="row2"><button class="${cur.found ? 'pri' : ''}" id="go">Ver solución</button>${tries.length && !cur.found && !cur.hint && g.pos[i].b ? '<button id="hint">Pista</button>' : ''}${cur.found ? '<button id="again">Intentar otra</button>' : ''}<button class="ghost" id="skip">Saltar</button></div>
+      <input type="text" id="think" aria-label="¿Cuál era la idea de tu jugada?" placeholder="¿Cuál era la idea de ${esc(m.san)}? (opcional)" value="${esc(cur.think || '')}">`;
   } else if (cur.step === 'why') {
     const i = errPly(), m = st.mv[i], p = g.pos[i], q = g.pos[i + 1] || {}, info = lineInfo(g, i);
     showPly(i, { arrows: [arrow(g.u[i], '#e1a263'), arrow(q.b, '#d26f55'), arrow(p.b, '#6eb4a4')].filter(Boolean), badges: [moveBadge(i), bestBadge(i)] });
@@ -1297,7 +1297,7 @@ function render() {
     const shown = cur.allReasons ? R : R.filter(r => r.k === reason || rank.slice(0, 3).some(c => c.k === r.k)).sort((a, b) => (rank.findIndex(c => c.k === a.k) + 99) % 99 - (rank.findIndex(c => c.k === b.k) + 99) % 99);
     h += `<div><p class="q">${info ? esc(info.concept) : `Era mejor ${esc(bestSan)}`}</p>${info ? `<p style="margin:6px 0 0">${esc(info.phrase)}</p>` : ''}</div>
     <div class="lines2">${row('lPun', 'bad', 'Jugaste', m.san, q.pv, m.evA)}${row('lBest', 'good', 'Mejor', bestSan, (p.pv || []).slice(1), m.bestCp)}</div>
-    <div><span class="lbl">¿Por qué pasó?</span><div class="chips" id="rs">${shown.map(r => `<button data-r="${r.k}" aria-pressed="${reason === r.k}" title="${esc(r.d)}">${esc(r.n)}${r.k === first ? ' <small>sugerido</small>' : ''}</button>`).join('')}${cur.allReasons ? '' : '<button class="ghost" id="allR">Otro motivo</button>'}</div>
+    <div><span class="lbl">Causa del error</span><div class="chips" id="rs">${shown.map(r => `<button data-r="${r.k}" aria-pressed="${reason === r.k}" title="${esc(r.d)}">${esc(r.n)}${r.k === first ? ' <small>sugerido</small>' : ''}</button>`).join('')}${cur.allReasons ? '' : '<button class="ghost" id="allR">Otro motivo</button>'}</div>
     <p class="small" style="margin:8px 0 0">${esc(known[reason] || RBY[reason].d + '.')}</p></div>
     <div class="row2"><button class="pri" id="save">Guardar${nextAfterSave() ? ' y seguir' : ''}</button><button class="ghost" id="skip">Saltar</button><button class="ghost" id="noise">No fue un error</button></div>
     <details ${cur.lesson || (cur.extra || []).length ? 'open' : ''}><summary>Agregar una regla o un segundo motivo</summary>
@@ -1314,12 +1314,12 @@ function hintText(i) {
 function chipRow(key, label, opts) { return `<div><span class="lbl">${label}</span><div class="chips" data-key="${key}">${opts.map(([v, t]) => `<button data-v="${v}" aria-pressed="${cur.ctx[key] === v}">${t}</button>`).join('')}</div></div>`; }
 function recallMsg(i) {
   const r = cur.recall, g = cur.g;
-  if (i == null) return r === 'clean' ? 'Acertaste: sentiste que la partida fue limpia.' : r == null || r === 'idk' ? '' : `Elegiste ${mvLbl(r, g.s[r])}, pero esa jugada estaba bien.`;
-  if (r === i) return 'Lo encontraste justo. Buena lectura de tu partida.';
+  if (i == null) return r === 'clean' ? 'Correcto: la partida no tuvo errores.' : r == null || r === 'idk' ? '' : `Seleccionaste ${mvLbl(r, g.s[r])}, pero esa jugada era correcta.`;
+  if (r === i) return 'Correcto. Identificaste el primer error.';
   if (r === 'idk') return `Para el motor, el primer error es ${mvLbl(i, g.s[i])}.`;
-  if (r === 'clean') return `Pensabas que fue limpia, pero el primer error es ${mvLbl(i, g.s[i])}.`;
+  if (r === 'clean') return `La partida tuvo errores. El primero es ${mvLbl(i, g.s[i])}.`;
   const d = Math.round((r - i) / 2);
-  return `Elegiste ${mvLbl(r, g.s[r])}. El primer error vino ${Math.abs(d) || 1} jugada${Math.abs(d) === 1 || d === 0 ? '' : 's'} ${r > i ? 'antes' : 'después'}: ${mvLbl(i, g.s[i])}.`;
+  return `Seleccionaste ${mvLbl(r, g.s[r])}. El primer error ocurrió ${Math.abs(d) || 1} jugada${Math.abs(d) === 1 || d === 0 ? '' : 's'} ${r > i ? 'antes' : 'después'}: ${mvLbl(i, g.s[i])}.`;
 }
 function renderMoveList() {
   const g = cur.g, el = $('mvl'); if (!el) return; let h = '';
@@ -1357,7 +1357,7 @@ function bindPanel() {
   }
   if (cur.step === 'why') {
     const i = errPly(), g = cur.g, q = g.pos[i + 1] || {}, p = g.pos[i];
-    on('lPun', () => playLine(i, [g.s[i], ...(q.pv || [])], 'Lo que jugaste'));
+    on('lPun', () => playLine(i, [g.s[i], ...(q.pv || [])], 'Jugada de la partida'));
     on('lBest', () => playLine(i, p.pv || [], 'La mejor línea'));
     on('allR', () => { cur.allReasons = true; render(); });
     $('rs').onclick = e => { const b = e.target.closest('button[data-r]'); if (!b) return; cur.reason = b.dataset.r; cur.extra = (cur.extra || []).filter(x => x !== cur.reason); render(); snap(); };
@@ -1388,11 +1388,11 @@ async function tryMove(u) {
     if (!here()) return;
   }
   t.wait = false;
-  if (!Number.isFinite(cpTry)) { t.note = 'El motor no respondió. Probá de nuevo.'; render(); show(); back(); return; }
+  if (!Number.isFinite(cpTry)) { t.note = 'El motor no respondió. Intentá nuevamente.'; render(); show(); back(); return; }
   const w = WP(s * cpTry), bestW = WP(Math.max(...(p.m || [{ cp: p.e }]).map(x => s * x.cp), s * p.e)), played = cur.st.mv[i].wa, mateItem = cur.st.mv[i].mateLost;
   // Regla de Lichess («Aprender de tus errores»): sirve si quedás a menos de 4 puntos de chances de la mejor.
   t.ok = reviewPractice.accepts(mateItem, s * cpTry, w, bestW, played);
-  t.note = mateItem ? (t.ok ? 'Sigue habiendo mate.' : 'Se escapa el mate.') : t.ok ? `Sirve: ${Math.round(w)} % de chances.` : w > played + 4 ? `Mejora (${Math.round(w)} %), pero hay algo más fuerte.` : `No mejora: ${Math.round(w)} %.`;
+  t.note = mateItem ? (t.ok ? 'Sigue habiendo mate.' : 'Se pierde el mate.') : t.ok ? `Correcto: ${Math.round(w)} % de chances.` : w > played + 4 ? `Mejora (${Math.round(w)} %), pero hay una jugada más fuerte.` : `No mejora: ${Math.round(w)} %.`;
   if (t.ok) cur.found = true;
   window.ChessSound&&ChessSound.play(t.ok ? 'correct' : 'wrong');
   render(); show(); snap();
@@ -1473,15 +1473,15 @@ function renderPick() {
     return `<button class="gc" data-g="${esc(g.id)}"><span class="opponent"><b>${esc(g.opp)}</b><small>${g.me==='w'?'Blancas':'Negras'} · ${new Date(g.t).toLocaleDateString('es-AR')}</small></span>
     <span class="openingName">${esc(openingEs(g.op)||g.label||(g.source==='Maia'?'Partida de práctica':'Partida'))}<small>${g.tc?g.tc[0]/60+' + '+esc(g.tc[1])+' · ':g.rhythm?esc(g.rhythm)+' · ':''}${g.s?mvNo(g.s.length-1)+' jugadas':esc(g.source||'')}</small></span>
     <span class="result ${esc(g.res)}">${({win:'Victoria',loss:'Derrota',draw:'Tablas'})[g.res]||'—'}</span><span class="reviewAction">${d?'Revisada':'Analizar'} ↗</span></button>`;
-  }).join('') : `<p class="small">${flt === 'todo' && allGames().length ? 'Ya revisaste las partidas pendientes. Podés ver todas o importar un PGN.' : 'Todavía no hay partidas.'}</p>`;
+  }).join('') : `<p class="small">${flt === 'todo' && allGames().length ? 'No hay partidas pendientes. Se pueden ver todas o importar un PGN.' : 'No hay partidas.'}</p>`;
 }
 $('games').onclick = e => { const b = e.target.closest('.gc'); if (!b) return; const g = gameById(b.dataset.g); if (g) startGame(g); else openRaw(b.dataset.g); };
 $('flt').onchange = renderPick;
 $('reload').onclick = () => loadInbox(true);
 $('analyse').onclick = async () => {
   const txt = $('pgn').value.trim(); $('pasteMsg').textContent = '';
-  if (!txt) { $('pasteMsg').textContent = 'Pegá un PGN primero.'; return; }
-  let g; try { g = gameFromPgn(parsePgn(txt)); } catch (e) { $('pasteMsg').textContent = e.message || 'No pude leer ese PGN.'; return; }
+  if (!txt) { $('pasteMsg').textContent = 'Falta el PGN.'; return; }
+  let g; try { g = gameFromPgn(parsePgn(txt)); } catch (e) { $('pasteMsg').textContent = e.message || 'No se pudo leer el PGN.'; return; }
   const go = async me => { finishPasted(g, me); $('pasteBox').open = false; $('pgn').value = ''; await analizar(g); };
   if (g.me) go(g.me);
   else ask(`¿Con qué color jugaste? Blancas: ${g.white || '?'}, Negras: ${g.black || '?'}`, () => go('w'), () => go('b'), 'Blancas', 'Negras');
@@ -1528,8 +1528,8 @@ function renderTrends() {
   renderRecurrence(gs,rs);
   if (!gs.length) {
     const any = Object.keys(store.games).length;
-    $('tHead').innerHTML = `<p class="headline">${any ? 'No hay partidas revisadas con estos filtros.' : 'Revisá una partida para empezar a ver tus tendencias.'}</p>`;
-    $('tKpi').innerHTML = ''; ['tWhy', 'tPhase', 'tKind', 'tCtx'].forEach(k => $(k).innerHTML = '<p class="small">Sin datos todavía.</p>'); $('tRules').innerHTML = ''; $('tFirst').innerHTML = ''; $('tCopyTxt').value = ''; return;
+    $('tHead').innerHTML = `<p class="headline">${any ? 'No hay partidas revisadas con estos filtros.' : 'Las tendencias se muestran después de revisar una partida.'}</p>`;
+    $('tKpi').innerHTML = ''; ['tWhy', 'tPhase', 'tKind', 'tCtx'].forEach(k => $(k).innerHTML = '<p class="small">Sin datos.</p>'); $('tRules').innerHTML = ''; $('tFirst').innerHTML = ''; $('tCopyTxt').value = ''; return;
   }
   const cnt = {}; rs.forEach(r => { cnt[r.reason] = (cnt[r.reason] || 0) + 1; (r.extra || []).forEach(x => { cnt['_' + x] = (cnt['_' + x] || 0) + 1; }); });
   const why = R.map(r => [r.k, cnt[r.k] || 0, r.n, cnt['_' + r.k] ? 'también en ' + cnt['_' + r.k] : '']).filter(x => x[1] || x[3]).sort((a, b) => b[1] - a[1]);
@@ -1547,7 +1547,7 @@ function renderTrends() {
     [clean20, 'sin errores hasta la 20 · '+opening.clean+' de '+opening.total], [spotD ? Math.round(spotN / spotD * 100) + '%' : '–', 'detectaste tu primer error'],
     [rs.length ? Math.round(found / rs.length * 100) + '%' : '–', 'mejoraste al reintentar'], [rs.length ? Math.round(fast / rs.length * 100) + '%' : '–', 'errores jugados rápido']
   ].map(([b, s]) => `<div><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
-  $('tWhy').innerHTML = why.length ? barRows(why, rs.length, k => RCOL[k]) : '<p class="small">Aún no hay errores etiquetados.</p>';
+  $('tWhy').innerHTML = why.length ? barRows(why, rs.length, k => RCOL[k]) : '<p class="small">No hay errores etiquetados.</p>';
   const ph = { open: 0, mid: 0, end: 0 }; rs.forEach(r => ph[r.phase] = (ph[r.phase] || 0) + 1);
   const phTop = k => { const c = {}; rs.filter(r => r.phase === k).forEach(r => c[r.reason] = (c[r.reason] || 0) + 1); const t = Object.entries(c).sort((a, b) => b[1] - a[1])[0]; return t ? 'predomina ' + RBY[t[0]]?.n.toLowerCase() : ''; };
   $('tPhase').innerHTML = barRows(Object.keys(PHN).map(k => [k, ph[k] || 0, PHN[k], phTop(k)]), rs.length, k => ({ open: '#6496ca', mid: '#dacc87', end: '#6eb4a4' })[k]);
@@ -1563,7 +1563,7 @@ function renderTrends() {
   // rules
   const rules = rs.filter(r => r.lesson).sort((a, b) => b.at - a.at);
   const rc = {}; rules.forEach(r => { const k = r.lesson.toLowerCase(); rc[k] = rc[k] || { t: r.lesson, n: 0, reason: r.reason, last: r.at }; rc[k].n++; });
-  $('tRules').innerHTML = Object.values(rc).sort((a, b) => b.n - a.n || b.last - a.last).slice(0, 8).map(r => `<li>${esc(r.t)}<span>${esc(RBY[r.reason]?.n || '')}${r.n > 1 ? ' · anotada ' + r.n + ' veces' : ''} · ${dateStr(r.last)}</span></li>`).join('') || '<li class="small">Al guardar una revisión, escribí una regla para verla acá.</li>';
+  $('tRules').innerHTML = Object.values(rc).sort((a, b) => b.n - a.n || b.last - a.last).slice(0, 8).map(r => `<li>${esc(r.t)}<span>${esc(RBY[r.reason]?.n || '')}${r.n > 1 ? ' · anotada ' + r.n + ' veces' : ''} · ${dateStr(r.last)}</span></li>`).join('') || '<li class="small">Las reglas escritas al guardar una revisión se muestran aquí.</li>';
   drawFirst(gs);
   // copy text
   $('tCopyTxt').value = `Resumen de revisión (${gs.length} partidas, ${rs.length} errores etiquetados)\n` + why.map(w => `- ${w[2]}: ${w[1]}`).join('\n') + `\nMediana del primer error en la jugada ${firstMove}. Sin errores hasta la jugada 20: ${clean20} (${opening.clean} de ${opening.total}). Primer error detectado: ${spotD ? Math.round(spotN / spotD * 100) + '%' : 'n/a'}.\nFases: apertura ${ph.open}, medio juego ${ph.mid}, final ${ph.end}.\nReglas: ` + Object.values(rc).slice(0, 5).map(r => r.t).join(' | ');
@@ -1626,7 +1626,7 @@ function renderLog() {
   ${r.think ? `<p class="q2">Pensaste: “${esc(r.think)}”</p>` : ''}${r.oppIdea ? `<p class="q2">Esperabas: “${esc(r.oppIdea)}”</p>` : ''}
   ${r.lesson ? `<p><b>Regla:</b> ${esc(r.lesson)}</p>` : ''}${r.coach?.why ? `<p class="q2">Comentario: ${esc(r.coach.why)}</p>` : ''}
   <div class="row2">${ids.has(r.id)?`<button data-retry="${esc(r.id)}">Practicar posición</button>`:''}<select data-edit="${esc(r.id)}" aria-label="Cambiar motivo">${R.map(x => `<option value="${x.k}" ${x.k === r.reason ? 'selected' : ''}>${esc(x.n)}</option>`).join('')}<option value="noise" ${r.noise ? 'selected' : ''}>Descartado</option></select>${r.url ? `<a href="${esc(/^https:/.test(r.url) ? r.url : '')}#${esc(r.ply)}" target="_blank" rel="noopener">Abrir partida</a>` : ''}<button class="ghost" data-del="${esc(r.id)}">Eliminar</button></div></div></div></details>`).join('')
-    : `<p class="small">${Object.keys(store.reviews).length ? 'No hay resultados para estos filtros.' : 'Acá aparecerán los errores que etiquetes al revisar tus partidas.'}</p>`;
+    : `<p class="small">${Object.keys(store.reviews).length ? 'No hay resultados para estos filtros.' : 'Los errores etiquetados al revisar partidas se muestran aquí.'}</p>`;
 }
 $('logList').addEventListener('change', e => { const s = e.target.closest('select[data-edit]'); if (!s) return; const r = store.reviews[s.dataset.edit]; if (!r) return; const v = s.value; put('reviews', r.id, { ...r, reason: v, noise: v === 'noise', updatedAt: Date.now() }); toast('Motivo actualizado'); renderLog(); });
 $('logList').addEventListener('click', e => { const b = e.target.closest('button[data-del]'); if (!b) return; ask('¿Eliminar esta revisión? No se puede deshacer.', () => { const r = store.reviews[b.dataset.del]; del('reviews', b.dataset.del); const gd = r && store.games[r.gid]; if (gd) { gd.reviewed = (gd.reviewed || []).filter(x => x !== r.ply); put('games', gd.gid, gd); } renderLog(); }); });
@@ -1690,7 +1690,7 @@ async function openGame(id, ply) {
       let g = await reviewArchivo.find(id);
       if (!g) {
         $('pasteBox').open = true;
-        $('pasteMsg').textContent = 'Esta partida todavía no figura en la lista. Pegá el PGN para analizarla.';
+        $('pasteMsg').textContent = 'Esta partida no figura en la lista. Pegá el PGN para analizarla.';
         if (/^\w{8}$/.test(id)) $('pasteMsg').insertAdjacentHTML('beforeend', ` <a href="https://lichess.org/${esc(id)}" target="_blank" rel="noopener">Abrir en Lichess</a>`);
         return;
       }

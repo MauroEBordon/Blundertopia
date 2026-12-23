@@ -9,7 +9,7 @@ global.journeyHistory={link:g=>'/abrir/'+g.id,positions:g=>g.list};
 
 const fresh={id:'a',pgn:'1. e4',t:now-DAY,res:'loss',opp:'Rival'};
 let list=steps({games:[fresh,{...fresh,id:'b'},{...fresh,id:'vieja',t:now-20*DAY},{...fresh,id:'lista',pos:[]}],due:[{name:'Puzzles',count:1,href:'/p'},{name:'Visión',count:4,href:'/v'}],session:{total:5,done:2},now});
-assert.deepEqual(list.map(x=>x.title),['Analizá tu última partida','Tenés 5 repasos pendientes','Seguí la sesión de hoy']);
+assert.deepEqual(list.map(x=>x.title),['Analizá tu última partida','Tenés 5 repasos pendientes','Continuar la sesión de hoy']);
 assert.equal(list[0].href,'/abrir/a');
 assert.equal(list[0].detail,'Rival · derrota · y 1 más');
 assert.equal(list[1].href,'/v','abre donde hay más pendientes');

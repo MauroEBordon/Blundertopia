@@ -73,7 +73,7 @@ function grade(id,errs){
  store.log=store.log.concat({t,id,e:errs}).slice(-1500);
  save();return s;
 }
-function when(ms){const d=ms-now();if(d<=0)return"un momento";if(d<36e5)return Math.round(d/6e4)+" min";if(d<20*36e5)return Math.round(d/36e5)+" h";const n=Math.round(d/DAY);return n+(n===1?" día":" días")}
+function when(ms){const d=ms-now();if(d<=0)return"cargando";if(d<36e5)return Math.round(d/6e4)+" min";if(d<20*36e5)return Math.round(d/36e5)+" h";const n=Math.round(d/DAY);return n+(n===1?" día":" días")}
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
 // ---------- engine ----------
@@ -208,13 +208,13 @@ function userMove(from,to){
  if(mv.san===exp){
   window.ChessSound&&ChessSound.move(mv);lastMv=mv;wrongSq=null;arrowsList=[];hintSq=null;ply++;hist.push({san:mv.san,mine:true,g:plyErr?"err":""});
   const n=mode==="drill"?cur.k&&cur.k[ply-1]:noteFor(kB,mv.san);setNote(n||"");
-  setMsg(plyErr?"Eso es.":(["Good.","Right.","Correct."][ply%3]),"ok");plyErr=0;$("warn").textContent="";
+  setMsg(plyErr?"Correcto.":(["Good.","Right.","Correct."][ply%3]),"ok");plyErr=0;$("warn").textContent="";
   renderMoves();draw();if(mode==="drill")autoPlay();else simStep();
  }else{
   game.undo();if(window.ChessSound){ChessSound.move(mv);setTimeout(()=>ChessSound.play("wrong"),130)}if(!plyErr){errs++;mist.add(ply)}plyErr++;wrongSq=to;
   $("bwrap").classList.remove("shake");void $("bwrap").offsetWidth;$("bwrap").classList.add("shake");
-  if(plyErr>=2){const t=new Chess(game.fen());const c=t.move(exp);arrowsList=[[c.from,c.to,"#6496ca"]];setMsg(`${mv.san} no. Acá tu jugada es ${exp}.`,"bad")}
-  else setMsg(`${mv.san} no es la de tu repertorio. Probá otra vez.`,"bad");
+  if(plyErr>=2){const t=new Chess(game.fen());const c=t.move(exp);arrowsList=[[c.from,c.to,"#6496ca"]];setMsg(`${mv.san} no es correcta. La jugada es ${exp}.`,"bad")}
+  else setMsg(`${mv.san} no es la jugada de tu repertorio. Intentá nuevamente.`,"bad");
   renderMoves();draw();const id=pid;setTimeout(()=>{if(id===pid){wrongSq=null;draw()}},600);
  }
 }
@@ -243,7 +243,7 @@ function step(d){if(mode!=="learn"||!cur)return;
  if(d>0&&ply<cur.mv.length){lastMv=game.move(cur.mv[ply]);window.ChessSound&&ChessSound.move(lastMv);hist.push({san:lastMv.san,mine:(ply%2===0?"w":"b")===cur.side});ply++}
  else if(d<0&&ply>0){game.undo();hist.pop();ply--;const h=game.history({verbose:true});lastMv=h[h.length-1]||null}
  const mine=ply>0&&((ply-1)%2===0?"w":"b")===cur.side;setNote(ply===0?"Posición inicial":(cur.k&&cur.k[ply-1])||(mine?"Tu turno.":"Turno rival."));
- if(d!==0)setMsg(ply>=cur.mv.length?"Fin de la variante. Ahora probá de memoria.":"");
+ if(d!==0)setMsg(ply>=cur.mv.length?"Fin de la variante. Repetila de memoria.":"");
  if(d>0&&ply===cur.mv.length)track("study",true,{line:cur.id});showHabit();updButtons();renderMoves();draw()}
 // ----- sim: walk the tree -----
 function simStep(){
@@ -322,7 +322,7 @@ async function playUser(from,to,promo){
   st.mist.push({ply:hist.length-1,san:mv.san,best:bm?bm.san:st.best,loss,fen:before});
   st.pendingMistake={before,bm};busy=false;window.ChessSound&&ChessSound.play("wrong");
   setMsg(`${loss>=300?"Error grave":"Error"}: ${mv.san} pierde ${(loss/100).toFixed(1).replace(".",",")} peones.`,"bad");
-  setNote(`Era mejor ${bm?bm.san:st.best}. Volvé atrás y buscá una buena, o seguí.`);
+  setNote(`Era mejor ${bm?bm.san:st.best}. Volvé atrás para corregir o continuá.`);
   if(bm)arrowsList=[[bm.from,bm.to,"#6496ca"]];
   $("evl").textContent="Tu evaluación: "+fmt(after);updButtons();renderMoves();draw();
   return;
@@ -331,14 +331,14 @@ async function playUser(from,to,promo){
  $("evl").textContent="Tu evaluación: "+fmt(after);busy=false;renderMoves();draw();playCycle();
 }
 function takeBack(){const st=playSt;if(!st||!st.pendingMistake)return;game.undo();hist.pop();const h=game.history({verbose:true});lastMv=h[h.length-1]||null;
- st.pendingMistake=false;arrowsList=[];setMsg("Buscá una mejor. El error igual cuenta.");setNote("");updButtons();renderMoves();draw()}
+ st.pendingMistake=false;arrowsList=[];setMsg("Buscá una mejor. El error queda registrado.");setNote("");updButtons();renderMoves();draw()}
 function playOn(){const st=playSt;st.pendingMistake=false;arrowsList=[];updButtons();draw();playCycle()}
 function endPlay(){
  const st=playSt;st.over=true;done=true;busy=false;
  const clean=st.mist.length===0;const n=Math.min(20,Math.ceil(hist.length/2));
  track("play-to-20",clean,{line:st.from,mist:st.mist.length});window.ChessSound&&setTimeout(()=>ChessSound.end(game.in_checkmate()?(game.turn()===side?"loss":"win"):game.game_over()?"draw":clean?"win":"end"),300);
  store.play=store.play.concat({t:now(),from:st.from,side,clean,mist:st.mist.length,book:Math.ceil(bookPly/2),moves:n,ev:st.ev,errs}).slice(-500);save();
- setMsg(clean?`¡Sin errores hasta la jugada ${n}!`:`Llegaste a la jugada ${n} con ${st.mist.length} error${st.mist.length>1?"es":""}.`,clean?"ok":"bad");
+ setMsg(clean?`Sin errores hasta la jugada ${n}.`:`Llegaste a la jugada ${n} con ${st.mist.length} error${st.mist.length>1?"es":""}.`,clean?"ok":"bad");
  setNote(clean?"Ninguna jugada perdió 1,5 peones o más. Ese es el objetivo.":"Errores: "+st.mist.map(m=>`${Math.floor(m.ply/2)+1}${m.ply%2?"...":"."}${m.san} (mejor ${m.best})`).join(", ")+".");
  $("evl").textContent=st.ev!=null?"Evaluación final: "+fmt(st.ev):"";
  updButtons();renderMoves();renderProg();
@@ -390,14 +390,14 @@ function renderProg(){
  const bars=[["known","var(--ok)"],["learning","var(--acc)"],["due","var(--bad)"],["new","var(--line)"]];
  const worst=LINES.map(l=>[l,store.srs[l.id]]).filter(x=>x[1]&&x[1].lapses).sort((a,b)=>b[1].lapses-a[1].lapses).slice(0,6);
  const pl=store.play.slice(-20),pc=pl.filter(x=>x.clean).length;
- $("progBox").innerHTML=`${localDeviations.length?`<div class="card" style="margin-bottom:16px"><h2>Desvíos en tus partidas locales</h2><p class="small">Primera jugada fuera del repertorio en cada partida de Maia o PGN analizado. Salir de la línea no implica un error.</p>${localDeviations.slice(0,8).map(h=>`<div class="hab"><div><b>${esc(byId[h.id].n)} · ${Math.floor(h.i/2)+1}${h.i%2?'...':'.'} ${esc(h.played)}</b><div class="sub">${h.count}× · Repertorio: ${esc(h.expected.join(' / '))}</div></div><button class="btn" data-l="${h.id}" data-i="${h.i}">Repasar</button></div>`).join('')}</div>`:''}<div class="card"><p class="kicker">Objetivo · primeras 20 jugadas sin errores</p>${pl.length?`<div class="mrow"><span class="big">${Math.round(pc/pl.length*100)}%</span><span>de tus últimas ${pl.length} partidas sin errores hasta la 20</span></div>`:`<h3>Todavía no llegaste a la jugada 20</h3><p class="small">Terminá una variante y elegí continuar hasta la jugada 20.</p>`}
+ $("progBox").innerHTML=`${localDeviations.length?`<div class="card" style="margin-bottom:16px"><h2>Desvíos en tus partidas locales</h2><p class="small">Primera jugada fuera del repertorio en cada partida de Maia o PGN analizado. Salir de la línea no implica un error.</p>${localDeviations.slice(0,8).map(h=>`<div class="hab"><div><b>${esc(byId[h.id].n)} · ${Math.floor(h.i/2)+1}${h.i%2?'...':'.'} ${esc(h.played)}</b><div class="sub">${h.count}× · Repertorio: ${esc(h.expected.join(' / '))}</div></div><button class="btn" data-l="${h.id}" data-i="${h.i}">Repasar</button></div>`).join('')}</div>`:''}<div class="card"><p class="kicker">Objetivo · primeras 20 jugadas sin errores</p>${pl.length?`<div class="mrow"><span class="big">${Math.round(pc/pl.length*100)}%</span><span>de tus últimas ${pl.length} partidas sin errores hasta la 20</span></div>`:`<h3>Sin partidas hasta la jugada 20</h3><p class="small">Terminá una variante y elegí continuar hasta la jugada 20.</p>`}
  <div class="mini">${pl.map(x=>`<i class="${x.clean?"c":"x"}" title="${x.clean?"sin errores":x.mist+" errores"}"></i>`).join("")}</div></div>
  <div class="card" style="margin-top:14px"><h2>${cnt.known} de ${LINES.length} variantes aprendidas</h2><p class="small">Una variante se considera aprendida cuando el intervalo de repaso alcanza tres semanas.</p>
  <div class="bar">${bars.map(([k,c])=>`<i style="width:${cnt[k]/LINES.length*100}%;background:${c}" title="${EST[k]}"></i>`).join("")}</div>
  <div class="stats" style="margin-top:16px">${bars.map(([k])=>`<div class="stat"><b>${cnt[k]}</b><span>${EST[k]}</span></div>`).join("")}
  <div class="stat"><b>${wk.length}</b><span>ejercicios en 7 días</span></div><div class="stat"><b>${wk.length?Math.round(clean/wk.length*100)+"%":"–"}</b><span>sin errores en 7 días</span></div></div></div>
  <div class="card" style="margin-top:14px"><h3>Desvíos del archivo histórico</h3><p class="small">Partidas desde 2023. Repasar abre la variante en la posición donde te desviaste.</p>${HABITS.slice(0,10).map(h=>`<div class="hab"><div><span class="nm">${h.i?"Después de "+esc(byId[h.id].mv.slice(0,h.i).map((m,i)=>(i%2?"":(i/2+1)+".")+m).join(" ")):"Primera jugada"}</span><div class="sub">Jugaste ${h.d.slice(0,2).map(x=>`${esc(x[0])} ${x[1]}× (${x[2]}%)`).join(", ")} · repertorio: <b>${esc(h.exp)}</b></div></div><button class="btn" data-l="${h.id}" data-i="${h.i}">Repasar</button></div>`).join("")}</div>
- <div class="card" style="margin-top:14px"><h3>Variantes que más olvidás</h3>${worst.length?worst.map(([l,s])=>`<div class="ln"><div><span class="nm">${esc(l.n)}</span><div class="sub">${esc(l.g)} · olvidada ${s.lapses}×</div></div><button class="btn" data-l="${l.id}">Repasar</button></div>`).join(""):'<p class="small">Acá aparecerán las variantes que falles repetidamente.</p>'}</div>`;
+ <div class="card" style="margin-top:14px"><h3>Variantes más olvidadas</h3>${worst.length?worst.map(([l,s])=>`<div class="ln"><div><span class="nm">${esc(l.n)}</span><div class="sub">${esc(l.g)} · olvidada ${s.lapses}×</div></div><button class="btn" data-l="${l.id}">Repasar</button></div>`).join(""):'<p class="small">Las variantes con fallos repetidos se muestran aquí.</p>'}</div>`;
 }
 $("progBox").onclick=e=>{const b=e.target.closest("button");if(!b)return;show("drill");startLine(byId[b.dataset.l],"learn");step(0);for(let i=0;i<(+b.dataset.i||0);i++)step(1)};
 addEventListener("claude:export",e=>e.detail.setRows("#lineList",LINES.map(l=>({Group:l.g,Line:l.n,Moves:l.m,Status:status(l)[1],"Faced":l.faced}))));

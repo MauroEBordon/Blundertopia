@@ -136,7 +136,7 @@
   :host([data-en=herramienta]) #volver{display:flex;align-items:center;gap:6px;margin:0 auto 0 -8px;padding:0 10px 0 0;min-height:44px;border:0;color:#e6dfd0}
  }
  @media(prefers-reduced-motion:no-preference){dialog[open]{animation:enter .16s ease-out}@keyframes enter{from{opacity:0;transform:translateY(8px)}}}
- </style><nav aria-label="Secciones"><a id="volver" href="/">${icon('M15 5l-7 7 7 7')}<span></span></a><a class="marca" href="/">${icon('M4 21h16M6 18h12M7 15c1-3 7-3 6-7l-6 4-3-2 5-6 1-2 2 2c6 0 7 6 6 11H7Z M10 6h.3')}<span>${window.journeySitio.nombre.replace(/ (\S+)$/, ' <em>$1</em>')}</span></a>${NAV.map(([k, n, u]) => `<a data-k="${k}" href="${u}" aria-label="${n}">${icon(CEL[k][1])}<span>${n}</span><small>${CEL[k][0]}</small></a>`).join('')}<i id="raya"></i><button class="otra" data-idioma="${OTRO[0]}" lang="${OTRO[0]}">${OTRO[1]}</button><a id="entra" href="/account/login?volver=/profile/" hidden>Entrar</a><button id="reporta" title="Anotar algo que anda mal o que querés cambiar">Reportar</button><button id="guia" aria-label="Qué se puede hacer en esta página" title="Qué se puede hacer en esta página">?</button><button id="abre" aria-expanded="false" aria-label="Ajustes">${icon('M4 7h9m5 0h2M4 17h2m5 0h9M18 7a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0ZM11 17a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Z')}<span>Ajustes</span></button><div id="aj" hidden></div></nav>
+ </style><nav aria-label="Secciones"><a id="volver" href="/">${icon('M15 5l-7 7 7 7')}<span></span></a><a class="marca" href="/">${icon('M4 21h16M6 18h12M7 15c1-3 7-3 6-7l-6 4-3-2 5-6 1-2 2 2c6 0 7 6 6 11H7Z M10 6h.3')}<span>${window.journeySitio.nombre.replace(/ (\S+)$/, ' <em>$1</em>')}</span></a>${NAV.map(([k, n, u]) => `<a data-k="${k}" href="${u}" aria-label="${n}">${icon(CEL[k][1])}<span>${n}</span><small>${CEL[k][0]}</small></a>`).join('')}<i id="raya"></i><button class="otra" data-idioma="${OTRO[0]}" lang="${OTRO[0]}">${OTRO[1]}</button><a id="entra" href="/account/login?volver=/profile/" hidden>Ingresar</a><button id="reporta" title="Informar un problema o sugerir un cambio">Reportar</button><button id="guia" aria-label="Guía de esta página" title="Guía de esta página">?</button><button id="abre" aria-expanded="false" aria-label="Ajustes">${icon('M4 7h9m5 0h2M4 17h2m5 0h9M18 7a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0ZM11 17a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Z')}<span>Ajustes</span></button><div id="aj" hidden></div></nav>
  <dialog aria-label="Todas las herramientas">${window.journeyTools.map(([g, L]) => `<h3>${g}</h3>` + L.map(([n, u, h, d]) => `<a href="${u}">${icon(d)}${n}<span>${h}</span></a>`).join('')).join('')}</dialog><dialog id="rep" aria-label="Reportar"></dialog>`;
   const $ = s => root.querySelector(s),
     panel = $('#aj'),
@@ -219,7 +219,7 @@
     const si = k => (aj.get(k) === false ? 'No' : 'Sí'),
       s = son(),
       actual = aj.get('tablero') || 'salvia';
-    panel.innerHTML = `<div class="lengua" role="group" aria-label="Idioma"><p class="${window.ChessJourney.idioma}"><i></i>${LENGUAS.map(([k, n]) => `<button lang="${k}" data-idioma="${k}" aria-pressed="${k === window.ChessJourney.idioma}">${n}</button>`).join('')}</p></div><button data-si="coord"><span>Coordenadas</span><b>${si('coord')}</b></button><button data-si="desliza"><span>Piezas que se deslizan</span><b>${si('desliza')}</b></button>
+    panel.innerHTML = `<div class="lengua" role="group" aria-label="Idioma"><p class="${window.ChessJourney.idioma}"><i></i>${LENGUAS.map(([k, n]) => `<button lang="${k}" data-idioma="${k}" aria-pressed="${k === window.ChessJourney.idioma}">${n}</button>`).join('')}</p></div><button data-si="coord"><span>Coordenadas</span><b>${si('coord')}</b></button><button data-si="desliza"><span>Animación de piezas</span><b>${si('desliza')}</b></button>
  <div class="tabl"><small>Tablero</small>${TABL.map(([k, n, a, b]) => `<button data-tabl="${k}" aria-pressed="${k === actual}"><i style="background:${a}"></i><i style="background:${b}"></i><b>${n}</b></button>`).join('')}</div>
  ${s ? `<div class="son"><small>Sonido</small><input type="range" min="0" max="100" step="5" value="${s.muted ? 0 : Math.round(s.volume * 100)}" aria-label="Volumen"><p>${s.sets.map((k, i) => `<button data-son="${k}" aria-pressed="${k === s.set}">${s.setNames[i]}</button>`).join('')}</p></div>` : ''}
  <a href="/tools/tilt-guard/">Pausa mental</a><a href="/creditos/">Créditos y licencias</a>${window.ChessJourney.web ? '<a href="/privacy/">Privacidad</a><a href="/terms/">Términos de uso</a>' : ''}<button data-todas><span>Todas las herramientas</span><small>K</small></button><button data-reporta>Reportar</button>`;
@@ -293,7 +293,7 @@
     return Object.entries(r).map(([p, x]) => ({ p, ...x.d, listo: a[x.d.t] })).sort((x, y) => y.t - x.t);
   }
   async function pintarRep(aviso = '') {
-    rep.innerHTML = `<h2>Reportar</h2><p>Algo que anda mal o una idea. Se guarda junto con la pantalla en la que estás.</p><textarea aria-label="Qué pasó" maxlength="4000">${lim(borrador)}</textarea><div class="pie"><button class="bt" data-r="guardar">Guardar</button><button class="lk" data-r="cerrar">Cerrar</button><span role="status">${aviso}</span></div><h3></h3><ul></ul>`;
+    rep.innerHTML = `<h2>Reportar</h2><p>Describí un problema o una sugerencia. Se guarda junto con la pantalla actual.</p><textarea aria-label="Descripción" maxlength="4000">${lim(borrador)}</textarea><div class="pie"><button class="bt" data-r="guardar">Guardar</button><button class="lk" data-r="cerrar">Cerrar</button><span role="status">${aviso}</span></div><h3></h3><ul></ul>`;
     esperaRep();
     const L = await lista().catch(() => []);
     if (!L.length) return;
@@ -333,11 +333,11 @@
         const { codigo } = window.journeySitio;
         if (window.ChessJourney.web && codigo) {
           const cuerpo = texto + '\n\n---\n' + [donde.url, donde.ventana, navigator.userAgent, ...donde.errores].join('\n');
-          aviso = `Guardado en este navegador. <a href="${lim(codigo + '/issues/new?' + new URLSearchParams({ title: texto.split('\n')[0].slice(0, 80), body: cuerpo.slice(0, 4000) }))}" target="_blank" rel="noopener">Mandarlo por GitHub</a>`;
+          aviso = `Guardado en este navegador. <a href="${lim(codigo + '/issues/new?' + new URLSearchParams({ title: texto.split('\n')[0].slice(0, 80), body: cuerpo.slice(0, 4000) }))}" target="_blank" rel="noopener">Enviar por GitHub</a>`;
         }
       }
     } catch {
-      aviso = 'No se pudo guardar. Recargá la página y probá de nuevo.';
+      aviso = 'No se pudo guardar. Recargá la página e intentá nuevamente.';
     }
     pintarRep(aviso);
   };

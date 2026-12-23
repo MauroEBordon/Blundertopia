@@ -115,7 +115,7 @@ input[type=checkbox],input[type=radio],input[type=range],progress{accent-color:v
 .cb-hover{box-shadow:inset 0 0 0 3px #6eb4a4cc!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:0s!important;animation-duration:0s!important}}
 </style>
-<link rel="stylesheet" href="/local/v2.css?v=f7063e27cd"><script defer src="/local/ink.js?v=a32ca9f3f0"></script><script defer src="/local/directory.js?v=85991239bf"></script><script defer src="/local/guia.js?v=52ee13d933"></script><script defer src="/local/v2.js?v=35e70174b2"></script><link rel="stylesheet" href="/local/desktop.css?v=0a48c56ae1">
+<link rel="stylesheet" href="/local/v2.css?v=f7063e27cd"><script defer src="/local/ink.js?v=a32ca9f3f0"></script><script defer src="/local/directory.js?v=2c52d33a0f"></script><script defer src="/local/guia.js?v=5eec622b06"></script><script defer src="/local/v2.js?v=2ede106224"></script><link rel="stylesheet" href="/local/desktop.css?v=0a48c56ae1">
 </head>
 <body data-studio="endgames">
 <header class="band top"><div>
@@ -352,7 +352,7 @@ const DRILLS = {
     brief: 'You play White: knight against a bishop shut in by its own pawns. Win it.',
     tips: ['The bishop is bad because its pawns are on squares of its color. Keep them fixed there.',
       'Your king advances along the squares of the other color, which the bishop can\'t defend.',
-      'The knight likes fixed pawns: attack them from squares the bishop can\'t reach.',
+      'The knight does well against fixed pawns: attack them from squares the bishop can\'t reach.',
       'Use zugzwang. In the end the defender runs out of good moves.'] },
   BN: { name: 'Bishop vs knight', group: 'Minor pieces', kind: 'eng', t: 'E', user: 'w', goalType: 'win', goal: 600, fail: 150, moves: 30,
     fens: ['8/5pk1/6p1/2n5/P7/5PP1/4BK2/8 w - - 0 1'],
@@ -379,7 +379,7 @@ const DRILLS = {
     fens: ['8/4k3/6p1/5p1p/P4P1P/6P1/4K3/8 w - - 0 1'],
     brief: 'A king and pawn endgame with an outside passed pawn. Turn it into a full point.',
     tips: ['The outside passed pawn is a decoy: push it so the enemy king has to go after it.',
-      'While their king is busy, yours goes to the other side and eats the pawns.',
+      'While their king is busy, yours goes to the other side and captures the pawns.',
       'Leave your kingside pawns where they can\'t be attacked first. No pawn move without a reason.',
       'Push the passed pawn only as far as needed. Save pawn tempi for zugzwang.'] },
   OC: { name: 'Opposite-colored bishops', group: 'Techniques', kind: 'eng', t: 'E', user: 'b', goalType: 'hold', fail: -250,
@@ -390,14 +390,14 @@ const DRILLS = {
       'Give up a pawn if you need to: what matters is that the white ones stay blocked.',
       'Don\'t trade bishops. Without them it\'s a lost pawn endgame.'] },
   TR: { name: 'Simplifying', group: 'Your games', kind: 'eng', t: 'E', user: 'w', fens: [],
-    tips: ['They come from your games, a few moves before the end, when you were clearly winning and it got away.',
+    tips: ['Positions from your games, a few moves before the end, with a clear advantage that was not converted.',
       'Rule for the side that\'s winning: trade pieces, not pawns. With every piece trade your advantage weighs more.',
       'Before each move look at what the opponent threatens. Many of these mistakes were counterattacks you didn\'t see.',
-      'If a trade takes you to a won endgame, do it. You don\'t need the prettiest win.'] },
+      'If a trade leads to a won endgame, make it. There is no need for a more spectacular win.'] },
   YG: { name: 'From my games', group: 'Your games', kind: 'eng', t: 'E', user: 'w', fens: [],
-    tips: ['These are real positions from your Lichess games where your move gave away almost the whole advantage.',
+    tips: ['These are real positions from your Lichess games in which your move lost almost all the advantage.',
       'Before moving, ask yourself where your king does most, what you should trade and where the second weakness is.',
-      'Slow down when you\'re winning. Most of your endgame blunders came with time to spare.',
+      'Play more slowly when ahead. Most of your endgame blunders came with enough time left.',
       'The link below the comment opens the original game.'] }
 };
 const GROUPS = ['Your games', 'Techniques', 'Rook endgames', 'Minor pieces', 'King and pawn', 'Basic mates'];
@@ -488,7 +488,7 @@ function newGame(startPos) {
   if (d.kind === 'eng') return newEng(startPos);
   if (!ready[d.t]) { G = null; render(); return; }
   const s = startPos || pick(st.drill, st.lvl);
-  if (!s) { $('fb').textContent = 'I couldn\'t find a position at this level. Try another one.'; return; }
+  if (!s) { $('fb').textContent = 'There are no positions at this level. Select another.'; return; }
   G = { drill: st.drill, lvl: st.lvl, user: d.user, start: pos(s), ...pos(s), v0: value(s), hist: [], fifty: 0, over: null, hints: 0, takebacks: 0, logged: false, last: null, fb: '' };
   G.fb = d.user === 'w' ? `You play White. Give mate in ${Math.ceil(G.v0 / 2) + SLACK[G.lvl]} moves or fewer.` : 'You play Black and it\'s your move. Hold the draw: sometimes there\'s only one move.';
   render();
@@ -501,14 +501,14 @@ function doMove(m, who) {
   let grade = 'cpu', note = '';
   if (who === 'user') {
     if (G.user === 'w') {
-      if (c < 0) { grade = 'bad'; note = 'The win got away. Now it\'s a draw.'; }
+      if (c < 0) { grade = 'bad'; note = 'The win was lost. The position is a draw.'; }
       else if (v >= 0 && c === v - 1) { grade = 'best'; note = 'The best move.'; }
       else { grade = 'fine'; const lost = Math.round((c + 1 - v) / 2); note = `You're still winning, but ${lost} move${lost === 1 ? '' : 's'} slower than the best.`; }
     } else {
       const holds = moves(G).filter(x => value(x.next) === -1).length;
       if (c >= 0) { grade = 'bad'; note = `This loses. White mates in ${Math.ceil(c / 2)}.`; }
-      else if (holds === 1) { grade = 'best'; note = 'It was the only move and you found it.'; }
-      else { grade = 'best'; note = 'Good, still a draw.'; }
+      else if (holds === 1) { grade = 'best'; note = 'Correct: it was the only move.'; }
+      else { grade = 'best'; note = 'Correct. The position is still a draw.'; }
     }
   }
   const s = san(G, m);
@@ -543,16 +543,16 @@ function checkEnd(blunder) {
   const ms = moves(G);
   const userWhite = G.user === 'w';
   let end = null;
-  if (G.p < 0) end = userWhite ? { ok: false, msg: 'They captured your piece. Draw.' } : { ok: true, msg: 'You captured the pawn! Draw.' };
+  if (G.p < 0) end = userWhite ? { ok: false, msg: 'They captured your piece. Draw.' } : { ok: true, msg: 'Pawn captured. Draw.' };
   else if (!ms.length) {
     if (G.stm === 'b' && inCheck(G)) {
-      if (userWhite) { const n = G.hist.filter(h => h.side === 'w').length; end = n <= budget() ? { ok: true, msg: 'Checkmate, within the limit!' } : { ok: false, msg: `Checkmate, but in ${n} moves. The limit was ${budget()}.` }; }
+      if (userWhite) { const n = G.hist.filter(h => h.side === 'w').length; end = n <= budget() ? { ok: true, msg: 'Checkmate within the limit.' } : { ok: false, msg: `Checkmate, but in ${n} moves. The limit was ${budget()}.` }; }
       else end = { ok: false, msg: 'Checkmated.' };
     }
-    else end = { ok: !userWhite, msg: userWhite ? 'Stalemate: it\'s a draw.' : 'Stalemate! You got the draw.' };
+    else end = { ok: !userWhite, msg: userWhite ? 'Stalemate: it\'s a draw.' : 'Stalemate. Draw secured.' };
   } else if (G.fifty >= 50) end = { ok: !userWhite, msg: 'Fifty moves without a pawn move. Draw.' };
   else if (!userWhite && G.hist.filter(h => h.side === 'b').length >= 25 && value(G) === -1) end = { ok: true, msg: 'You held for twenty-five moves. Draw.' };
-  else if (blunder) end = { ok: false, msg: userWhite ? 'The win got away.' : 'The draw got away.', soft: true };
+  else if (blunder) end = { ok: false, msg: userWhite ? 'The win was lost.' : 'The draw was lost.', soft: true };
   if (end) { G.over = end; if (!end.soft) record(); }
 }
 function budget() { return G && G.v0 >= 0 ? Math.ceil(G.v0 / 2) + SLACK[G.lvl] : 0; }
@@ -574,7 +574,7 @@ function undo() {
   do { h = G.hist.pop(); } while (G.hist.length && h.side !== G.user);
   Object.assign(G, h.before); G.fifty = G.hist.length ? G.hist[G.hist.length - 1].fifty : 0;
   G.over = null; G.takebacks++; G.last = null; sel = null; hint = null;
-  G.fb = 'You went back. Try again.';
+  G.fb = 'Move taken back. Try again.';
   render();
   if (G.stm !== G.user) cpuTimer = setTimeout(cpuMove, 420);
 }
@@ -686,7 +686,7 @@ function render() {
       const used = G.hist.filter(h => h.side === 'w').length, left = budget() - used;
       if (G.over && G.stm === 'b' && inCheck(G)) { big = `Mate in ${used}`; sub = `The minimum was ${Math.ceil(G.v0 / 2)} and the limit was ${budget()}.`; }
       else if (v >= 0) { big = st.dtm ? `Mate in ${Math.ceil(v / 2)}` : 'Winning'; sub = left >= Math.ceil(v / 2) ? `${left} moves available` : `You need ${Math.ceil(v / 2)}, ${Math.max(left, 0)} left`; }
-      else { big = 'Draw'; sub = 'The win got away'; }
+      else { big = 'Draw'; sub = 'Win lost'; }
     } else {
       const holds = G.stm === 'b' && !G.over ? moves(G).filter(m => value(m.next) === -1).length : 0;
       if (v === -1) { big = 'Holding'; sub = holds ? `${holds} of ${moves(G).length} moves keep the draw` : 'A draw for now'; }
@@ -841,12 +841,12 @@ function onlyKing(col) { return C.board().flat().filter(p => p && p.color === co
 function engEnd() { // chess-rule endings
   const u = G.user, them = u === 'w' ? 'b' : 'w';
   if (!C.game_over()) {
-    if (G.cfg.goalType === 'win' && onlyKing(them) && !onlyKing(u)) return { ok: true, msg: 'They only have the king left. You won!' };
+    if (G.cfg.goalType === 'win' && onlyKing(them) && !onlyKing(u)) return { ok: true, msg: 'The opponent has only the king left. Win.' };
     return null;
   }
   if (C.in_checkmate()) return C.turn() === u ? { ok: false, msg: 'Checkmated.' } : { ok: G.cfg.goalType === 'win', msg: 'Checkmate!' };
   const why = C.in_stalemate() ? 'Stalemate' : C.insufficient_material() ? 'Not enough material to win' : C.in_threefold_repetition() ? 'Threefold repetition' : 'Fifty-move rule';
-  return G.cfg.goalType === 'hold' ? { ok: true, msg: `${why}. You got the draw!` } : { ok: false, msg: `${why}. It's a draw.` };
+  return G.cfg.goalType === 'hold' ? { ok: true, msg: `${why}. Draw secured.` } : { ok: false, msg: `${why}. Draw.` };
 }
 function newEng(fen) {
   const d = DRILLS[st.drill];
@@ -910,7 +910,7 @@ async function engUser(m) {
   const bestSan = bestB ? uciSan(before, bestB) : null;
   const isBest = bestB && bestB.slice(0, 4) === mv.from + mv.to;
   if (isBest || drop < 0.025) { h.grade = 'best'; G.fb = isBest ? 'The best move.' : 'Excellent, as good as the engine\'s.'; }
-  else if (drop < 0.07) { h.grade = 'good'; G.fb = `Good. ${bestSan ? bestSan + ' was barely better.' : ''}`; }
+  else if (drop < 0.07) { h.grade = 'good'; G.fb = `Correct. ${bestSan ? bestSan + ' was barely better.' : ''}`; }
   else if (drop < 0.15) { h.grade = 'fine'; G.fb = `Inaccuracy: from ${fmt(u * evB)} to ${fmt(ua)}.${bestSan ? ' Better was ' + bestSan + '.' : ''}`; }
   else { h.grade = 'bad'; G.fb = `Mistake: from ${fmt(u * evB)} to ${fmt(ua)}.${bestSan ? ' The best was ' + bestSan + '.' : ''}`; }
   h.drop = drop; h.e0 = u * evB; h.e1 = ua; h.bestSan = bestSan;
@@ -920,12 +920,12 @@ async function engUser(m) {
   const promoted = mv.promotion && d.goalType === 'win';
   let end = null;
   if (d.goalType === 'win') {
-    if (ua >= d.goal || promoted && ua >= 300) end = { ok: true, msg: promoted ? 'You promoted! You won.' : `Decisive advantage (${fmt(ua)}). You won!` };
-    else if (ua <= d.fail) end = { ok: false, soft: true, msg: 'The win got away.' };
+    if (ua >= d.goal || promoted && ua >= 300) end = { ok: true, msg: promoted ? 'Pawn promoted. Win.' : `Decisive advantage (${fmt(ua)}). Win.` };
+    else if (ua <= d.fail) end = { ok: false, soft: true, msg: 'The win was lost.' };
     else if (n >= G.lim) end = { ok: false, msg: `The ${G.lim} moves ran out without converting.` };
   } else {
-    if (ua <= d.fail) end = { ok: false, soft: true, msg: 'The draw got away.' };
-    else if (n >= G.lim) end = { ok: true, msg: `You held for ${G.lim} moves. Draw!` };
+    if (ua <= d.fail) end = { ok: false, soft: true, msg: 'The draw was lost.' };
+    else if (n >= G.lim) end = { ok: true, msg: `You held for ${G.lim} moves. Draw.` };
   }
   if (end) { G.over = end; G.busy = false; postMortem(); if (!end.soft) record(); render(); return; }
   G.busy = false;
@@ -944,7 +944,7 @@ function undoEng() {
   if (!G.hist.some(x => x.side === G.user) || G.busy) return;
   let h; do { h = G.hist.pop(); } while (G.hist.length && h.side !== G.user);
   C = new Chess(h.fen); G.fen = h.fen; G.stm = C.turn(); G.ev = h.ev; G.bestUser = h.best;
-  G.over = null; G.takebacks++; G.last = null; sel = null; hint = null; G.id = ++gid; G.fb = 'You went back. Try again.';
+  G.over = null; G.takebacks++; G.last = null; sel = null; hint = null; G.id = ++gid; G.fb = 'Move taken back. Try again.';
   if (!G.bestUser) engAfter(G.id); else render();
 }
 async function hintEng() {

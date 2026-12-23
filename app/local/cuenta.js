@@ -25,46 +25,46 @@
   const mandar = ruta => fetch('/account/' + ruta, { method: 'POST' }).catch(() => ({ ok: false }));
 
   const estado = await fetch('/account/yo', { cache: 'no-store' }).then(r => r.json()).catch(() => null);
-  if (!estado) return (await nube.cuenta()) ? caja('', 'Sin conexión. Se sincroniza solo cuando vuelva.') : undefined;
+  if (!estado) return (await nube.cuenta()) ? caja('', 'Sin conexión. La sincronización se reanudará automáticamente.') : undefined;
   if (!estado.activo) return;
   if (!estado.cuenta) {
     const vencida = await nube.cuenta();
-    caja(`<p>Opcional: guarda tu progreso y lo lleva a tus otros dispositivos.</p><div class="fila"><a class="b2 entrar" href="/account/login?volver=${encodeURIComponent(location.pathname)}">${G}<span>Entrar con Google</span></a> ${PRIVACIDAD}</div>`,
-      q === 'error' ? 'No se pudo entrar. Probá de nuevo.' : vencida ? 'Entrá de nuevo para seguir sincronizando.' : '');
+    caja(`<p>Opcional. Guarda tu progreso y lo sincroniza entre tus dispositivos.</p><div class="fila"><a class="b2 entrar" href="/account/login?volver=${encodeURIComponent(location.pathname)}">${G}<span>Iniciar sesión con Google</span></a> ${PRIVACIDAD}</div>`,
+      q === 'error' ? 'No se pudo iniciar sesión. Intentá nuevamente.' : vencida ? 'Iniciá sesión nuevamente para seguir sincronizando.' : '');
     return;
   }
   const c = estado.cuenta;
   document.getElementById('avisoWeb')?.remove(); // con cuenta ya no está solo en este navegador
   if (!(await nube.unir(c))) {
-    caja(`<p>Este navegador guarda el progreso de otra cuenta. Entraste como <b>${esc(c.correo)}</b>.</p><div class="fila"><button class="bt" id="cnOtra">Entrar con la otra</button><button class="b2" id="cnUsar">Usar esta</button></div>`);
+    caja(`<p>Este navegador contiene el progreso de otra cuenta. Sesión iniciada como <b>${esc(c.correo)}</b>.</p><div class="fila"><button class="bt" id="cnOtra">Usar la otra cuenta</button><button class="b2" id="cnUsar">Usar esta cuenta</button></div>`);
     boton('cnOtra', async () => { await mandar('salir'); location.href = '/account/login?volver=' + encodeURIComponent(location.pathname); });
     boton('cnUsar', async b => {
-      if (!seguro(b, 'Se borra de acá el progreso de la otra. ¿Seguir?')) return;
+      if (!seguro(b, 'Se eliminará de este navegador el progreso de la otra cuenta. ¿Continuar?')) return;
       await nube.vaciar(); await nube.unir(c); location.reload();
     });
     return;
   }
-  caja(`<p><b>${esc(c.correo)}</b></p><div class="fila"><button class="b2" id="cnYa">Sincronizar</button><button class="b2" id="cnSalir">Salir</button><button class="lk" id="cnBajar">Bajar mis datos</button><button class="lk mal" id="cnBorrar">Borrar cuenta</button> ${PRIVACIDAD}</div>`);
+  caja(`<p><b>${esc(c.correo)}</b></p><div class="fila"><button class="b2" id="cnYa">Sincronizar</button><button class="b2" id="cnSalir">Salir</button><button class="lk" id="cnBajar">Descargar mis datos</button><button class="lk mal" id="cnBorrar">Eliminar cuenta</button> ${PRIVACIDAD}</div>`);
   const alDia = async () => {
     decir('Sincronizando…');
     try {
       const r = await nube.sincronizar();
       if (!r.cuenta) return location.reload(), false;
-      decir('Todo sincronizado.');
+      decir('Sincronización completa.');
       // Recién entraste: que la página muestre lo que llegó.
       if (q === 'ok' && r.llegaron.size) location.reload();
       return true;
     } catch (e) {
       console.error(e);
-      decir(e.status === 429 ? 'Por ahora no entran más cambios. Probá más tarde: tu progreso sigue en este navegador.' : e.status === 507 ? 'Tu cuenta está llena: lo nuevo queda solo en este navegador.' : 'No se pudo sincronizar. Tu progreso sigue en este navegador.');
+      decir(e.status === 429 ? 'Se alcanzó el límite de cambios. Intentá más tarde. Tu progreso sigue guardado en este navegador.' : e.status === 507 ? 'La cuenta no tiene espacio disponible. Los cambios nuevos se guardan solo en este navegador.' : 'No se pudo sincronizar. Tu progreso sigue guardado en este navegador.');
       return false;
     }
   };
   boton('cnYa', alDia);
   boton('cnSalir', async b => {
-    if (!seguro(b, 'Tu progreso queda en la cuenta y se borra de acá. ¿Salir?')) return;
+    if (!seguro(b, 'El progreso se conserva en la cuenta y se elimina de este navegador. ¿Cerrar sesión?')) return;
     if (!(await alDia())) return; // sin subir todo, no se borra nada
-    if (!(await mandar('salir')).ok) return decir('Sin conexión. Probá de nuevo.');
+    if (!(await mandar('salir')).ok) return decir('Sin conexión. Intentá nuevamente.');
     await nube.vaciar();
     location.href = '/';
   });
@@ -79,10 +79,10 @@
     setTimeout(() => URL.revokeObjectURL(a.href), 60000);
   });
   boton('cnBorrar', async b => {
-    if (!seguro(b, 'Se borra para siempre del servidor. ¿Borrar?')) return;
-    if (!(await mandar('borrar')).ok) return decir('No se pudo borrar. Probá de nuevo.');
+    if (!seguro(b, 'Se eliminará del servidor de forma permanente. ¿Confirmar?')) return;
+    if (!(await mandar('borrar')).ok) return decir('No se pudo eliminar. Intentá nuevamente.');
     await nube.soltar();
-    caja('', 'Cuenta borrada. Tu progreso sigue solo en este navegador.');
+    caja('', 'Cuenta eliminada. Tu progreso se conserva solo en este navegador.');
   });
   alDia();
 })();

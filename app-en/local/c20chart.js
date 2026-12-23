@@ -5,7 +5,7 @@ window.c20Chart = function (svg, runs) {
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.setAttribute('height', H);
   const n = runs.length;
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-  if (!n) { svg.innerHTML = `<text x="${W / 2}" y="${H / 2}" fill="#aaaa9e" font-size="13" text-anchor="middle">No scored attempts with this goal yet.</text>`; return; }
+  if (!n) { svg.innerHTML = `<text x="${W / 2}" y="${H / 2}" fill="#aaaa9e" font-size="13" text-anchor="middle">No scored attempts with this goal.</text>`; return; }
   const x = i => n === 1 ? L + (W - L - R) / 2 : L + i * (W - L - R) / (n - 1), y = v => T + (100 - v) * (H - T - B) / 100;
   let h = '';
   for (const v of [0, 50, 100]) h += `<line x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}" stroke="#39413a" stroke-width="1"/><text x="${L - 6}" y="${y(v) + 4}" fill="#aaaa9e" font-size="11" text-anchor="end">${v}</text>`;

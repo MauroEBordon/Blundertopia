@@ -156,12 +156,12 @@ const ICO = {
   ic = k => `<svg class="gl" viewBox="0 0 24 24" aria-hidden="true" style="color:var(--${ICOL[k] || 'ac'})"><path d="${ICO[k]}"/></svg>`;
 // [clave, nombre, dónde está, para qué sirve]
 const HERR = [
-  ['tujugada', 'Corregir jugadas', '/tools/blunder/', 'Una posición tuya donde te equivocaste. Encontrá algo mejor.'],
-  ['errores', 'Error repetido', '/tools/blunder/?modo=repetidos', 'Los errores que más se repiten, espaciados para que no vuelvan.'],
-  ['puzzles', 'Puzzles de táctica', '/tools/puzzles/', 'Combinaciones de Lichess con los temas que más se te escapan.'],
+  ['tujugada', 'Corregir jugadas', '/tools/blunder/', 'Posiciones de tus partidas con errores. Encontrá la mejor jugada.'],
+  ['errores', 'Error repetido', '/tools/blunder/?modo=repetidos', 'Repaso espaciado de tus errores más frecuentes.'],
+  ['puzzles', 'Puzzles de táctica', '/tools/puzzles/', 'Combinaciones de Lichess sobre tus temas más débiles.'],
   ['vision', 'Detectar amenazas', '/tools/vision/', 'Ver qué ataca cada pieza antes de mover.'],
-  ['finales', 'Mis finales', '/tools/endgames/', 'Finales que jugaste, para ganarlos esta vez.'],
-  ['sesion', 'Un poco de todo', '/#sesion', 'Quince posiciones mezcladas.'],
+  ['finales', 'Mis finales', '/tools/endgames/', 'Finales de tus partidas para practicar.'],
+  ['sesion', 'Práctica mixta', '/#sesion', 'Quince posiciones mezcladas.'],
 ];
 const gravesDe = L => {
   const o = [];

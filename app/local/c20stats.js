@@ -8,7 +8,7 @@
     const host = document.getElementById('c20stats'); if (!host) return;
     if (!runs) { host.querySelector('.c20body').textContent = 'Cargando…'; return; }
     const scored = runs.filter(r => r.score != null);
-    if (!scored.length) { host.querySelector('.c20body').innerHTML = '<p class="c20note">Cuando termines un intento, acá vas a ver cómo cambia tu puntaje. <a href="/tools/clean20/">Ir a 20 sin errores →</a></p>'; return; }
+    if (!scored.length) { host.querySelector('.c20body').innerHTML = '<p class="c20note">La evolución del puntaje se muestra al terminar el primer intento. <a href="/tools/clean20/">Ir a 20 sin errores →</a></p>'; return; }
     const rows = [10, 15, 20].map(g => {
       const L = scored.filter(r => r.goal === g && !!r.blind === blind), last = L.slice(-10), prev = L.slice(-20, -10);
       return `<tr><th>Jugada ${g}</th><td>${L.length}</td><td><b>${f0(avg(last, 'score'))}</b></td><td>${f0(avg(prev, 'score'))}</td><td>${L.length ? f0(Math.max(...L.map(r => r.score))) : '–'}</td><td>${avg(last, 'acc') == null ? '–' : f0(avg(last, 'acc')) + ' %'}</td><td>${f0(avg(last, 'acpl'))}</td><td>${L.length ? Math.round(100 * L.filter(r => r.clean).length / L.length) + ' %' : '–'}</td></tr>`;

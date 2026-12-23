@@ -112,7 +112,7 @@ a{color:var(--cj-acc)}a:hover{color:var(--cj-ink)}
 @media(prefers-reduced-motion:no-preference){.bar i{transition:width .3s}}
 </style>
 <script src="chess.js?v=25316928fc"></script>
-<script src="lines.js?v=2781d63604"></script>
+<script src="lines.js?v=12670c8bc9"></script>
 <script src="sound.js?v=af6d4d7a80" data-tool="clean20-sparring"></script>
 <script src="board.js?v=d6bfc089c0"></script>
 <style id="cj-theme">
@@ -152,7 +152,7 @@ h2{font-weight:600;letter-spacing:-.015em}
 .sq .co,.board span,.board .co,.coord{font-family:var(--cj-mono);font-weight:600;opacity:.95}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:0s!important;animation-duration:0s!important}}
 </style>
-<link rel="stylesheet" href="/local/v2.css?v=f7063e27cd"><script defer src="/local/ink.js?v=a32ca9f3f0"></script><script src="/local/accuracy.js?v=5b8e817d75"></script><script src="/local/c20chart.js?v=fc496db4d8"></script><script defer src="/local/explain.js?v=215b3b887c"></script><script defer src="/local/tutor.js?v=db4ecc0707"></script><script defer src="/local/directory.js?v=545d06c0fb"></script><script defer src="/local/guia.js?v=936c7ce74b"></script><script defer src="/local/v2.js?v=6b1dcd8020"></script></head>
+<link rel="stylesheet" href="/local/v2.css?v=f7063e27cd"><script defer src="/local/ink.js?v=a32ca9f3f0"></script><script src="/local/accuracy.js?v=5b8e817d75"></script><script src="/local/c20chart.js?v=13d6c8f22f"></script><script defer src="/local/explain.js?v=34e4c09439"></script><script defer src="/local/tutor.js?v=db4ecc0707"></script><script defer src="/local/directory.js?v=45c62821d5"></script><script defer src="/local/guia.js?v=32bb5d595c"></script><script defer src="/local/v2.js?v=2de45dc8c8"></script></head>
 <body data-studio="clean20">
 <header class="band top"><div>
 <h1>20 sin errores</h1><p id="goalTxt">Jugá sin errores hasta la jugada que elijas.</p>
@@ -184,7 +184,7 @@ h2{font-weight:600;letter-spacing:-.015em}
  </div>
  <div class="pauseActions">
   <button id="retry" class="pri">Reintentar</button>
-  <button id="playon">Seguir jugando</button>
+  <button id="playon">Continuar partida</button>
  </div>
  <details><summary>Cómo se evalúa</summary>La evaluación se lee desde tu lado. +1 equivale a un peón de ventaja. La gravedad depende de cuánto caen tus chances al jugar. La variante muestra una posible continuación y no se suma a la partida.</details>
 </section>
@@ -366,7 +366,7 @@ const userDone = () => G.hist.filter(h => h.side === G.user).length;
 async function turn() {
   if (!G || G.over) { render(); return; }
   const id = G.id;
-  if (C.game_over()) { finish(C.in_checkmate() ? (C.turn() === G.user ? 'Te dieron mate.' : 'Jaque mate. ¡Ganaste!') : 'Tablas.'); return; }
+  if (C.game_over()) { finish(C.in_checkmate() ? (C.turn() === G.user ? 'Jaque mate. Derrota.' : 'Jaque mate. Victoria.') : 'Tablas.'); return; }
   if (userMoveNo() > G.goal) { finish(); return; }
   if (!engReady) { render(); return; }
   if (C.turn() === G.user) {
@@ -502,7 +502,7 @@ async function userMove(from, to, promo) {
   const pre = G.preA; G.preA = null;
   const leftBook = G.inBook;
   const h = play(mv.from + mv.to + (mv.promotion || ''), 'user');
-  if (leftBook) { G.inBook = false; G.alarm = { red: false, t: `Saliste de tu repertorio. Tu variante sigue con ${bookMv}.` }; }
+  if (leftBook) { G.inBook = false; G.alarm = { red: false, t: `Fuera del repertorio. La variante sigue con ${bookMv}.` }; }
   
   h.think=think
   h.wasRetry=wasRetry
@@ -622,7 +622,7 @@ function renderScore() {
   const rec = log[log.length - 1]; if (!rec || rec.score == null) { box.hidden = true; return; }
   const prev = sameLevel(rec.goal, rec.blind).filter(x => x.at !== rec.at).slice(-10);
   const avg = k => { const v = prev.map(x => x[k]).filter(v => v != null); return v.length ? v.reduce((a, b) => a + b, 0) / v.length : null; };
-  const cmp = (v, k, lowGood, f) => { const a = avg(k); if (a == null || v == null) return '<em>todavía sin intentos para comparar</em>'; const better = lowGood ? v < a : v > a; return `<em class="${v === a ? '' : better ? 'up' : 'dn'}">tu promedio ${f(a)}</em>`; };
+  const cmp = (v, k, lowGood, f) => { const a = avg(k); if (a == null || v == null) return '<em>sin intentos para comparar</em>'; const better = lowGood ? v < a : v > a; return `<em class="${v === a ? '' : better ? 'up' : 'dn'}">tu promedio ${f(a)}</em>`; };
   const n0 = v => Math.round(v).toLocaleString('es-AR'), p1 = v => v == null ? '–' : (Math.round(v * 10) / 10).toLocaleString('es-AR') + ' %';
   box.hidden = false;
   box.innerHTML = `<h3>Puntaje · meta jugada ${rec.goal}</h3><div class="sg">
@@ -1056,10 +1056,10 @@ function renderStats() {
     [cp[0], 'pérdida media (cp) · últimos 10', cp[1]],
     [n ? Math.round(100 * ok / n) + '%' : '–', `sin errores (${ok} de ${n})`, last20.length ? `<em>últimos 20: ${Math.round(100 * ok20 / last20.length)}% · seguidos: ${streak}</em>` : '']
   ].map(([b, s, e]) => `<div><b>${b}</b><span>${s}</span>${e}</div>`).join('');
-  $('dots').innerHTML = L.slice(-30).map(x => `<i class="${x.clean ? 'ok' : 'no'}" title="${esc(x.name)}: ${x.clean ? 'sin errores' : esc(x.m + x.b) + ' errores'}${x.score != null ? ' · puntaje ' + Math.round(x.score) : ''}"></i>`).join('') || '<span class="small">Todavía no hay intentos con esta meta.</span>';
+  $('dots').innerHTML = L.slice(-30).map(x => `<i class="${x.clean ? 'ok' : 'no'}" title="${esc(x.name)}: ${x.clean ? 'sin errores' : esc(x.m + x.b) + ' errores'}${x.score != null ? ' · puntaje ' + Math.round(x.score) : ''}"></i>`).join('') || '<span class="small">No hay intentos con esta meta.</span>';
   const by = {}; L.forEach(x => { const k = x.group || x.mode; (by[k] = by[k] || { n: 0, ok: 0 }); by[k].n++; if (x.clean) by[k].ok++; });
   const rows = Object.entries(by).sort((a, b) => a[1].ok / a[1].n - b[1].ok / b[1].n).slice(0, 8);
-  $('byline').innerHTML = rows.map(([k, v]) => `<div class="row"><div class="nm">${esc(k)}<span>${v.ok} de ${v.n} sin errores</span></div><div class="bar"><i style="width:${Math.round(100 * v.ok / v.n)}%"></i></div></div>`).join('') || '<p class="small">Acá vas a ver tus resultados por apertura.</p>';
+  $('byline').innerHTML = rows.map(([k, v]) => `<div class="row"><div class="nm">${esc(k)}<span>${v.ok} de ${v.n} sin errores</span></div><div class="bar"><i style="width:${Math.round(100 * v.ok / v.n)}%"></i></div></div>`).join('') || '<p class="small">Los resultados por apertura se muestran aquí.</p>';
   if (window.c20Chart) c20Chart($('scoreChart'), L.filter(x => x.score != null));
   renderMoments();
 }
@@ -1107,7 +1107,7 @@ function premoveTargets(from) {
 }
 const boardBlocked = () => {
   if (!G || !C || G.over) return null;
-  if (G.pending) return 'Reintentá o seguí jugando.';
+  if (G.pending) return 'Reintentá o continuá la partida.';
   if (locked()) return `Revisá jaques, capturas y amenazas · ${Math.ceil((G.lockUntil-now())/1000)} s`;
   if (G.busy && C.turn() === G.user) return 'Comprobando tu jugada…';
   return null;
@@ -1173,7 +1173,7 @@ async function onEngineReady() {
 }
 function boot(saved) {
   loadLocal();
-  if (!(saved && saved.G && saved.G.fen0)) { try { const g = JSON.parse(localStorage.getItem('c20-game') || 'null'); if (g && g.G && Date.now() - g.at < 7 * 864e5) { saved = g; setTimeout(() => window.CB && CB.toast($('board'), 'Retomaste la partida.'), 400); } } catch (e) { } }
+  if (!(saved && saved.G && saved.G.fen0)) { try { const g = JSON.parse(localStorage.getItem('c20-game') || 'null'); if (g && g.G && Date.now() - g.at < 7 * 864e5) { saved = g; setTimeout(() => window.CB && CB.toast($('board'), 'Partida reanudada.'), 400); } } catch (e) { } }
   if (saved && saved.G && saved.G.fen0) {
     try {
       G = saved.G; C = new Chess(G.fen0); G.resume = true; G.busy = false; G.lockUntil = 0;

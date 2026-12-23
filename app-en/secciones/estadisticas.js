@@ -80,7 +80,7 @@ const AREAS = [
   ['Opening', 'acc', 'fase', 0],
   ['Middlegame', 'acc', 'fase', 1],
   ['Endgame', 'acc', 'fase', 2],
-  ['Punishing the opponent\'s mistakes', 'aten'],
+  ['Punishing opponent\'s mistakes', 'aten'],
   ['Converting won games', 'conv'],
   ['Saving lost games', 'ing'],
   ['Blunders', 'grave'],
@@ -140,8 +140,8 @@ function consejos(L) {
   if (s && s.ri && s.tu.n > 500 && z(s.tu, s.ri) < -3)
     a(
       9,
-      'You have clock to spare.',
-      `You think ${val(METRICAS.seg, s.tu.m)} per move and your opponents ${val(METRICAS.seg, s.ri.m)}. Use that margin in positions with captures or threats.`,
+      'Unused clock time.',
+      `Your average is ${val(METRICAS.seg, s.tu.m)} per move and your opponents', ${val(METRICAS.seg, s.ri.m)}. Use that margin in positions with captures or threats.`,
       'seg|fase|',
       'See time by phase',
     );
@@ -164,8 +164,8 @@ function consejos(L) {
   if (mj && pa && mj.tu.n > 200 && z(mj.tu, pa.tu) > 2)
     a(
       8,
-      'Look after your advantages.',
-      `When you're ahead you blunder on ${val(METRICAS.grave, mj.tu.m)} of your moves. In even positions, on ${val(METRICAS.grave, pa.tu.m)}.${mj.ri ? ` It happens to your opponents on ${val(METRICAS.grave, mj.ri.m)}.` : ''}`,
+      'Mistakes when ahead.',
+      `When you're ahead you blunder on ${val(METRICAS.grave, mj.tu.m)} of your moves. In even positions, on ${val(METRICAS.grave, pa.tu.m)}.${mj.ri ? ` For your opponents, ${val(METRICAS.grave, mj.ri.m)}.` : ''}`,
       'grave|situ|',
       'See by position',
     );
@@ -190,7 +190,7 @@ function consejos(L) {
       a(
         8.5,
         `${n}: below your opponents.`,
-        `You ${val(METRICAS[met], x.tu.m)}, them ${val(METRICAS[met], x.ri.m)}.`,
+        `Your value: ${val(METRICAS[met], x.tu.m)}. Opponents: ${val(METRICAS[met], x.ri.m)}.`,
         met + '|' + (dim || 'fecha') + '|',
         'See details',
       );
@@ -243,14 +243,14 @@ function resumen(L, el) {
         r.length > 1
           ? ((v, a, b) =>
               v.indexOf(a) < v.lastIndexOf(b)
-                ? `Your <em>path</em>: from a floor of ${a} to a ceiling of ${b}`
-                : `Your <em>path</em>: you ended at ${v.at(-1)}, with a ceiling of ${b}`)(
+                ? `Your <em>rating</em>: low ${a}, high ${b}`
+                : `Your <em>rating</em>: current ${v.at(-1)}, high ${b}`)(
               r.map(g => g.r),
               Math.min(...r.map(g => g.r)),
               Math.max(...r.map(g => g.r)),
             )
           : 'Rating'
-      }</h2><svg id="rat" class="cg" height="270" width="100%" role="img" aria-label="Rating over time"></svg><p class="mut ch" style="margin-top:6px">The stars are your achievements. Tap one to open the game.</p></section>
+      }</h2><svg id="rat" class="cg" height="270" width="100%" role="img" aria-label="Rating over time"></svg><p class="mut ch" style="margin-top:6px">Stars mark achievements. Select one to open the game.</p></section>
  <section class="c4"><h2>Results</h2><div style="display:grid;gap:14px">${[
    ['Total', L],
    ['White', L.filter(g => !g.yo)],
@@ -289,16 +289,16 @@ function resumen(L, el) {
   if (r.length > 1) camino($('#rat'), r);
 }
 const PREG = [
-  ['Do I go wrong more when I think for long?', 'grave|pensar|'],
-  ['Which piece do I move worst?', 'grave|pieza|'],
-  ['Do I ease off when I\'m winning?', 'grave|situ|'],
-  ['Which openings pay off for me?', 'puntos|aper|'],
-  ['Should I castle short or long?', 'puntos|enroque|'],
-  ['Does trading queens help me?', 'puntos|damas|'],
-  ['Do I play worse in time trouble?', 'grave|apuro|'],
-  ['What time of day do I play best?', 'puntos|hora|'],
-  ['Have I improved over time?', 'acc|fecha|'],
-  ['Do I play differently since I started training?', 'grave|etapa|'],
+  ['Mistakes by thinking time', 'grave|pensar|'],
+  ['Mistakes by piece', 'grave|pieza|'],
+  ['Accuracy when ahead', 'grave|situ|'],
+  ['Performance by opening', 'puntos|aper|'],
+  ['Performance by castling side', 'puntos|enroque|'],
+  ['Performance by queen trade', 'puntos|damas|'],
+  ['Accuracy in time trouble', 'grave|apuro|'],
+  ['Performance by hour', 'puntos|hora|'],
+  ['Progress over time', 'acc|fecha|'],
+  ['Before and after training', 'grave|etapa|'],
 ];
 function explorador(L, el) {
   const M = METRICAS[S.met];
@@ -321,7 +321,7 @@ function explorador(L, el) {
     ds.map(([k, d]) => [k, d.n]),
   )}</label>${opsF.map(k => `<label for="f-${k}">${DIMS[k].n}<select id="f-${k}" data-k="filtro" data-f="${k}"><option value="">Any</option>${DIMS[k].e.map((e, i) => `<option value="${i}" ${String(S.f[k]) === String(i) ? 'selected' : ''}>${e}</option>`).join('')}</select></label>`).join('')}${Object.keys(S.f).length ? '<button class="lk" data-k="limpiar">Clear filters</button>' : ''}</aside>
  <div><h2>${M.n} by ${DIMS[S.dim].n.toLowerCase()}</h2><p class="mut" style="margin:6px 0 16px">${M.q}</p><div class="bar cab"><span></span><span class="fila" style="gap:18px"><span><i style="display:inline-block;width:12px;height:10px;background:var(--t);margin-right:6px"></i>You</span>${M.solo ? '' : '<span><i style="display:inline-block;width:12px;height:6px;background:var(--riv);margin:0 6px 2px 0"></i>Your opponents</span>'}${mn ? `<span>The bars start at ${num(mn)}</span>` : S.met === 'puntos' ? '<span>The middle line is 50%</span>' : ''}</span><span>You</span><span>${M.solo ? '' : 'Opponents'}</span><span>${M.j ? 'Moves' : 'Games'}</span></div>
- ${R.map(x => `<button class="bar ${x.tu.n < 30 ? 'poco' : ''}" data-k="barra" data-v="${X(x.k)}" aria-pressed="${String(x.k) === S.barra}" ${tipMedida(x.n, S.met, x, 'Tap to see the games.')}><span>${X(x.n)}</span>${S.met === 'puntos' ? medio(x.tu.m, de) : `<span class="p"><i style="width:${w(x.tu.m)}%"></i>${x.ri ? `<i class="o" style="width:${w(x.ri.m)}%"></i>` : ''}</span>`}<b>${val(M, x.tu.m)}</b><span class="mut">${x.ri ? val(M, x.ri.m) : ''}</span><span class="mut">${x.tu.n}</span></button>`).join('') || '<p>There are no moves with those filters.</p>'}
+ ${R.map(x => `<button class="bar ${x.tu.n < 30 ? 'poco' : ''}" data-k="barra" data-v="${X(x.k)}" aria-pressed="${String(x.k) === S.barra}" ${tipMedida(x.n, S.met, x, 'Select to see the games.')}><span>${X(x.n)}</span>${S.met === 'puntos' ? medio(x.tu.m, de) : `<span class="p"><i style="width:${w(x.tu.m)}%"></i>${x.ri ? `<i class="o" style="width:${w(x.ri.m)}%"></i>` : ''}</span>`}<b>${val(M, x.tu.m)}</b><span class="mut">${x.ri ? val(M, x.ri.m) : ''}</span><span class="mut">${x.tu.n}</span></button>`).join('') || '<p>There are no moves with those filters.</p>'}
  ${R.some(x => x.tu.n < 30) ? '<p class="mut ch" style="margin-top:10px">Faded rows have fewer than 30 data points.</p>' : ''}
  <div id="ejs" style="margin-top:24px">${
    b
@@ -331,7 +331,7 @@ function explorador(L, el) {
          .join('')}</div>`
      : ''
  }</div>
- <div class="sec" style="margin-top:28px"><h3 style="margin-bottom:8px">Questions to start with</h3><div class="herr">${PREG.map(([n, v]) => `<button data-k="preg" data-v="${X(v)}"><b>${n}</b></button>`).join('')}</div></div></div></div>`;
+ <div class="sec" style="margin-top:28px"><h3 style="margin-bottom:8px">Suggested queries</h3><div class="herr">${PREG.map(([n, v]) => `<button data-k="preg" data-v="${X(v)}"><b>${n}</b></button>`).join('')}</div></div></div></div>`;
 }
 ACC.met = v => {
   S.met = v;
@@ -464,8 +464,8 @@ function errores(L, el) {
     nu = ta(mit.slice(0, h)),
     vi = ta(mit.slice(h)),
     d10 = (o, m, q) => num(((o[m] || 0) / q) * 10, 1);
-  el.innerHTML = `<div class="g12"><section class="c5"><h2>Where your blunders land</h2><div id="tab"></div><p class="mut" style="margin-top:12px">The number is how many times a move of yours that was a blunder ended there. Tap a square to see the cases.</p></section>
- <section class="c7"><h2>Why they happen</h2><div class="bar cab" style="grid-template-columns:250px minmax(0,1fr) 62px 62px 56px"><span style="grid-column:span 2">Cause verified on the board: ${con} of ${graves.length}</span><span>1st half</span><span>2nd half</span><span>Cases</span></div>${M.map(([m, c]) => `<button class="bar" style="grid-template-columns:250px minmax(0,1fr) 62px 62px 56px" data-k="causaE" data-v="${m}" aria-pressed="${m === S.mot}" ${tip(MOTIVO[m], ['Blunders', c, 'mal'], ['First half', d10(vi, m, mit.length - h) + ' per 10 games'], ['Second half', d10(nu, m, h) + ' per 10 games'], REGLA[m])}><span>${MOTIVO[m]}</span><span class="p"><i style="width:${(c / mx) * 100}%;background:var(--mal)"></i></span><span class="mut">${d10(vi, m, mit.length - h)}</span><b>${d10(nu, m, h)}</b><span class="mut">${c}</span></button>`).join('')}<p class="mut ch" style="margin:12px 0 22px">The halves are mistakes per 10 games, in the first and second part of the chosen period.</p>
+  el.innerHTML = `<div class="g12"><section class="c5"><h2>Location of your blunders</h2><div id="tab"></div><p class="mut" style="margin-top:12px">The number shows how many blunders ended on that square. Select one to see the cases.</p></section>
+ <section class="c7"><h2>Causes</h2><div class="bar cab" style="grid-template-columns:250px minmax(0,1fr) 62px 62px 56px"><span style="grid-column:span 2">Cause verified on the board: ${con} of ${graves.length}</span><span>1st half</span><span>2nd half</span><span>Cases</span></div>${M.map(([m, c]) => `<button class="bar" style="grid-template-columns:250px minmax(0,1fr) 62px 62px 56px" data-k="causaE" data-v="${m}" aria-pressed="${m === S.mot}" ${tip(MOTIVO[m], ['Blunders', c, 'mal'], ['First half', d10(vi, m, mit.length - h) + ' per 10 games'], ['Second half', d10(nu, m, h) + ' per 10 games'], REGLA[m])}><span>${MOTIVO[m]}</span><span class="p"><i style="width:${(c / mx) * 100}%;background:var(--mal)"></i></span><span class="mut">${d10(vi, m, mit.length - h)}</span><b>${d10(nu, m, h)}</b><span class="mut">${c}</span></button>`).join('')}<p class="mut ch" style="margin:12px 0 22px">The halves are mistakes per 10 games, in the first and second part of the chosen period.</p>
  ${S.mot != null ? `<p style="margin-bottom:16px">${REGLA[S.mot]}</p><div class="fila" style="margin-bottom:18px"><a class="bt" href="${practicar(S.mot)}">Practice this cause</a>${puzzlesDe(S.mot) ? `<a class="lk" href="${puzzlesDe(S.mot)}">Puzzles on this theme</a>` : ''}</div>` : ''}<h3 style="margin-bottom:8px">${S.mot != null ? 'Latest cases' : S.cas ? 'Cases on ' + S.cas : 'The most recent'}</h3><div class="lst">${ff
    .slice(0, 6)
    .map(([g, k]) => {
@@ -530,5 +530,5 @@ function tiempo(L, el) {
   const s = uno(L, 'seg'),
     t = L.filter(g => g.fin === 2),
     p = t.filter(g => g.res === 0).length;
-  el.innerHTML = `<p style="font:500 25px/1.25 News;max-width:900px;margin-bottom:30px">${s ? `You think ${val(METRICAS.seg, s.tu.m)} per move and your opponents ${val(METRICAS.seg, s.ri.m)}. ` : ''}You lost ${p} ${p === 1 ? 'game' : 'games'} on time and won ${t.filter(g => g.res === 2).length}.</p><div class="g12"><section class="c5">${dial(L)}</section><section class="c7" style="align-self:center">${(f => `<h2>${f[2]}% of your games start between ${f[0]} and ${f[1]} h</h2>`)(franja(L))}<p class="mut">Each bar is an hour of the day. The longer, the more games. Hover or tap to see the points you scored.</p></section>${mini(L, 'grave', 'pensar', 'Blunders by how long you thought')}${mini(L, 'grave', 'apuro', 'Blunders by time left on the clock')}${mini(L, 'seg', 'fase', 'How long you think in each phase')}${mini(L, 'puntos', 'hora', 'Points by time of day')}</div><p class="mut ch" style="margin-top:22px">The thin bar is your opponents. For points, the middle line is 50%. Difficult positions also take more time, so thinking isn't the cause of the mistake.</p>`;
+  el.innerHTML = `<p style="font:500 25px/1.25 News;max-width:900px;margin-bottom:30px">${s ? `You think ${val(METRICAS.seg, s.tu.m)} per move and your opponents ${val(METRICAS.seg, s.ri.m)}. ` : ''}You lost ${p} ${p === 1 ? 'game' : 'games'} on time and won ${t.filter(g => g.res === 2).length}.</p><div class="g12"><section class="c5">${dial(L)}</section><section class="c7" style="align-self:center">${(f => `<h2>${f[2]}% of your games start between ${f[0]} and ${f[1]} h</h2>`)(franja(L))}<p class="mut">Each bar is an hour of the day and its length, the number of games. Select it to see the points scored.</p></section>${mini(L, 'grave', 'pensar', 'Blunders by how long you thought')}${mini(L, 'grave', 'apuro', 'Blunders by time left on the clock')}${mini(L, 'seg', 'fase', 'How long you think in each phase')}${mini(L, 'puntos', 'hora', 'Points by time of day')}</div><p class="mut ch" style="margin-top:22px">The thin bar is your opponents. For points, the middle line is 50%. Difficult positions also take more time, so thinking isn't the cause of the mistake.</p>`;
 }

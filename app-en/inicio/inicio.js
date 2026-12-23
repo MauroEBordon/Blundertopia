@@ -161,7 +161,7 @@ function previousMove(item){
  const uci=item?.[5]
  return uci?[uci.slice(0,2),uci.slice(2,4)]:[]
 }
-const questions=['What does the last move threaten?','What does the last move threaten?','Which piece is left undefended?','Which reply changes your calculation?','What would you look at with ten more seconds?']
+const questions=['What does the last move threaten?','What does the last move threaten?','Which piece is left undefended?','Which reply changes your calculation?','What would you check with ten more seconds?']
 const causes=['','Threats','Loose pieces','Calculation','Rushing']
 const recent=list=>list.filter(x=>x.day>today()-30)
 const count=(arr,test)=>arr.reduce((a,x)=>a+Number(test(x)),0)
@@ -312,7 +312,7 @@ const coach=(()=>{
   if(b.mate)return 'Mate for you'
   if(a.mate&&a.value<0)return 'Defense'
   const drop=(lichessChance(a)-lichessChance(b))/2
-  if(a.mate)return a.value>3&&drop<.04?'Still winning':'Missed mate'
+  if(a.mate)return a.value>3&&drop<.04?'Also winning':'Missed mate'
   if(drop<.04)return 'Playable alternative'
   const grade=studyGrade(drop*2)
   if(grade==='good')return 'Slight loss'
@@ -371,7 +371,7 @@ const coach=(()=>{
   function unavailable(){
    if(task!==job)return
    stop();grade.textContent=move.san+' · No evaluation'
-   text.textContent='The local engine didn\'t respond. You can try again or ask for a hint.'
+   text.textContent='The local engine did not respond. Try again or ask for a hint.'
   }
   function result(b){
    const position=new Chess(after)
@@ -384,7 +384,7 @@ const coach=(()=>{
    stop()
    const label=classify(ref,b)
    tries.push({san:move.san,label,s:b})
-   const viable=['Playable alternative','Still winning','Mate for you','Defense'].includes(label)
+   const viable=['Playable alternative','Also winning','Mate for you','Defense'].includes(label)
    if(viable)failed=priorFailure
    grade.dataset.tone=viable?'good':label==='Blunder'||label==='Missed mate'?'bad':'warn'
    grade.textContent=move.san+' · '+label
@@ -393,7 +393,7 @@ const coach=(()=>{
    if(terminal){text.textContent='Your move ends the game in a draw.';return}
    id('variation').hidden=false;showLine(0)
    if(!viable&&!b.mate&&!before.mate){
-    if(before.value>=100&&Math.abs(b.value)<50)text.textContent+=' Your advantage vanishes.'
+    if(before.value>=100&&Math.abs(b.value)<50)text.textContent+=' The advantage is lost.'
     else if(before.value>=-30&&b.value<=-100)text.textContent+=' You end up worse.'
    }
    if(!viable&&b.mate&&b.value<0)text.textContent+=' Mate in '+Math.abs(b.value)+'.'
@@ -481,9 +481,9 @@ const coach=(()=>{
   }else if(pos.in_checkmate())id('swing').textContent='Checkmate'
   const rows=[`<div class="cmpRow good"><b>${move.san}</b><span>${revealed?'solution':'your move'}</span><span>${b?score(b):pos.in_checkmate()?'mate':'–'}</span></div>`]
   const seen=new Set([move.san])
-  for(const t of tries){if(seen.has(t.san))continue;seen.add(t.san);rows.push(`<div class="cmpRow ${['Playable alternative','Still winning','Mate for you','Defense'].includes(t.label)?'good':'bad'}"><b>${t.san}</b><span>${t.label.toLowerCase()}</span><span>${score(t.s)}</span></div>`)}
+  for(const t of tries){if(seen.has(t.san))continue;seen.add(t.san);rows.push(`<div class="cmpRow ${['Playable alternative','Also winning','Mate for you','Defense'].includes(t.label)?'good':'bad'}"><b>${t.san}</b><span>${t.label.toLowerCase()}</span><span>${score(t.s)}</span></div>`)}
   const cmp=id('compare');cmp.hidden=rows.length<2
-  cmp.innerHTML='<small>What you tried, evaluated from your side</small>'+rows.join('')
+  cmp.innerHTML='<small>Moves analyzed, evaluated from your side</small>'+rows.join('')
   if(line.length>1){id('variation').hidden=false;showLine(0)}else text.textContent=pos.in_checkmate()?'Checkmate.':'End of the game.'
   id('explore').hidden=false;id('explore').textContent='Explore from here'
  }
@@ -538,8 +538,8 @@ function sceneCount(){
 function sinPosiciones(){
  active=false;freePlay=true;daily=false;current=null;game=new Chess();me='w';last=[];selected=''
  id('boardSlot').append(q('figure'))
- id('sceneTurn').textContent='No positions of your own yet'
- id('sceneTitle').parentElement.textContent='They come from the mistakes in your games.'
+ id('sceneTurn').textContent='No positions of your own'
+ id('sceneTitle').parentElement.textContent='Taken from the mistakes in your games.'
  q('.hints').hidden=true
  draw()
 }
