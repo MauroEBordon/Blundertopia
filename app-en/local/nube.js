@@ -67,15 +67,24 @@ window.journeyNube = (() => {
     for (let i = 0; i < b.length; i += 32768) s += String.fromCharCode(...b.subarray(i, i + 32768));
     return btoa(s);
   }
-  const abrir = async z => JSON.parse(await new Response(new Blob([Uint8Array.from(atob(z), c => c.charCodeAt(0))]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
+  // Con un bucle: Uint8Array.from con una función es unas diez veces más lento en archivos grandes.
+  function bytes(z) {
+    const s = atob(z), b = new Uint8Array(s.length);
+    for (let i = 0; i < b.length; i++) b[i] = s.charCodeAt(i);
+    return b;
+  }
+  const abrir = async z => JSON.parse(await new Response(new Blob([bytes(z)]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
 
   // ---------- sincronizar ----------
   const CADA = 60000, // entre páginas no hace falta volver a preguntar
-    ESPERA = 2000, // lo máximo que una página espera a la nube antes de abrir con lo que hay
+    ESPERA = 2000, // lo máximo que una página espera a la nube, solo si hace rato que no se sincroniza
+    RATO = 30 * 60000,
     PAUSA = 30000, // después de guardar algo
     LOTE = 1.5e6;
   const HORA = 'cj-nube-at';
   // Las partidas bajadas no se suben: cada dispositivo las vuelve a pedir a Lichess y Chess.com.
+  // Pesan mucho y no se editan: se guardan sin copia de la última versión en común.
+  const SIN_BASE = new Set(['analysis', 'archivo']);
   const propia = ns => ns !== 'inbox' && (ns === '_uso' || ns[0] !== '_');
 
   function montar({ base, pedir, cierre, real }) {
@@ -130,9 +139,9 @@ window.journeyNube = (() => {
       const enviado = new Map(lote.map(x => [clave(x.ns, x.p), x]));
       for (const [ns, p, rev] of hechos) {
         const e = enviado.get(clave(ns, p));
-        s.put({ rev, base: ns === 'analysis' ? undefined : e.x?.d }, ['_sinc', ns, p]);
+        s.put({ rev, base: SIN_BASE.has(ns) ? undefined : e.x?.d }, ['_sinc', ns, p]);
         // Lo que esta página conoce ya está en la cuenta, salvo que se haya juntado con algo que no leyó.
-        if ((vistos.get(clave(ns, p))?.rev || 0) === e.rev) vistos.set(clave(ns, p), { rev, d: ns === 'analysis' ? undefined : e.x?.d });
+        if ((vistos.get(clave(ns, p))?.rev || 0) === e.rev) vistos.set(clave(ns, p), { rev, d: SIN_BASE.has(ns) ? undefined : e.x?.d });
         if (ns === '_uso') { s.delete(['_sucio', ns, p]); continue; }
         const a = s.get([ns, p]);
         // Si cambió mientras se subía, queda para la próxima.
@@ -143,7 +152,7 @@ window.journeyNube = (() => {
         const m = s.get(['_sinc', ns, p]), sucio = s.get(['_sucio', ns, p]), a = s.get([ns, p]);
         a.onsuccess = () => {
           if (m.result?.rev >= rev) return;
-          s.put({ rev, base: ns === 'analysis' ? undefined : d }, ['_sinc', ns, p]);
+          s.put({ rev, base: SIN_BASE.has(ns) ? undefined : d }, ['_sinc', ns, p]);
           const aca = sucio.result ? a.result : undefined;
           if (d === undefined && aca) return; // lo borraste allá y lo cambiaste acá: queda
           if (d === undefined) s.delete([ns, p]);
@@ -193,11 +202,16 @@ window.journeyNube = (() => {
       const c = await cuenta();
       return !!c && !c.caida && (await pedir((await tienda()).count(rango('_sucio')))) > 0;
     }
-    // Al abrir la app espera un momento a la nube, para no mostrar algo viejo.
+    // Al abrir la app después de un rato espera un momento a la nube, para no mostrar algo viejo.
+    // Si no, abre con lo que hay y avisa si llegó algo (evento journeynube). Guardar sobre algo viejo no pisa nada: se junta (guardando).
     const lista = (async () => {
       const c = await cuenta().catch(() => null);
       if (!c || c.caida) return;
-      if (Date.now() - (+localStorage.getItem(HORA) || 0) > CADA) await Promise.race([callado(), new Promise(r => setTimeout(r, ESPERA))]);
+      const pasaron = Date.now() - (+localStorage.getItem(HORA) || 0);
+      if (pasaron > CADA) {
+        const x = callado().then(r => r?.llegaron.size && dispatchEvent(new Event('journeynube')));
+        if (pasaron > RATO) await Promise.race([x, new Promise(r => setTimeout(r, ESPERA))]);
+      }
       else if (await hayAlgo()) reloj ||= setTimeout(callado, 4000);
     })().catch(() => {});
     document.addEventListener('visibilitychange', async () => {
@@ -207,7 +221,7 @@ window.journeyNube = (() => {
     return {
       lista, sincronizar, cuenta,
       // navegador.js avisa lo que lee y lo que guarda.
-      leido(ns, p, x, rev) { vistos.set(clave(ns, p), { rev: rev || 0, d: ns === 'analysis' ? undefined : x.d }); },
+      leido(ns, p, x, rev) { vistos.set(clave(ns, p), { rev: rev || 0, d: SIN_BASE.has(ns) ? undefined : x.d }); },
       // Dentro de la misma transacción que guarda. Si llegó algo de otro dispositivo después de que la página leyó, se junta.
       guardando(s, ns, p, x, actual, seguir) {
         if (!propia(ns)) return seguir(x);
@@ -262,6 +276,6 @@ window.journeyNube = (() => {
       },
     };
   }
-  return { fusionar, juntar, igual, montar };
+  return { fusionar, juntar, igual, bytes, montar };
 })();
 if (typeof module !== 'undefined') module.exports = window.journeyNube;
