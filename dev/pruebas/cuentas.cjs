@@ -50,9 +50,12 @@ w.stdout.on('data', x => (registro += x)); w.stderr.on('data', x => (registro +=
   await put(pc, 'puzzles', { log: [['a', 1, 1.78e12]], updated: 1 });
   await put(cel, 'puzzles', { log: [['b', 0, 1.78e12 + 5]], updated: 2 });
   await put(cel, 'blunder', { pos: { x: { due: 3 } } });
+  const juegos = (p, d) => p.evaluate(d => fetch('/api/db/cuentas?p=cuentas/main', { method: 'PUT', body: JSON.stringify({ d, t: Date.now() }) }).then(() => 0), d);
+  await juegos(pc, { lichess: 'uno', chesscom: '' }); await juegos(cel, { lista: [{ sitio: 'Chess.com', usuario: 'dos' }] });
   assert.equal(pedido, null);
   await entrar(pc); await entrar(cel); await sinc(pc);
   for (const p of [pc, cel]) {
+    assert.deepEqual((await p.evaluate(() => fetch('/api/db/cuentas').then(r => r.json())))['cuentas/main'].d.lista.map(x => x.usuario).sort(), ['dos', 'uno']);
     assert.deepEqual((await get(p, 'puzzles')).log.map(x => x[0]), ['a', 'b']);
     assert.deepEqual((await get(p, 'blunder')).pos, { x: { due: 3 } });
   }
