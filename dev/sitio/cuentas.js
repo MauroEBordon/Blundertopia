@@ -97,7 +97,7 @@ const entero = x => Number.isSafeInteger(x) && x >= 0;
 const bien = c => c && /^(_uso|[a-z0-9][a-z0-9_-]{0,59})$/.test(c.ns) && typeof c.p === 'string' && c.p.length > 0 && c.p.length <= 300 && entero(c.rev) && Number.isFinite(c.t) && (c.z === null || typeof c.z === 'string');
 
 export async function cuentas(req, env, url) {
-  const ruta = url.pathname.slice(8);
+  const ruta = url.pathname.slice('/account/'.length);
   // La dirección provisoria no tiene cuentas.
   const activo = !!(env.GOOGLE_ID && env.GOOGLE_SECRETO) && ['blundertopia.com', 'localhost'].includes(url.hostname);
   const [id, llave] = (galleta(req, SESION) || '').split('.');
@@ -111,8 +111,8 @@ export async function cuentas(req, env, url) {
       return json({ activo, cuenta: c && { ...c, uid: id } });
     }
     if (!activo) return json({ activo }, 404);
-    const vuelta = url.origin + '/cuenta/google';
-    if (ruta === 'entrar') {
+    const vuelta = url.origin + '/account/google';
+    if (ruta === 'login') {
       const v = url.searchParams.get('volver') || '',
         volver = /^\/([a-z0-9_-]+\/)*$/.test(v) ? v : '/',
         estado = azar(), secreto = azar(), nonce = azar();
@@ -123,7 +123,7 @@ export async function cuentas(req, env, url) {
     if (ruta === 'google') {
       const [estado, secreto, nonce, volver = '/'] = (galleta(req, PASO) || '').split('.'),
         fin = poner(PASO, '', 0),
-        mal = x => ir(volver + '?entrar=' + x, [fin]);
+        mal = x => ir(volver + '?login=' + x, [fin]);
       if (url.searchParams.get('error')) return mal('no');
       if (!estado || url.searchParams.get('state') !== estado) return mal('error');
       const r = await fetch(env.GOOGLE_LLAVES || LLAVES, {
@@ -140,7 +140,7 @@ export async function cuentas(req, env, url) {
       if (!['https://accounts.google.com', 'accounts.google.com'].includes(q.iss) || q.aud !== env.GOOGLE_ID || q.nonce !== nonce || !(q.exp * 1000 > Date.now()) || !q.sub) return mal('error');
       const suya = env.CUENTAS.idFromName('google:' + q.sub), nueva = azar();
       await env.CUENTAS.get(suya).entrar(q.email || '', await huella(nueva));
-      return ir(volver + '?entrar=ok', [fin, poner(SESION, suya + '.' + nueva, ANIO / 1000)]);
+      return ir(volver + '?login=ok', [fin, poner(SESION, suya + '.' + nueva, ANIO / 1000)]);
     }
     return json({}, 404);
   }

@@ -1,4 +1,4 @@
-// Lo que corre en Cloudflare: elegir español o inglés, encontrar los archivos compartidos y, en /cuenta/, las cuentas (cuentas.js).
+// Lo que corre en Cloudflare: elegir español o inglés, encontrar los archivos compartidos y, en /account/, las cuentas (cuentas.js).
 // Solo pasan por acá las páginas y lo que lista run_worker_first en wrangler.jsonc; lo demás sale directo.
 import { Cuenta, cuentas } from './cuentas.js';
 export { Cuenta };
@@ -11,7 +11,7 @@ function idioma(req) {
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
-    if (url.pathname.startsWith('/cuenta/')) return cuentas(req, env, url);
+    if (url.pathname.startsWith('/account/')) return cuentas(req, env, url);
     if (req.method !== 'GET' && req.method !== 'HEAD') return new Response('No', { status: 405 });
     if (url.hostname.startsWith('www.')) return Response.redirect(url.href.replace('//www.', '//'), 301);
     const ruta = url.pathname.replace(/\/index\.html$/, '/');

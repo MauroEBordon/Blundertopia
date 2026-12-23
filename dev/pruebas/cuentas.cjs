@@ -22,7 +22,7 @@ w.stdout.on('data', x => (registro += x)); w.stderr.on('data', x => (registro +=
 
 (async () => {
   for (let i = 0; ; i++) {
-    if (await fetch(S + '/cuenta/yo').then(r => r.ok).catch(() => false)) break;
+    if (await fetch(S + '/account/yo').then(r => r.ok).catch(() => false)) break;
     if (i > 90) throw Error('wrangler no arrancó');
     await new Promise(r => setTimeout(r, 1000));
   }
@@ -105,15 +105,15 @@ w.stdout.on('data', x => (registro += x)); w.stderr.on('data', x => (registro +=
   console.log('OK: salir y entrar con otra cuenta');
 
   // Pedidos ajenos o sin sesión.
-  const post = (h, c = '{}') => fetch(S + '/cuenta/sinc', { method: 'POST', headers: h, body: c }).then(r => r.status);
+  const post = (h, c = '{}') => fetch(S + '/account/sinc', { method: 'POST', headers: h, body: c }).then(r => r.status);
   assert.equal(await post({}), 403);
   assert.equal(await post({ Origin: S }), 401);
   assert.equal(await post({ Origin: S, Cookie: '__Host-blundertopia=' + 'a'.repeat(64) + '.x' }), 401);
   const id = (await cel.context().cookies()).find(c => c.name === '__Host-blundertopia');
   assert.ok(id.httpOnly && id.secure);
   assert.equal(await post({ Origin: S, Cookie: '__Host-blundertopia=' + id.value.split('.')[0] + '.otra' }, '{"nac":"x","desde":0,"cambios":[]}'), 401);
-  assert.equal(await fetch(S + '/cuenta/google?code=x&state=falso', { redirect: 'manual' }).then(r => r.headers.get('location')), '/?entrar=error');
-  assert.equal(await cel.evaluate(() => fetch('/cuenta/entrar?volver=//malo.com', { redirect: 'manual' }).then(r => r.type)), 'opaqueredirect');
+  assert.equal(await fetch(S + '/account/google?code=x&state=falso', { redirect: 'manual' }).then(r => r.headers.get('location')), '/?login=error');
+  assert.equal(await cel.evaluate(() => fetch('/account/login?volver=//malo.com', { redirect: 'manual' }).then(r => r.type)), 'opaqueredirect');
   console.log('OK: sin sesión no se llega a los datos');
 
   // Borrar la cuenta deja el progreso en el navegador y la sesión deja de valer.
