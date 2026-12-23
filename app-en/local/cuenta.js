@@ -8,7 +8,7 @@
   const q = new URLSearchParams(location.search).get('login');
   if (q) history.replaceState(null, '', location.pathname + location.hash);
   const G = '<svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.7 1.2 9.2 3.6l6.9-6.9C35.9 2.4 30.5 0 24 0 14.6 0 6.5 5.4 2.6 13.2l8 6.2C12.4 13.7 17.7 9.5 24 9.5Z"/><path fill="#4285F4" d="M47 24.6c0-1.6-.2-3.1-.4-4.6H24v9h12.9c-.6 3-2.3 5.5-4.8 7.2l7.7 6C44.4 38 47 32 47 24.6Z"/><path fill="#FBBC05" d="M10.5 28.6a14.5 14.5 0 0 1 0-9.2l-8-6.2a24 24 0 0 0 0 21.6l8-6.2Z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.2 1.5-4.9 2.3-8.2 2.3-6.3 0-11.6-4.2-13.5-9.9l-8 6.2C6.5 42.6 14.6 48 24 48Z"/></svg>';
-  const PRIVACIDAD = '<a href="/privacy/">Privacy</a> <a href="/terms/">Terms</a>';
+  const PRIVACIDAD = '<span class="legal"><a href="/privacy/">Privacy</a> <a href="/terms/">Terms</a></span>';
   const caja = (html, nota = '') => {
     host.innerHTML = `<h2>Your account</h2>${html}<p class="mut" role="status">${nota}</p>`;
     host.hidden = false;
@@ -29,14 +29,14 @@
   if (!estado.activo) return;
   if (!estado.cuenta) {
     const vencida = await nube.cuenta();
-    caja(`<p>Optional: saves your progress and brings it to your other devices.</p><div class="row"><a class="btn entrar" style="display:inline-flex;align-items:center;gap:10px;background:transparent;color:var(--cj-ink);border:1px solid var(--cj-line2)" href="/account/login?volver=${encodeURIComponent(location.pathname)}">${G}<span>Sign in with Google</span></a> ${PRIVACIDAD}</div>`,
+    caja(`<p>Optional: saves your progress and brings it to your other devices.</p><div class="fila"><a class="b2 entrar" href="/account/login?volver=${encodeURIComponent(location.pathname)}">${G}<span>Sign in with Google</span></a> ${PRIVACIDAD}</div>`,
       q === 'error' ? 'Couldn\'t sign you in. Try again.' : vencida ? 'Sign in again to keep syncing.' : '');
     return;
   }
   const c = estado.cuenta;
   document.getElementById('avisoWeb')?.remove(); // con cuenta ya no está solo en este navegador
   if (!(await nube.unir(c))) {
-    caja(`<p>This browser holds another account's progress. You signed in as <b>${esc(c.correo)}</b>.</p><div class="row"><button id="cnOtra">Use the other account</button><button class="sec" id="cnUsar">Use this one</button></div>`);
+    caja(`<p>This browser holds another account's progress. You signed in as <b>${esc(c.correo)}</b>.</p><div class="fila"><button class="bt" id="cnOtra">Use the other account</button><button class="b2" id="cnUsar">Use this one</button></div>`);
     boton('cnOtra', async () => { await mandar('salir'); location.href = '/account/login?volver=' + encodeURIComponent(location.pathname); });
     boton('cnUsar', async b => {
       if (!seguro(b, 'This removes the other account\'s progress from here. Continue?')) return;
@@ -44,7 +44,7 @@
     });
     return;
   }
-  caja(`<p><b>${esc(c.correo)}</b></p><div class="row"><button id="cnYa">Sync now</button><button class="sec" id="cnSalir">Sign out</button><button class="sec" id="cnBajar">Download my data</button><button class="sec" id="cnBorrar">Delete account</button> ${PRIVACIDAD}</div>`);
+  caja(`<p><b>${esc(c.correo)}</b></p><div class="fila"><button class="b2" id="cnYa">Sync now</button><button class="b2" id="cnSalir">Sign out</button><button class="lk" id="cnBajar">Download my data</button><button class="lk mal" id="cnBorrar">Delete account</button> ${PRIVACIDAD}</div>`);
   const alDia = async () => {
     decir('Syncing…');
     try {

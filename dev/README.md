@@ -52,7 +52,7 @@ versiones (ver `.gitignore`).
 ## Módulos compartidos (`../app/local/`)
 
 - `shim.js`: guarda en `/api/db/<herramienta>` lo que antes guardaba Claude.
-- `navegador.js`: en internet, contesta los pedidos a `/api/` desde el navegador (IndexedDB) en vez de `dev/servidor/`. `cuentas.js`: tus cuentas de Lichess y Chess.com (Inicio la primera vez, después Perfil, en `/datos/`). Importar en Perfil junta lo del archivo con lo que ya hay. La colección `archivo` guarda datos propios que reemplazan a los `.json` y `.gz` de inicio, secciones y tools solo en ese navegador (o cuenta), como las partidas viejas ya analizadas o los finales y las aperturas de tus partidas (`mios.json` en tools/endgames y tools/openings, vacíos en el repo): `ruta#0`, `ruta#1`… con `{n, de, z}` (gzip en base64).
+- `navegador.js`: en internet, contesta los pedidos a `/api/` desde el navegador (IndexedDB) en vez de `dev/servidor/`. `cuentas.js`: tus cuentas de Lichess y Chess.com (Inicio la primera vez, después Perfil, en `/profile/`; `/datos/` lleva ahí). Importar en Perfil junta lo del archivo con lo que ya hay. La colección `archivo` guarda datos propios que reemplazan a los `.json` y `.gz` de inicio, secciones y tools solo en ese navegador (o cuenta), como las partidas viejas ya analizadas o los finales y las aperturas de tus partidas (`mios.json` en tools/endgames y tools/openings, vacíos en el repo): `ruta#0`, `ruta#1`… con `{n, de, z}` (gzip en base64).
 - `v2.js`, `directory.js`: la barra de arriba, Ajustes y «Todas las herramientas» (K), iguales en todas las páginas.
 - `medidas.js`: mide una partida (precisión, errores, tiempos, motivos). `repertorio.js`: tus líneas de apertura.
 - `mirepertorio.js`: arma tu repertorio con la jugada que más hacés en cada posición de tus últimas 1.000 partidas online, y la
@@ -70,6 +70,8 @@ versiones (ver `.gitignore`).
 ## Las páginas nuevas
 
 - `../app/index.html` + `../app/inicio/`: Inicio (Tu jugada, Un poco de todo y el panel de la derecha).
+- `../app/portada/`: lo que ve en internet quien todavía no tiene nada guardado, en la misma dirección que Inicio (`/#portada` la muestra siempre). `famosos.js` tiene los errores famosos.
+- `../app/profile/`: Perfil. `perfil.js` arma los números y `copias.js`, exportar, importar y el uso.
 - `../app/secciones/`: Jugar, Partidas, Aperturas, Entrenar y Estadísticas en una sola página, por hash (`rutas.js`). Los logros y papelones están en `logros.js`.
 - Botón Reportar (`../app/local/v2.js`): guarda en la sección `reportes` de la base. Al resolver uno, anotarlo en `../app/local/arreglados.json` como `{"<t>": "nota corta"}`.
   `datos.js` junta el archivo viejo con las partidas nuevas, `medir.js` mide las que faltan, `progreso.js` lee y guarda

@@ -2,7 +2,7 @@
 //   node dev/pruebas/cuentas.cjs     (necesita `npm ci` y Playwright con Chromium)
 const http = require('node:http'), assert = require('node:assert/strict'), { spawn } = require('node:child_process'), fs = require('node:fs'), os = require('node:os'), path = require('node:path');
 const { chromium } = require('playwright');
-const raiz = path.resolve(__dirname, '../..'), S = 'http://localhost:8787', PAGINA = process.env.PAGINA || '/datos/';
+const raiz = path.resolve(__dirname, '../..'), S = 'http://localhost:8787', PAGINA = process.env.PAGINA || '/profile/';
 let persona = 'ana', pedido = null;
 const google = http.createServer((q, r) => {
   const u = new URL(q.url, 'http://localhost:8790');

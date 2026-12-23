@@ -1,5 +1,6 @@
 // Inicio: “Tu jugada” y la sesión de 15 posiciones. Lo de la derecha (partidas, jugadas por día, ideas) está en panel.js.
 ;(async()=>{
+if(await window.journeyPortada)return // quien entra por primera vez ve la portada (portada/portada.js)
 const id=x=>document.getElementById(x),q=x=>document.querySelector(x)
 // Vienen de puzzles de Lichess (dev/puzzles/arranque.py) hasta que haya errores propios; en un puzzle no hay jugada tuya (null) y la fecha es su id.
 // Cada posición: [fen, jugadas que sirven, la que jugaste, fecha, número de jugada, última del rival, casilla, apertura, color, partidas atrás].

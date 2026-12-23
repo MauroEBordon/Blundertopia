@@ -8,7 +8,7 @@
     ['aperturas', 'Aperturas', '/secciones/#aperturas'],
     ['entrenar', 'Entrenar', '/secciones/#entrenar'],
     ['estadisticas', 'Estadísticas', '/secciones/#est-resumen'],
-    ['perfil', 'Perfil', '/datos/'],
+    ['perfil', 'Perfil', '/profile/'],
   ];
   // En el celular las secciones van abajo, con ícono y nombre corto. Perfil queda arriba, al lado de Ajustes.
   const CEL = {
@@ -28,6 +28,8 @@
     ['ciruela', 'Ciruela', '#d6c6c8', '#876379'],
   ];
   const aj = window.ChessJourney.ajustes;
+  const LENGUAS = [['es', 'Español'], ['en', 'English']],
+    OTRO = LENGUAS.find(x => x[0] !== window.ChessJourney.idioma);
   const host = document.createElement('div');
   host.id = 'v2navigation';
   const root = host.attachShadow({ mode: 'open' });
@@ -43,11 +45,27 @@
  nav>a.marca{display:flex;align-items:center;gap:10px;font:510 26px/1 News,serif;letter-spacing:-.8px;color:#e6dfd0;padding-left:0;margin-right:22px;border:0}
  .marca svg{width:32px;height:32px;stroke-width:1.45;color:#e6be72;margin-top:-5px}
  .marca em{font-weight:420;color:#e6be72}
- #idioma{display:flex;margin-left:auto}
- #idioma button{min-height:42px;min-width:38px;text-align:center;color:#aaaa9e;font-weight:500}
- #idioma button:hover{color:#e6dfd0}
- #idioma button[aria-pressed=true]{color:#e6be72}
- #reporta{min-height:42px;padding:0 12px;color:#aaaa9e;font-weight:500}
+ nav>a[data-k=perfil]{order:1;padding:0;margin:0 2px;border:0;width:42px;height:42px;display:grid;place-items:center}
+ nav>a[data-k=perfil] svg{display:block;width:34px;height:34px;padding:6px;border-radius:50%;border:1.5px solid #4a544b;stroke-width:1.8;transition:background .25s,color .25s,border-color .25s}
+ nav>a[data-k=perfil] span{display:none}
+ nav>a[data-k=perfil]:hover svg{color:#e6dfd0;border-color:#aaaa9e}
+ nav>a[data-k=perfil][aria-current] svg{background:#e6be72;border-color:#e6be72;color:#251b05}
+ #abre{order:2}
+ .otra,#entra{display:none}
+ .lengua p{position:relative;display:grid;grid-template-columns:1fr 1fr;border:1px solid #4a544b;margin:0}
+ .lengua i{position:absolute;inset:0 50% 0 0;background:#e6be72;transition:transform .28s cubic-bezier(.22,.8,.24,1)}
+ .lengua p.en i{transform:translateX(100%)}
+ .lengua button{position:relative;min-height:42px;text-align:center;color:#aaaa9e;font-weight:500;transition:color .2s}
+ .lengua button[aria-pressed=true]{color:#251b05}
+ /* En la portada: la marca, el otro idioma y entrar. */
+ :host([data-en=espera]) nav{visibility:hidden}
+ :host([data-en=portada]) :is(nav>a[data-k],#reporta,#abre){display:none}
+ :host([data-en=portada]) :is(.otra,#entra:not([hidden])){display:flex;align-items:center;min-height:44px;padding:0 14px;color:#aaaa9e;font-weight:500}
+ :host([data-en=portada]) .otra{margin-left:auto}
+ :host([data-en=portada]) .otra:hover{color:#e6dfd0}
+ :host([data-en=portada]) #entra{border:1px solid #39413a;color:#e6dfd0;padding:0 16px}
+ :host([data-en=portada]) #entra:hover{background:#29302a}
+ #reporta{margin-left:auto;min-height:42px;padding:0 12px;color:#aaaa9e;font-weight:500}
  #reporta:hover{color:#e6dfd0}
  #abre{min-height:42px;padding:0 15px;border:1px solid #39413a;font-weight:500}
  #abre:hover,#abre[aria-expanded=true]{background:#29302a}
@@ -56,6 +74,7 @@
  #aj>button,#aj>a{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:44px}
  #aj>a{color:#e6be72;font-weight:500}
  #aj>a:hover{text-decoration:underline;text-underline-offset:4px}
+ #aj>.lengua{border:0}
  #aj>div{border-top:1px solid #39413a;padding:10px 0;display:grid;gap:2px}
  #aj>div+a{border-top:1px solid #39413a}
  #aj small{color:#aaaa9e;font-size:14px}
@@ -91,12 +110,11 @@
  #rep li span{white-space:pre-wrap;overflow-wrap:anywhere}
  #rep li small{color:#aaaa9e;font-size:14px;grid-column:1}
  #rep li small b{color:#7fb8a8;font-weight:500}
- nav>a[data-k] :is(svg,small),#abre svg,#volver{display:none}
+ nav>a[data-k]:not([data-k=perfil]) svg,nav>a[data-k] small,#abre svg,#volver{display:none}
  @media(max-width:760px){
   nav{height:54px;padding:0 8px 0 16px;gap:0}
   nav>a.marca{font-size:23px;gap:8px;margin:0;white-space:nowrap}
   .marca svg{width:27px;height:27px}
-  #idioma button{min-height:44px;min-width:40px}
   #reporta{display:none}
   #abre{border:0;min-height:44px;width:44px;display:grid;place-items:center;color:#aaaa9e}
   #abre span{display:none}
@@ -107,15 +125,14 @@
   nav>a[data-k] small{display:block;font-size:12px;line-height:1.3}
   nav>a[data-k] span{display:none}
   nav>a[aria-current]{color:#e6be72}
-  nav>a[data-k=perfil]{position:static;order:1;width:44px;height:44px;padding:0;background:none;border:0;place-content:center}
+  nav>a[data-k=perfil]{position:static;width:44px;height:44px;margin:0 0 0 auto;padding:0;background:none;border:0;place-content:center}
   nav>a[data-k=perfil] small{display:none}
-  #abre{order:2}
   /* Adentro de una herramienta la barra se va: queda el tablero y una flecha para volver. */
-  :host([data-en=herramienta]) :is(nav>a[data-k],nav>a.marca,#idioma){display:none}
+  :host([data-en=herramienta]) :is(nav>a[data-k],nav>a.marca){display:none}
   :host([data-en=herramienta]) #volver{display:flex;align-items:center;gap:6px;margin:0 auto 0 -8px;padding:0 10px 0 0;min-height:44px;border:0;color:#e6dfd0}
  }
  @media(prefers-reduced-motion:no-preference){dialog[open]{animation:enter .16s ease-out}@keyframes enter{from{opacity:0;transform:translateY(8px)}}}
- </style><nav aria-label="Secciones"><a id="volver" href="/">${icon('M15 5l-7 7 7 7')}<span></span></a><a class="marca" href="/">${icon('M4 21h16M6 18h12M7 15c1-3 7-3 6-7l-6 4-3-2 5-6 1-2 2 2c6 0 7 6 6 11H7Z M10 6h.3')}<span>${window.journeySitio.nombre.replace(/ (\S+)$/, ' <em>$1</em>')}</span></a>${NAV.map(([k, n, u]) => `<a data-k="${k}" href="${u}" aria-label="${n}">${icon(CEL[k][1])}<span>${n}</span><small>${CEL[k][0]}</small></a>`).join('')}<div id="idioma" role="group" aria-label="Idioma">${[['es', 'ES', 'Español'], ['en', 'EN', 'English']].map(([k, n, t]) => `<button lang="${k}" data-idioma="${k}" title="${t}" aria-label="${t}" aria-pressed="${k === window.ChessJourney.idioma}">${n}</button>`).join('')}</div><button id="reporta" title="Anotar algo que anda mal o que querés cambiar">Reportar</button><button id="abre" aria-expanded="false" aria-label="Ajustes">${icon('M4 7h9m5 0h2M4 17h2m5 0h9M18 7a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0ZM11 17a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Z')}<span>Ajustes</span></button><div id="aj" hidden></div></nav>
+ </style><nav aria-label="Secciones"><a id="volver" href="/">${icon('M15 5l-7 7 7 7')}<span></span></a><a class="marca" href="/">${icon('M4 21h16M6 18h12M7 15c1-3 7-3 6-7l-6 4-3-2 5-6 1-2 2 2c6 0 7 6 6 11H7Z M10 6h.3')}<span>${window.journeySitio.nombre.replace(/ (\S+)$/, ' <em>$1</em>')}</span></a>${NAV.map(([k, n, u]) => `<a data-k="${k}" href="${u}" aria-label="${n}">${icon(CEL[k][1])}<span>${n}</span><small>${CEL[k][0]}</small></a>`).join('')}<button class="otra" data-idioma="${OTRO[0]}" lang="${OTRO[0]}">${OTRO[1]}</button><a id="entra" href="/account/login?volver=/profile/" hidden>Entrar</a><button id="reporta" title="Anotar algo que anda mal o que querés cambiar">Reportar</button><button id="abre" aria-expanded="false" aria-label="Ajustes">${icon('M4 7h9m5 0h2M4 17h2m5 0h9M18 7a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0ZM11 17a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Z')}<span>Ajustes</span></button><div id="aj" hidden></div></nav>
  <dialog aria-label="Todas las herramientas">${window.journeyTools.map(([g, L]) => `<h3>${g}</h3>` + L.map(([n, u, h, d]) => `<a href="${u}">${icon(d)}${n}<span>${h}</span></a>`).join('')).join('')}</dialog><dialog id="rep" aria-label="Reportar"></dialog>`;
   const $ = s => root.querySelector(s),
     panel = $('#aj'),
@@ -125,21 +142,29 @@
   root.querySelectorAll('nav>a[data-k]').forEach((a, i) => a.style.setProperty('--i', i));
 
   // Idioma: queda en una cookie, porque es el servidor el que elige qué versión de cada página manda.
-  $('#idioma').onclick = e => {
-    const k = e.target.dataset.idioma;
+  function hablar(k) {
     if (!k || k === window.ChessJourney.idioma) return;
     document.cookie = 'cj-idioma=' + k + ';path=/;max-age=31536000;samesite=lax';
-    location.reload();
-  };
+    if (host.dataset.en === 'portada') sessionStorage.setItem('cj-mismo', 1); // sigue el mismo problema
+    // Primero se ve el cambio en el selector y después se va la página.
+    panel.querySelector('.lengua p')?.classList.toggle('en', k === 'en');
+    const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (!quieto) for (const m of document.querySelectorAll('main')) m.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 260, fill: 'forwards' });
+    setTimeout(() => location.reload(), quieto ? 0 : 260);
+  }
+  $('.otra').onclick = e => hablar(e.currentTarget.dataset.idioma);
 
   // La sección en la que estás.
   function marcar() {
     const t = location.pathname.match(/^\/tools\/([\w-]+)/)?.[1],
       h = location.hash.slice(1),
-      k = t ? DE[t] : location.pathname.startsWith('/secciones') ? (/^est/.test(h) ? 'estadisticas' : /^ap/.test(h) ? 'aperturas' : h || 'partidas') : location.pathname.startsWith('/datos') ? 'perfil' : location.pathname === '/' || location.pathname === '/index.html' ? 'inicio' : '';
+      k = t ? DE[t] : location.pathname.startsWith('/secciones') ? (/^est/.test(h) ? 'estadisticas' : /^ap/.test(h) ? 'aperturas' : h || 'partidas') : location.pathname.startsWith('/profile') ? 'perfil' : location.pathname === '/' || location.pathname === '/index.html' ? 'inicio' : '';
     const sec = t && NAV.find(x => x[0] === k);
-    host.dataset.en = sec ? 'herramienta' : '';
-    document.documentElement.style.setProperty('--barra', sec ? '0px' : '60px');
+    // Quien usa alguna sección ya entró: desde ahí, Inicio es su Inicio y no la portada. En Perfil todavía puede no haber nada.
+    if (k && k !== 'inicio' && k !== 'perfil') try { localStorage.setItem('cj-dentro', 1); } catch {}
+    const portada = k === 'inicio' && window.journeyPortada ? document.documentElement.dataset.portada || 'espera' : 'no';
+    host.dataset.en = sec ? 'herramienta' : { si: 'portada', no: '', espera: 'espera' }[portada];
+    document.documentElement.style.setProperty('--barra', sec || portada === 'si' ? '0px' : '60px');
     if (sec) {
       // Si entraste desde Inicio, la flecha vuelve a Inicio.
       const desde = document.referrer === location.origin + '/' ? NAV[0] : sec;
@@ -152,6 +177,13 @@
   }
   marcar();
   addEventListener('hashchange', marcar);
+  // La portada avisa si se muestra. Entrar aparece solo si el sitio tiene cuentas activadas.
+  function conPortada() {
+    marcar();
+    if (host.dataset.en === 'portada') fetch('/account/yo', { cache: 'no-store' }).then(r => r.json()).then(x => ($('#entra').hidden = !x.activo || !!x.cuenta)).catch(() => {});
+  }
+  if (document.documentElement.dataset.portada) conPortada();
+  else addEventListener('journeyportada', conPortada);
 
   // Ajustes: se aplican al instante y quedan en la base (local/shim.js).
   const son = () => window.ChessSound;
@@ -159,7 +191,7 @@
     const si = k => (aj.get(k) === false ? 'No' : 'Sí'),
       s = son(),
       actual = aj.get('tablero') || 'salvia';
-    panel.innerHTML = `<button data-si="coord"><span>Coordenadas</span><b>${si('coord')}</b></button><button data-si="desliza"><span>Piezas que se deslizan</span><b>${si('desliza')}</b></button>
+    panel.innerHTML = `<div class="lengua" role="group" aria-label="Idioma"><p class="${window.ChessJourney.idioma}"><i></i>${LENGUAS.map(([k, n]) => `<button lang="${k}" data-idioma="${k}" aria-pressed="${k === window.ChessJourney.idioma}">${n}</button>`).join('')}</p></div><button data-si="coord"><span>Coordenadas</span><b>${si('coord')}</b></button><button data-si="desliza"><span>Piezas que se deslizan</span><b>${si('desliza')}</b></button>
  <div class="tabl"><small>Tablero</small>${TABL.map(([k, n, a, b]) => `<button data-tabl="${k}" aria-pressed="${k === actual}"><i style="background:${a}"></i><i style="background:${b}"></i><b>${n}</b></button>`).join('')}</div>
  ${s ? `<div class="son"><small>Sonido</small><input type="range" min="0" max="100" step="5" value="${s.muted ? 0 : Math.round(s.volume * 100)}" aria-label="Volumen"><p>${s.sets.map((k, i) => `<button data-son="${k}" aria-pressed="${k === s.set}">${s.setNames[i]}</button>`).join('')}</p></div>` : ''}
  <a href="/tools/tilt-guard/">Pausa mental</a><a href="/creditos/">Créditos y licencias</a>${window.ChessJourney.web ? '<a href="/privacy/">Privacidad</a><a href="/terms/">Términos de uso</a>' : ''}<button data-todas><span>Todas las herramientas</span><small>K</small></button><button data-reporta>Reportar</button>`;
@@ -182,6 +214,7 @@
     const b = e.target.closest('button');
     if (!b) return;
     const d = b.dataset;
+    if (d.idioma) return hablar(d.idioma);
     if (d.si) aj.set(d.si, aj.get(d.si) === false);
     else if (d.tabl) aj.set('tablero', d.tabl);
     else if (d.son) {

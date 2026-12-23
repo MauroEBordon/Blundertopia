@@ -159,7 +159,8 @@
     try {
       if (ruta.startsWith('db/')) return await db(ruta.slice(3), q.get('p'), metodo, o.body);
       if (ruta === 'usage') return await anotarUso(JSON.parse(o.body)), json({ ok: true });
-      if (ruta === 'info') return json({ web: true, accounts: (await coleccion('cuentas').catch(() => ({})))['cuentas/main']?.d || {} });
+      // vacio: acá todavía no hay nada tuyo (lo usa la portada). Los ajustes no cuentan.
+      if (ruta === 'info') return json({ web: true, vacio: (await pedir((await base).transaction('docs').objectStore('docs').getAllKeys())).every(k => k[0] === 'ajustes' || (k[0] === '_sucio' && k[1] === 'ajustes')), accounts: (await coleccion('cuentas').catch(() => ({})))['cuentas/main']?.d || {} });
       if (ruta === 'fetch') return await afuera(q, o.signal);
       if (ruta === 'export') return await exportar(q.has('completa'));
       if (ruta === 'import') return await importar(o.body);

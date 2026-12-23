@@ -68,8 +68,9 @@ window.journeyCuentas = (() => {
     };
   }
 
-  // Perfil: la lista de cuentas y un campo para sumar o cambiar la de cada sitio.
-  async function perfil(host) {
+  // Perfil: la lista de cuentas y un campo para sumar o cambiar la de cada sitio. Avisa con cambio() cuando la lista es otra.
+  // contar(cuenta) dice cuántas partidas suyas hay, con las del archivo; hasta que se leen devuelve null y valen las bajadas.
+  async function perfil(host, cambio, contar) {
     host.innerHTML = `<ul class="ctas"></ul><form class="cuentas"><div class="sitios" role="radiogroup" aria-label="Sitio">${Object.keys(API).map((s, i) => `<label><input type="radio" name="sitio" value="${s}"${i ? '' : ' checked'}><span>${s}</span></label>`).join('')}</div><input name="usuario" aria-label="Usuario" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="30" placeholder="Tu usuario"><button class="bt">Agregar cuenta</button><p class="mut" role="status"></p></form>`;
     const [ul, f] = host.children,
       nota = f.querySelector('p'),
@@ -105,7 +106,7 @@ window.journeyCuentas = (() => {
       }
       ul.innerHTML = lista
         .map((c, i) => {
-          const n = total[clave(c)] || 0,
+          const n = contar?.(c) ?? (total[clave(c)] || 0),
             url = c.sitio === 'Lichess' ? 'https://lichess.org/@/' : 'https://www.chess.com/member/';
           return `<li><a href="${url + encodeURIComponent(c.usuario)}" target="_blank" rel="noopener">${lim(c.usuario)}</a><span class="mut">${lim(c.sitio)} · ${n === 1 ? '1 partida' : n + ' partidas'}</span><button class="lk" data-i="${i}">Quitar</button></li>`;
         })
@@ -126,6 +127,7 @@ window.journeyCuentas = (() => {
       // Las partidas quedan. Si la cuenta no era tuya, se pueden borrar las que no analizaste.
       const p = sinAnalizar[clave(c)] || [];
       nota.textContent = `Ya no se buscan partidas de ${c.usuario}. Las que llegaron quedan guardadas. `;
+      cambio?.();
       if (!p.length) return;
       const borrar = document.createElement('button');
       borrar.type = 'button';
@@ -135,6 +137,7 @@ window.journeyCuentas = (() => {
         borrar.disabled = true;
         for (const x of p) await fetch('/api/db/inbox?p=' + encodeURIComponent(x), { method: 'DELETE' });
         nota.textContent = 'Listo, borradas.';
+        cambio?.();
       };
       nota.append(borrar);
     };
@@ -148,6 +151,7 @@ window.journeyCuentas = (() => {
       if (bien) {
         f.elements.usuario.value = '';
         proximo();
+        cambio?.();
       }
       b.disabled = false;
     };

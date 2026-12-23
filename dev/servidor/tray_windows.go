@@ -31,7 +31,7 @@ func runTray(local string) {
 				case <-open.ClickedCh:
 					openBrowser(local)
 				case <-datos.ClickedCh:
-					openBrowser(local + "datos/")
+					openBrowser(local + "profile/")
 				case <-quit.ClickedCh:
 					shutdown()
 				}

@@ -1,7 +1,7 @@
 const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const root=path.resolve(__dirname,'../../app');
 let count=0;
-for(const name of ['index.html','secciones/index.html','datos/index.html',...fs.readdirSync(path.join(root,'tools')).map(t=>'tools/'+t+'/index.html')]){
+for(const name of ['index.html','secciones/index.html','profile/index.html',...fs.readdirSync(path.join(root,'tools')).map(t=>'tools/'+t+'/index.html')]){
  const file=path.join(root,name);
  if(!fs.existsSync(file))continue;
  const html=fs.readFileSync(file,'utf8');
@@ -10,7 +10,7 @@ for(const name of ['index.html','secciones/index.html','datos/index.html',...fs.
    new vm.Script(script,{filename:name});count++;
  }
 }
-for(const name of ['tools/openings/app.js','tools/review/practice.js','tools/review/sugerencia.js','tools/review/archivo.js','tools/review/vista.js','sound.js',...['local','secciones','inicio'].flatMap(dir=>fs.readdirSync(path.join(root,dir)).filter(x=>x.endsWith('.js')).map(x=>dir+'/'+x))]){
+for(const name of ['tools/openings/app.js','tools/review/practice.js','tools/review/sugerencia.js','tools/review/archivo.js','tools/review/vista.js','sound.js',...['local','secciones','inicio','portada','profile'].flatMap(dir=>fs.readdirSync(path.join(root,dir)).filter(x=>x.endsWith('.js')).map(x=>dir+'/'+x))]){
  new vm.Script(fs.readFileSync(path.join(root,name),'utf8'),{filename:name});count++;
 }
 console.log('OK: sintaxis de '+count+' scripts');

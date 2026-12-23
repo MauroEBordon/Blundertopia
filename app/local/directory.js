@@ -26,6 +26,6 @@ window.journeyTools = [
     ['Partidas', '/secciones/#partidas', 'Todas, con su análisis', 'M3 4h10M3 9h6m-6 5h3m-3 5h4m12-6a5 5 0 1 1-10 0 5 5 0 1 1 10 0Zm-1.5 3.5 4 4'],
     ['Tus errores explicados', '/tools/review/#log', 'Lo que anotaste en cada análisis', 'M3 4h10M3 9h6m-6 5h3m-3 5h4m12-6a5 5 0 1 1-10 0 5 5 0 1 1 10 0Zm-1.5 3.5 4 4'],
     ['Estadísticas', '/secciones/#est-resumen', 'Cómo jugás y cómo cambia', 'M3 3v17h18M6 14l5-5 4 3 6-8m-5 0h5v5'],
-    ['Perfil', '/datos/', 'Tus cuentas, tus datos y las copias', 'M4 6c0-4 16-4 16 0v12c0 4-16 4-16 0ZM4 6c0 4 16 4 16 0M4 12c0 4 16 4 16 0'],
+    ['Perfil', '/profile/', 'Tus cuentas, tus datos y las copias', 'M4 6c0-4 16-4 16 0v12c0 4-16 4-16 0ZM4 6c0 4 16 4 16 0M4 12c0 4 16 4 16 0'],
   ]],
 ];
