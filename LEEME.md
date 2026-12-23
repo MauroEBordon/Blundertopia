@@ -2,7 +2,7 @@
 
 Entrenador de ajedrez que aprende de tus errores: juega contra Maia, analiza tus partidas de Lichess y Chess.com y arma ejercicios con lo que te cuesta. En español e inglés.
 
-Todo corre en tu navegador. No hay cuentas ni servidor con tus datos: las partidas, los análisis y el progreso quedan en el navegador de cada persona.
+Todo corre en tu navegador, y ahí quedan las partidas, los análisis y el progreso. Quien quiera puede entrar con Google para sincronizar sus dispositivos.
 
 Licencia: AGPL-3.0 o posterior (`LICENSE`). Componentes de terceros: `CREDITOS.md` y `app/licencias/`.
 
@@ -25,7 +25,11 @@ y abrir http://localhost:8787. Hace falta Node 22 o más nuevo.
 `npx wrangler deploy` arma `sitio/` y lo sube a Cloudflare Workers (`wrangler.jsonc`). El plan gratis alcanza.
 
 - `dev/sitio/armar.cjs` junta `app/` y `app-en/` y agrega `app/local/navegador.js` a cada página. Ese archivo contesta en el navegador lo que en la versión local contesta `dev/servidor/`.
-- `dev/sitio/trabajador.js` es lo único que corre en Cloudflare: elige el idioma de cada página.
+- `dev/sitio/trabajador.js` corre en Cloudflare: elige el idioma de cada página y pasa lo de `/cuenta/` a `dev/sitio/cuentas.js`.
+
+## Cuentas
+
+Entrar con Google queda apagado hasta cargar en Cloudflare los secretos `GOOGLE_ID` y `GOOGLE_SECRETO` (en tu compu, en `.dev.vars`, fuera de git). La dirección de vuelta que pide Google es `https://blundertopia.com/cuenta/google`. Cada persona tiene su propio Durable Object con SQLite. Lo que corre en el navegador es `app/local/nube.js` (sincroniza) y `app/local/cuenta.js` (la pantalla). Prueba completa, con un Google de mentira: `node dev/pruebas/cuentas.cjs`.
 
 ## Problemas e ideas
 

@@ -1,5 +1,7 @@
-// Lo único que corre en Cloudflare: elegir español o inglés y encontrar los archivos compartidos. No guarda nada.
+// Lo que corre en Cloudflare: elegir español o inglés, encontrar los archivos compartidos y, en /cuenta/, las cuentas (cuentas.js).
 // Solo pasan por acá las páginas y lo que lista run_worker_first en wrangler.jsonc; lo demás sale directo.
+import { Cuenta, cuentas } from './cuentas.js';
+export { Cuenta };
 function idioma(req) {
   const c = /(?:^|;\s*)cj-idioma=(es|en)\b/.exec(req.headers.get('Cookie') || '');
   if (c) return c[1];
@@ -8,8 +10,9 @@ function idioma(req) {
 }
 export default {
   async fetch(req, env) {
-    if (req.method !== 'GET' && req.method !== 'HEAD') return new Response('No', { status: 405 });
     const url = new URL(req.url);
+    if (url.pathname.startsWith('/cuenta/')) return cuentas(req, env, url);
+    if (req.method !== 'GET' && req.method !== 'HEAD') return new Response('No', { status: 405 });
     if (url.hostname.startsWith('www.')) return Response.redirect(url.href.replace('//www.', '//'), 301);
     const ruta = url.pathname.replace(/\/index\.html$/, '/');
     const buscar = p => env.ASSETS.fetch(new Request(new URL(p, url.origin), { method: req.method, headers: req.headers }));

@@ -3100,7 +3100,51 @@
     "Primero poné tu usuario de Lichess o Chess.com en Inicio.": "First add your Lichess or Chess.com username on Home.",
     "No se pudieron abrir tus partidas. Recargá la página.": "Couldn't open your games. Reload the page.",
     "Resultados guardados en este dispositivo.": "Results saved on this device.",
-    "Se guarda en este dispositivo.": "Saved on this device."
+    "Se guarda en este dispositivo.": "Saved on this device.",
+    "Tu cuenta": "Your account",
+    "Sin conexión. Se sincroniza solo cuando vuelva.": "You're offline. Sync resumes on its own.",
+    "Opcional: guarda tu progreso y lo lleva a tus otros dispositivos.": "Optional: saves your progress and brings it to your other devices.",
+    "Entrar con Google": "Sign in with Google",
+    "No se pudo entrar. Probá de nuevo.": "Couldn't sign you in. Try again.",
+    "Entrá de nuevo para seguir sincronizando.": "Sign in again to keep syncing.",
+    "Este navegador guarda el progreso de otra cuenta. Entraste como": "This browser holds another account's progress. You signed in as",
+    "Entrar con la otra": "Use the other account",
+    "Se borra de acá el progreso de la otra. ¿Seguir?": "This removes the other account's progress from here. Continue?",
+    "Sincronizar": "Sync now",
+    "Bajar mis datos": "Download my data",
+    "Borrar cuenta": "Delete account",
+    "Todo sincronizado.": "Everything is synced.",
+    "Tu cuenta está llena: lo nuevo queda solo en este navegador.": "Your account is full: new progress stays in this browser only.",
+    "No se pudo sincronizar. Tu progreso sigue en este navegador.": "Couldn't sync. Your progress is still in this browser.",
+    "Tu progreso queda en la cuenta y se borra de acá. ¿Salir?": "Your progress stays in the account and is removed from here. Sign out?",
+    "Sin conexión. Probá de nuevo.": "You're offline. Try again.",
+    "Se borra para siempre del servidor. ¿Borrar?": "This erases it from the server for good. Delete?",
+    "No se pudo borrar. Probá de nuevo.": "Couldn't delete it. Try again.",
+    "Cuenta borrada. Tu progreso sigue solo en este navegador.": "Account deleted. Your progress is now only in this browser.",
+    "Privacidad · Blundertopia": "Privacy · Blundertopia",
+    "Privacidad": "Privacy",
+    "Blundertopia es un proyecto personal, gratis, sin publicidad ni rastreadores. No vende ni comparte tus datos.": "Blundertopia is a free personal project with no ads or trackers. It doesn't sell or share your data.",
+    "Sin cuenta": "Without an account",
+    "Tu progreso, tus partidas y tus análisis quedan en tu navegador. No los recibimos.": "Your progress, games and analyses stay in your browser. We never receive them.",
+    "Con cuenta": "With an account",
+    "Es opcional y sirve para sincronizar tus dispositivos. Guardamos:": "It's optional and syncs your devices. We store:",
+    "Tu correo de Google": "Your Google email address",
+    "Para mostrarte con qué cuenta entraste. No te escribimos ni vemos tu contraseña, tus contactos ni tus archivos.": "To show which account you signed in with. We don't email you, and we can't see your password, contacts or files.",
+    "Tu progreso": "Your progress",
+    "Ejercicios, análisis, partidas contra Maia, ajustes, registro de uso y tus usuarios de Lichess y Chess.com.": "Exercises, analyses, games against Maia, settings, usage log and your Lichess and Chess.com usernames.",
+    "Una cookie": "One cookie",
+    "Mantiene tu sesión abierta hasta un año.": "It keeps you signed in for up to a year.",
+    "Para crear una cuenta tenés que tener 13 años o más.": "You must be 13 or older to create an account.",
+    "Tus datos son tuyos": "Your data is yours",
+    "En tu cuenta podés bajarlos o borrarlos cuando quieras. Al borrar la cuenta se eliminan del servidor en el momento; en las copias de recuperación de Cloudflare pueden quedar hasta 30 días más.": "You can download or delete it from your account at any time. Deleting the account removes it from the server right away; Cloudflare's recovery copies may keep it for up to 30 more days.",
+    "Quién más interviene": "Who else is involved",
+    "aloja el sitio y los datos de las cuentas, y procesa tu dirección IP al conectarte.": "hosts the site and the account data, and processes your IP address when you connect.",
+    "confirma quién sos si entrás con su cuenta.": "confirms who you are if you sign in with it.",
+    "reciben el pedido de tus partidas directo desde tu navegador.": "receive the request for your games directly from your browser.",
+    "Dudas o pedidos:": "Questions or requests:",
+    "escribinos en GitHub": "write to us on GitHub",
+    ". Es público: no pongas ahí datos personales.": ". It's public, so don't post personal data there.",
+    "Última actualización: 23 de diciembre de 2026.": "Last updated: December 23, 2026."
   },
   "archivos": {
     "inicio/inicio.js": {
@@ -3368,6 +3412,11 @@
     },
     "local/v2.js": {
       "Inicio": "Home"
+    },
+    "local/cuenta.js": {
+      "Usar esta": "Use this one",
+      "Salir": "Sign out",
+      "Sincronizando…": "Syncing…"
     }
   },
   "igual": [
@@ -3473,6 +3522,10 @@
     "{0}% · {1} s",
     "bad ns",
     "bad path",
-    "only Lichess and Chess.com API addresses"
+    "only Lichess and Chess.com API addresses",
+    "cuenta llena",
+    "Sin sincronizar",
+    "Cloudflare",
+    "Google"
   ]
 }
