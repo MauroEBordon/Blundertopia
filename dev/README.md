@@ -22,6 +22,7 @@ Nada de esta carpeta hace falta para usar Chess Journey. Es para mantenerlo.
   `python3 dev/puzzles/filtrar.py lichess_db_puzzle.csv.zst app/tools/blunder/positions.json app/tools/puzzles/puzzles.json`
 - `puzzles/arranque.py` arma las posiciones de quien todavía no tiene errores propios (Tu jugada, Detectar amenazas, Resistir), con `puzzles.json`.
 - `versiones.cjs`: se corre después de tocar cualquier js o css de `../app/`: `node dev/versiones.cjs`.
+- `nombre.cjs`: cambia el nombre visible de la app en todos lados: `node dev/nombre.cjs "Nuevo nombre"`.
   Reescribe el `?v=` de cada página con el hash del archivo, para que el navegador no use una versión vieja.
 - `pruebas/`: pruebas de Node (ver abajo). `cd dev/servidor && go test ./...` prueba el servidor.
 

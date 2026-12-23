@@ -75,7 +75,7 @@
  #rep li small{color:#aaaa9e;font-size:14px;grid-column:1}
  #rep li small b{color:#7fb8a8;font-weight:500}
  @media(prefers-reduced-motion:no-preference){dialog[open]{animation:enter .16s ease-out}@keyframes enter{from{opacity:0;transform:translateY(8px)}}}
- </style><nav aria-label="Secciones"><a class="marca" href="/">${icon('M4 21h16M6 18h12M7 15c1-3 7-3 6-7l-6 4-3-2 5-6 1-2 2 2c6 0 7 6 6 11H7Z M10 6h.3')}<span>Chess <em>Journey</em></span></a>${NAV.map(([k, n, u]) => `<a data-k="${k}" href="${u}">${n}</a>`).join('')}<button id="reporta" title="Anotar algo que anda mal o que querés cambiar">Reportar</button><button id="abre" aria-expanded="false">Ajustes</button><div id="aj" hidden></div></nav>
+ </style><nav aria-label="Secciones"><a class="marca" href="/">${icon('M4 21h16M6 18h12M7 15c1-3 7-3 6-7l-6 4-3-2 5-6 1-2 2 2c6 0 7 6 6 11H7Z M10 6h.3')}<span>${window.journeySitio.nombre.replace(/ (\S+)$/, ' <em>$1</em>')}</span></a>${NAV.map(([k, n, u]) => `<a data-k="${k}" href="${u}">${n}</a>`).join('')}<button id="reporta" title="Anotar algo que anda mal o que querés cambiar">Reportar</button><button id="abre" aria-expanded="false">Ajustes</button><div id="aj" hidden></div></nav>
  <dialog aria-label="Todas las herramientas">${window.journeyTools.map(([g, L]) => `<h3>${g}</h3>` + L.map(([n, u, h, d]) => `<a href="${u}">${icon(d)}${n}<span>${h}</span></a>`).join('')).join('')}</dialog><dialog id="rep" aria-label="Reportar"></dialog>`;
   const $ = s => root.querySelector(s),
     panel = $('#aj'),
@@ -104,7 +104,7 @@
     panel.innerHTML = `<button data-si="coord"><span>Coordenadas</span><b>${si('coord')}</b></button><button data-si="desliza"><span>Piezas que se deslizan</span><b>${si('desliza')}</b></button>
  <div class="tabl"><small>Tablero</small>${TABL.map(([k, n, a, b]) => `<button data-tabl="${k}" aria-pressed="${k === actual}"><i style="background:${a}"></i><i style="background:${b}"></i><b>${n}</b></button>`).join('')}</div>
  ${s ? `<div class="son"><small>Sonido</small><input type="range" min="0" max="100" step="5" value="${s.muted ? 0 : Math.round(s.volume * 100)}" aria-label="Volumen"><p>${s.sets.map((k, i) => `<button data-son="${k}" aria-pressed="${k === s.set}">${s.setNames[i]}</button>`).join('')}</p></div>` : ''}
- <a href="/tools/tilt-guard/">Pausa mental</a><a href="/datos/">Datos y copias</a><button data-todas><span>Todas las herramientas</span><small>K</small></button>`;
+ <a href="/tools/tilt-guard/">Pausa mental</a><a href="/datos/">Datos y copias</a><a href="/creditos/">Créditos y licencias</a><button data-todas><span>Todas las herramientas</span><small>K</small></button>`;
   }
   function abrir(si) {
     panel.hidden = !si;
