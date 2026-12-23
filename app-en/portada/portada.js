@@ -188,7 +188,7 @@ window.journeyPortada = (() => {
       w = c.clientWidth,
       h = c.clientHeight,
       N = [journeyLevel.START];
-    for (const x of resultados) N.push(journeyLevel.next(N.at(-1), Math.round(N.at(-1) / 10) * 10, x));
+    resultados.forEach((x, i) => N.push(journeyLevel.next(N.at(-1), Math.round(N.at(-1) / 10) * 10, x, journeyLevel.streak(resultados.slice(0, i + 1)))));
     const a = Math.min(...N) - 22,
       b = Math.max(...N, a + 140) + 22,
       X = i => 14 + (i / (N.length - 1)) * (w - 28),

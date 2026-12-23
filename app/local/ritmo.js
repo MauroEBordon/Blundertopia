@@ -6,17 +6,18 @@ window.journeyPace = (() => {
     if (legal <= 2) return legal === 1 ? 250 : 350 + 250 * random; // casi no hay nada que elegir
     if (plies < 10) { // primeras cinco jugadas de cada lado: ágil pero no instantánea, y duda un poco más si no es obvia
       const doubt = top == null ? .5 : 1 - top;
-      return Math.min(500 + 600 * random + 500 * doubt, Math.max(300, left * .02));
+      return Math.min(900 + 1100 * random + 1100 * doubt, Math.max(300, left * .02));
     }
-    const timed = Number.isFinite(left), base = timed ? left / 32 + inc * .6 : 2200;
+    const timed = Number.isFinite(left), base = timed ? left / 32 + inc * .6 : 5000;
     const effort = top == null ? (p > .6 ? .45 : p > .35 ? .9 : 1.5) : .08 + 1.6 * Math.pow(1 - top, 1.3);
-    let stage = .7, cap = 10000;
-    if (pieces <= 6) { stage = .3; cap = 4000; }
-    else if (plies < 16) { stage = .2; cap = 2500; }
-    else if (plies < 24) { stage = .35; cap = 5000; }
-    if (top >= .9) cap = 1000; // una sola jugada razonable
+    let stage = 1, cap = 18000;
+    if (pieces <= 6) { stage = .5; cap = 7000; }
+    else if (plies < 16) { stage = .35; cap = 4500; }
+    else if (plies < 24) { stage = .6; cap = 9000; }
+    if (top >= .9) cap = 1800; // una sola jugada razonable
     if (timed) cap = Math.min(cap, left * .1);
-    return Math.max(300, Math.min(cap, base * effort * stage * (.8 + .4 * random)));
+    const floor = Math.max(300, Math.min(700, left * .02));
+    return Math.max(floor, Math.min(cap, base * effort * stage * (.8 + .4 * random)));
   }
   return { think };
 })();
