@@ -128,7 +128,7 @@
       const hits = attacksFrom(fen, m.to).filter(a => a.type !== 'k' && !before.has(a.sq))
         .sort((a, b) => VAL[b.type] - VAL[a.type]).slice(0, 2)
       s = hits.length
-        ? verb('Con ' + m.san + ' atacás', 'ataca con ' + m.san) + ' ' + list(hits.map(h => theAt(h.type, h.sq))) + '.'
+        ? verb(`Con ${m.san} atacás`, 'ataca') + ` ${list(hits.map(h => theAt(h.type, h.sq)))}` + verb('', ` con ${m.san}`) + '.'
         : verb('Jugás ' + m.san, 'juega ' + m.san) + '.'
     }
     if (i === frames.length - 1 && frames.length > 1) {

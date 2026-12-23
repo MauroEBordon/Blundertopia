@@ -27,7 +27,7 @@ window.journeyHistory = (() => {
     for(const r of maia){
       if(!r.pgn || !Number.isFinite(r.date))continue;
       const id='maia'+r.date;
-      const res=/Ganaste/.test(r.result)?'win':r.result==='Tablas'?'draw':/Perdiste|Abandonaste|Ganó|Derrota/.test(r.result)?'loss':null;
+      const res=/Ganaste|won/.test(r.result)?'win':/^(Tablas|Draw)$/.test(r.result)?'draw':/Perdiste|Abandonaste|Ganó|Derrota|lost|resigned/.test(r.result)?'loss':null;
       rows.set(id,{...rows.get(id),id,t:r.date,opp:r.bot,me:r.color,clock:r.clock==='0'?'Sin reloj':r.clock,res:res||rows.get(id)?.res,pgn:r.pgn,...(r.spent&&{spent:r.spent,c:r.clocks})});
     }
     return [...rows.values()].map(g=>({...g,source:/^maia\d+$/.test(g.id)?'Maia':g.source||'PGN',

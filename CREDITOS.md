@@ -17,7 +17,10 @@ Revisado el 23/12/2026. Los textos completos están en `app/licencias/` y la app
 | Libro del examen de aperturas (eco.json, Ömür Yanıkoğlu) | `app/secciones/libro.json.gz` | MIT | Conservar el aviso |
 | Nombres de aperturas de Lichess (chess-openings) | `app/local/aperturas.json`, `dev/archivo/eco/`, `app/tools/vision/open.json` | CC0 | Nada; se da crédito igual |
 | Puzzles de Lichess | `app/tools/puzzles/puzzles.json`, y las posiciones de `app/inicio/`, `app/tools/vision/` y `app/tools/defend/` | CC0 | Nada; se da crédito igual |
+| acorn 8 (Marijn Haverbeke y otros) | `dev/idiomas/acorn.cjs` (no lo carga la app) | MIT | Conservar el aviso (`dev/idiomas/acorn-LICENSE.txt`) |
 | Letras IBM Plex, Archivo, Newsreader y DM Sans | `app/fonts/`, `app/local/fonts/` | OFL-1.1 | Incluir la licencia; no venderlas sueltas |
+
+Ícono (`app/local/icon.png`, `app/favicon.ico`): hecho con Codex y Claude, según recuerda el autor, a partir de ideas propias.
 
 Los sonidos se generan en el navegador (`app/sound.js`) y no copian los de otros sitios.
 
@@ -28,4 +31,4 @@ AGPL-3.0 o posterior (`LICENSE`). La piden Maia-3 y las medidas basadas en Liche
 ## Pendiente
 
 - Poner la dirección del código en `journeySitio.codigo` (`app/local/directory.js`) antes de abrir la app a otras personas.
-- Confirmar el origen del ícono (`app/local/icon.png`, `app/favicon.ico`) y del dibujo de Maia (`app/local/maia.svg`): tienen marca de haber pasado por Claude.
+- El dibujo de Maia (`app/local/maia.svg`) tiene marca de haber pasado por Claude (C2PA); falta confirmar su origen.

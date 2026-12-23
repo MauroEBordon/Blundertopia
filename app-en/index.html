@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Chess Journey</title>
+<link rel="icon" href="/local/icon.png">
+<link rel="stylesheet" href="/local/type.css?v=c265d82e4f">
+<link rel="stylesheet" href="/local/tokens.css?v=7d2adbd7d9">
+<link rel="stylesheet" href="/local/pieces.css?v=43fd2c94b1">
+<link rel="stylesheet" href="/secciones/estilo.css?v=d48c3106c1">
+<link rel="stylesheet" href="/inicio/inicio.css?v=af371ae83a">
+<script src="/local/shim.js?v=5fa0816145" data-ns="coachv2" data-tool="coachv2"></script>
+</head>
+<body>
+<main class="pag dos" id="home" hidden>
+<section id="scene">
+ <div id="boardSlot"><figure><div class="board" id="board" role="group" aria-label="Board"></div><div class="files"></div><div class="ranks"></div></figure></div>
+ <div class="sceneInfo"><h2 id="sceneTurn" role="status"></h2><p class="mut"><span id="sceneTitle"></span> · <span id="sceneOrigin"></span></p></div>
+ <div id="analysisStrip" hidden>
+  <div class="verdict"><h2 id="mistakeGrade" role="status"></h2><span id="swing"></span></div>
+  <div id="replyText" aria-live="polite"></div>
+  <div id="compare" hidden></div>
+  <div class="fila lineControls">
+   <button class="b2" id="tryAgain" title="Try again (← key)" aria-keyshortcuts="ArrowLeft">Try again ←</button>
+   <div id="variation" hidden><button class="b2" id="prevPly" aria-label="Step back in the line">←</button><button class="b2" id="nextPly"></button></div>
+   <button class="lk" id="explore" hidden title="Move pieces of both colors from this position; Stockfish evaluates every move">Explore from here</button>
+  </div>
+ </div>
+ <div class="fila hints"><button class="bt" id="again" hidden>Next position</button><button class="b2" id="clue">Hint</button><button class="b2" id="solution">Show answer</button><button class="lk" id="other">Another</button></div>
+ <details id="como"><summary>How it's evaluated</summary><p class="mut ch">Stockfish, from your side: +1 is a pawn up and M is mate. Severity depends on how much your winning chances drop. <span id="searchDepth"></span></p></details>
+</section>
+<div class="ini" id="panel"></div>
+</main>
+<main class="pag dos" id="lesson" hidden>
+<section>
+ <p class="mut num" id="counter"></p>
+ <h1 id="topic"></h1>
+ <p class="mut" id="origin"></p>
+ <h2 id="status" role="status"></h2>
+ <p id="detail"></p>
+ <label class="mut ch" id="porque">What did you miss?<select id="reason" hidden><option value="">No note</option><option>A threat</option><option>A loose piece</option><option>An opponent's reply</option><option>I rushed</option></select></label>
+ <div class="fila"><button class="bt" hidden id="next">Next</button><button class="b2" id="hint">Hint</button><button class="b2" id="show">Show answer</button><button class="lk" id="back">Exit</button></div>
+</section>
+</main>
+<p class="aviso" id="storageWarning" role="alert" hidden>Couldn't save. Check that Chess Journey is still open.</p>
+<script src="/shared/chess.js?v=b54900e8fe"></script>
+<script src="/local/dia.js?v=22490bbb8c"></script>
+<script src="/local/accuracy.js?v=5b8e817d75"></script>
+<script src="/local/explain.js?v=b808fb10b4"></script>
+<script src="/local/tutor.js?v=46d84e6e13"></script>
+<script src="/local/epocas.js?v=7b2d537a30"></script>
+<script src="/local/aperturas.js?v=da5ccbe8a3"></script>
+<script src="/local/medidas.js?v=f992d1b3dc"></script>
+<script src="/secciones/formato.js?v=b80b55eda6"></script>
+<script src="/local/history.js?v=0106adce86"></script>
+<script src="/local/puzzle-review.js?v=fd146c9600"></script>
+<script src="/local/errores.js?v=37f865c7f6"></script>
+<script src="/local/hoy.js?v=05d6e7670a"></script>
+<script src="/local/nivel.js?v=b43124a824"></script>
+<script src="/local/themes.js?v=1cfad66a56"></script>
+<script src="/local/sync.js?v=fe477d6849"></script>
+<script src="/local/openings-es.js?v=41aed218d1"></script>
+<script src="/sound.js?v=1dc82664e6" data-tool="inicio"></script>
+<script src="/board.js?v=271eeb9db0"></script>
+<script src="/local/wood.js?v=7f60b6ac29"></script>
+<script src="/secciones/datos.js?v=7aa684e4cc"></script>
+<script src="/secciones/medir.js?v=d4d6a3a7ef"></script>
+<script src="/secciones/base.js?v=7edd7b3940"></script>
+<script src="/secciones/estadisticas.js?v=a7186503c8"></script>
+<script src="/secciones/diario.js?v=1df45b66f0"></script>
+<script src="/secciones/jugar.js?v=9638b440cb"></script>
+<script src="/inicio/panel.js?v=88d9c297ec"></script>
+<script src="/inicio/inicio.js?v=5b1abba620"></script>
+<script defer src="/local/ink.js?v=a32ca9f3f0"></script>
+<script defer src="/local/directory.js?v=a325ffe41e"></script>
+<script defer src="/local/v2.js?v=79652de48f"></script>
+</body>
+</html>

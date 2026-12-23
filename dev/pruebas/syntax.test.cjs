@@ -23,3 +23,14 @@ require('node:child_process').execFileSync(process.execPath,[path.resolve(__dirn
  const nombres=propios.flatMap(t=>[...t.matchAll(/^(?:async )?function (\w+)/gm)].map(m=>m[1])),dos=nombres.filter((n,i)=>nombres.indexOf(n)!==i);
  require('node:assert/strict').deepEqual(dos,[],'funciones repetidas entre las secciones');
 }
+// La versión en inglés: que esté armada con lo último, que no falte ningún texto y que cada archivo sea válido.
+{
+ const {nuevos,faltan,sinVersion}=require('../idiomas/armar.cjs'),en=path.resolve(root,'../app-en');
+ require('node:assert/strict').deepEqual(faltan,[],'textos sin inglés: agregalos en dev/idiomas/en.json');
+ for(const [n,t] of nuevos){
+  if(sinVersion(fs.readFileSync(path.join(en,n),'utf8'))!==sinVersion(t))throw Error('app-en desactualizado: corré node dev/versiones.cjs ('+n+')');
+  if(n.endsWith('.js'))new vm.Script(t,{filename:'en/'+n});
+  else for(const [,tag,script] of t.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/gi))if(script.trim()&&!/type=["'](?:module|application\/json)/.test(tag))new vm.Script(script,{filename:'en/'+n});
+ }
+ console.log('OK: '+nuevos.size+' archivos en inglés');
+}

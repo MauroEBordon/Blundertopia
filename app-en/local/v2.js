@@ -1,0 +1,244 @@
+// La barra de arriba, igual en todas las páginas: las secciones, Ajustes y la lista de herramientas (tecla K).
+(() => {
+  const icon = d => `<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="${d}"/></svg>`;
+  const NAV = [
+    ['inicio', 'Home', '/'],
+    ['jugar', 'Play', '/secciones/#jugar'],
+    ['partidas', 'Games', '/secciones/#partidas'],
+    ['aperturas', 'Openings', '/secciones/#aperturas'],
+    ['entrenar', 'Train', '/secciones/#entrenar'],
+    ['estadisticas', 'Stats', '/secciones/#est-resumen'],
+  ];
+  const DE = { warmup: 'jugar', clean20: 'jugar', defend: 'jugar', 'tilt-guard': 'jugar', review: 'partidas', openings: 'aperturas', blunder: 'entrenar', vision: 'entrenar', puzzles: 'entrenar', endgames: 'entrenar' };
+  const TABL = [
+    ['salvia', 'Sage', '#d8d2bc', '#72907f'],
+    ['nogal', 'Walnut', '#d8c09a', '#93694a'],
+    ['torneo', 'Tournament', '#d3d2b4', '#64845a'],
+    ['ciruela', 'Plum', '#d6c6c8', '#876379'],
+  ];
+  const aj = window.ChessJourney.ajustes;
+  const host = document.createElement('div');
+  host.id = 'v2navigation';
+  const root = host.attachShadow({ mode: 'open' });
+  root.innerHTML = `<style>
+ :host{display:block;width:100%;color:#e6dfd0;font:16px/1.4 DM,system-ui}
+ *{box-sizing:border-box}
+ a,button{padding:0;font:inherit;color:inherit;background:none;border:0;text-decoration:none;cursor:pointer;text-align:left}
+ :focus-visible{outline:2px solid #e6be72;outline-offset:2px}
+ nav{position:relative;display:flex;align-items:center;gap:6px;height:60px;padding:0 28px;border-bottom:1px solid #39413a}
+ nav>a{color:#aaaa9e;font-weight:500;padding:18px 14px 17px;border-bottom:2px solid transparent;margin-bottom:-1px}
+ nav>a:hover{color:#e6dfd0}
+ nav>a[aria-current]{color:#e6dfd0;border-color:#e6be72}
+ nav>a.marca{display:flex;align-items:center;gap:10px;font:510 26px/1 News,serif;letter-spacing:-.8px;color:#e6dfd0;padding-left:0;margin-right:22px;border:0}
+ .marca svg{width:32px;height:32px;stroke-width:1.45;color:#e6be72;margin-top:-5px}
+ .marca em{font-weight:420;color:#e6be72}
+ #idioma{display:flex;margin-left:auto}
+ #idioma button{min-height:42px;min-width:38px;text-align:center;color:#aaaa9e;font-weight:500}
+ #idioma button:hover{color:#e6dfd0}
+ #idioma button[aria-pressed=true]{color:#e6be72}
+ #reporta{min-height:42px;padding:0 12px;color:#aaaa9e;font-weight:500}
+ #reporta:hover{color:#e6dfd0}
+ #abre{min-height:42px;padding:0 15px;border:1px solid #39413a;font-weight:500}
+ #abre:hover,#abre[aria-expanded=true]{background:#29302a}
+ #aj{position:absolute;right:28px;top:60px;z-index:99;width:310px;background:#29302a;padding:8px 18px 12px;box-shadow:0 10px 30px #0008}
+ #aj[hidden]{display:none}
+ #aj>button,#aj>a{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:44px}
+ #aj>a{color:#e6be72;font-weight:500}
+ #aj>a:hover{text-decoration:underline;text-underline-offset:4px}
+ #aj>div{border-top:1px solid #39413a;padding:10px 0;display:grid;gap:2px}
+ #aj>div+a{border-top:1px solid #39413a}
+ #aj small{color:#aaaa9e;font-size:14px}
+ .tabl button{display:flex;align-items:center;min-height:38px;padding:0 6px}
+ .tabl button:hover,.tabl button[aria-pressed=true]{background:#1d221d}
+ .tabl i{width:20px;height:20px}
+ .tabl b{margin-left:12px;font-weight:500}
+ .tabl button[aria-pressed=true] b:after{content:' ✓'}
+ .son p{display:flex;margin:4px 0 0}
+ .son p button{flex:1;min-height:38px;text-align:center;color:#aaaa9e;border-bottom:2px solid #4a544b}
+ .son p button[aria-pressed=true]{color:#e6dfd0;border-color:#e6be72;font-weight:600}
+ input{width:100%;accent-color:#e6be72;margin:12px 0 4px;background:none}
+ input::-moz-range-track{background:#4a544b;height:4px}
+ input::-moz-range-progress{background:#e6be72;height:4px}
+ dialog{width:min(94vw,560px);max-height:88vh;overflow:auto;overscroll-behavior:contain;background:#1d221d;border:1px solid #39413a;padding:0 20px 16px;color:#e6dfd0}
+ dialog::backdrop{background:#000a}
+ dialog h3{font:500 19px News,serif;margin:20px 0 6px}
+ dialog a{display:flex;align-items:center;gap:12px;min-height:44px;padding:0 8px;border-top:1px solid #39413a;font-weight:500}
+ dialog a:hover{background:#29302a}
+ dialog a svg{color:#e6be72;flex:none;width:20px;height:20px}
+ dialog a span{font-weight:400;font-size:14px;color:#aaaa9e;margin-left:auto;text-align:right}
+ #rep h2{font:500 26px/1.1 News,serif;margin:22px 0 4px}
+ #rep p{color:#aaaa9e;font-size:15px;margin:0 0 12px}
+ #rep textarea{display:block;width:100%;min-height:116px;resize:vertical;font:inherit;color:#e6dfd0;background:#141815;border:1px solid #4a544b;padding:10px 12px}
+ #rep .pie{display:flex;align-items:center;gap:16px;margin-top:12px}
+ #rep .bt{background:#e6be72;color:#251b05;font-weight:600;min-height:42px;padding:0 20px}
+ #rep .lk{color:#aaaa9e;min-height:36px;text-decoration:underline;text-underline-offset:4px}
+ #rep .lk:hover{color:#e6dfd0}
+ #rep li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 14px;border-top:1px solid #39413a;padding:10px 0}
+ #rep ul{list-style:none;margin:0;padding:0}
+ #rep li span{white-space:pre-wrap;overflow-wrap:anywhere}
+ #rep li small{color:#aaaa9e;font-size:14px;grid-column:1}
+ #rep li small b{color:#7fb8a8;font-weight:500}
+ @media(prefers-reduced-motion:no-preference){dialog[open]{animation:enter .16s ease-out}@keyframes enter{from{opacity:0;transform:translateY(8px)}}}
+ </style><nav aria-label="Sections"><a class="marca" href="/">${icon('M4 21h16M6 18h12M7 15c1-3 7-3 6-7l-6 4-3-2 5-6 1-2 2 2c6 0 7 6 6 11H7Z M10 6h.3')}<span>${window.journeySitio.nombre.replace(/ (\S+)$/, ' <em>$1</em>')}</span></a>${NAV.map(([k, n, u]) => `<a data-k="${k}" href="${u}">${n}</a>`).join('')}<div id="idioma" role="group" aria-label="Language">${[['es', 'ES', 'Español'], ['en', 'EN', 'English']].map(([k, n, t]) => `<button lang="${k}" data-idioma="${k}" title="${t}" aria-label="${t}" aria-pressed="${k === window.ChessJourney.idioma}">${n}</button>`).join('')}</div><button id="reporta" title="Note something that's wrong or that you'd like to change">Report</button><button id="abre" aria-expanded="false">Settings</button><div id="aj" hidden></div></nav>
+ <dialog aria-label="All tools">${window.journeyTools.map(([g, L]) => `<h3>${g}</h3>` + L.map(([n, u, h, d]) => `<a href="${u}">${icon(d)}${n}<span>${h}</span></a>`).join('')).join('')}</dialog><dialog id="rep" aria-label="Report"></dialog>`;
+  const $ = s => root.querySelector(s),
+    panel = $('#aj'),
+    abre = $('#abre'),
+    dialog = $('dialog');
+  document.body.prepend(host);
+
+  // Idioma: queda en una cookie, porque es el servidor el que elige qué versión de cada página manda.
+  $('#idioma').onclick = e => {
+    const k = e.target.dataset.idioma;
+    if (!k || k === window.ChessJourney.idioma) return;
+    document.cookie = 'cj-idioma=' + k + ';path=/;max-age=31536000;samesite=lax';
+    location.reload();
+  };
+
+  // La sección en la que estás.
+  function marcar() {
+    const t = location.pathname.match(/^\/tools\/([\w-]+)/)?.[1],
+      h = location.hash.slice(1),
+      k = t ? DE[t] : location.pathname.startsWith('/secciones') ? (/^est/.test(h) ? 'estadisticas' : /^ap/.test(h) ? 'aperturas' : h || 'partidas') : location.pathname === '/' || location.pathname === '/index.html' ? 'inicio' : '';
+    for (const a of root.querySelectorAll('nav>a[data-k]'))
+      if (a.dataset.k === k) a.setAttribute('aria-current', 'page');
+      else a.removeAttribute('aria-current');
+  }
+  marcar();
+  addEventListener('hashchange', marcar);
+
+  // Ajustes: se aplican al instante y quedan en la base (local/shim.js).
+  const son = () => window.ChessSound;
+  function pintar() {
+    const si = k => (aj.get(k) === false ? 'No' : 'Yes'),
+      s = son(),
+      actual = aj.get('tablero') || 'salvia';
+    panel.innerHTML = `<button data-si="coord"><span>Coordinates</span><b>${si('coord')}</b></button><button data-si="desliza"><span>Sliding pieces</span><b>${si('desliza')}</b></button>
+ <div class="tabl"><small>Board</small>${TABL.map(([k, n, a, b]) => `<button data-tabl="${k}" aria-pressed="${k === actual}"><i style="background:${a}"></i><i style="background:${b}"></i><b>${n}</b></button>`).join('')}</div>
+ ${s ? `<div class="son"><small>Sound</small><input type="range" min="0" max="100" step="5" value="${s.muted ? 0 : Math.round(s.volume * 100)}" aria-label="Volume"><p>${s.sets.map((k, i) => `<button data-son="${k}" aria-pressed="${k === s.set}">${s.setNames[i]}</button>`).join('')}</p></div>` : ''}
+ <a href="/tools/tilt-guard/">Mental check</a><a href="/datos/">Data and backups</a><a href="/creditos/">Credits and licenses</a><button data-todas><span>All tools</span><small>K</small></button>`;
+  }
+  function abrir(si) {
+    panel.hidden = !si;
+    abre.setAttribute('aria-expanded', String(si));
+    if (!si) return;
+    pintar();
+    // Las páginas sin tablero no cargan el sonido: se trae recién acá.
+    if (!son()) {
+      const s = document.createElement('script');
+      s.src = '/sound.js';
+      s.onload = () => !panel.hidden && pintar();
+      document.head.append(s);
+    }
+  }
+  abre.onclick = () => abrir(panel.hidden);
+  panel.onclick = e => {
+    const b = e.target.closest('button');
+    if (!b) return;
+    const d = b.dataset;
+    if (d.si) aj.set(d.si, aj.get(d.si) === false);
+    else if (d.tabl) aj.set('tablero', d.tabl);
+    else if (d.son) {
+      son().set = d.son;
+      if (son().muted) son().muted = false;
+      ['move', 'capture', 'check'].forEach((n, i) => setTimeout(() => son().play(n), i * 380));
+    } else if ('todas' in d) return abrir(false), todas();
+    pintar();
+    panel.querySelector(d.si ? `[data-si=${d.si}]` : d.tabl ? `[data-tabl=${d.tabl}]` : `[data-son=${d.son}]`).focus();
+  };
+  panel.onchange = e => {
+    son().volume = e.target.value / 100;
+    son().muted = +e.target.value === 0;
+    son().play('move');
+  };
+  document.addEventListener('pointerdown', e => {
+    if (!panel.hidden && !e.composedPath().some(x => x === panel || x === abre)) abrir(false);
+  });
+
+  // Reportar: lo que anotás queda en tu base (data/db.json, sección “reportes”), con la página y la partida en la que estabas.
+  const rep = $('#rep'),
+    RUTA = '/api/db/reportes',
+    lim = s => String(s ?? '').replace(/[&<>"]/g, c => '&#' + c.charCodeAt(0) + ';');
+  let borrador = '',
+    donde = null;
+  // Se arma al abrir, antes de que la página cambie. game y cur son la partida o el análisis de cada herramienta.
+  function contexto() {
+    const x = { url: location.pathname + location.search + location.hash, titulo: document.title, ventana: innerWidth + 'x' + innerHeight, errores: window.ChessJourney.errors() };
+    try { x.pgn = game.pgn(); x.fen = game.fen(); } catch {}
+    try { if (cur?.g) Object.assign(x, { partida: cur.g.id, jugada: cur.ply, paso: cur.step }); } catch {}
+    x.texto = (document.querySelector('main,#app') || document.body).innerText.replace(/\s+/g, ' ').slice(0, 1500);
+    return x;
+  }
+  async function lista() {
+    const [r, a] = await Promise.all([fetch(RUTA, { cache: 'no-store' }).then(r => r.json()), fetch('/local/arreglados.json', { cache: 'no-store' }).then(r => r.json()).catch(() => ({}))]);
+    return Object.entries(r).map(([p, x]) => ({ p, ...x.d, listo: a[x.d.t] })).sort((x, y) => y.t - x.t);
+  }
+  async function pintarRep(aviso = '') {
+    rep.innerHTML = `<h2>Report</h2><p>Something that's wrong, or an idea. It's saved along with the screen you're on.</p><textarea aria-label="What happened" maxlength="4000">${lim(borrador)}</textarea><div class="pie"><button class="bt" data-r="guardar">Save</button><button class="lk" data-r="cerrar">Close</button><span role="status">${aviso}</span></div><h3></h3><ul></ul>`;
+    const L = await lista().catch(() => []);
+    if (!L.length) return;
+    rep.querySelector('h3').textContent = 'Noted';
+    rep.querySelector('ul').innerHTML = L.map(x => `<li><span>${lim(x.texto)}</span><button class="lk" data-r="borrar" data-p="${lim(x.p)}">Delete</button><small>${new Date(x.t).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })} · ${lim((x.contexto?.titulo || '').split(' · ')[0])}${x.listo ? ` · <b>Fixed${x.listo === true ? '' : ': ' + lim(x.listo)}</b>` : ''}</small></li>`).join('');
+  }
+  $('#reporta').onclick = async () => {
+    abrir(false);
+    donde = contexto();
+    pintarRep();
+    rep.showModal();
+    rep.querySelector('textarea').focus();
+  };
+  rep.oninput = e => (borrador = e.target.value);
+  rep.onclick = async e => {
+    if (e.target === rep) return rep.close();
+    const b = e.target.closest('button');
+    if (!b) return;
+    if (b.dataset.r === 'cerrar') return rep.close();
+    let aviso = '';
+    try {
+      if (b.dataset.r === 'borrar') {
+        const r = await fetch(RUTA + '?p=' + encodeURIComponent(b.dataset.p), { method: 'DELETE' });
+        if (!r.ok) throw Error(r.status);
+      } else {
+        const texto = borrador.trim(),
+          t = Date.now();
+        if (!texto) return rep.querySelector('textarea').focus();
+        b.disabled = true;
+        const r = await fetch(RUTA + '?p=lista/' + t, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ t, d: { t, texto, contexto: donde } }) });
+        if (!r.ok) throw Error(r.status);
+        borrador = '';
+        aviso = 'Saved.';
+      }
+    } catch {
+      aviso = 'Couldn\'t save. Is the app open?';
+    }
+    pintarRep(aviso);
+  };
+  // Lo que escribís acá no mueve el tablero ni abre otras cosas.
+  rep.onkeydown = e => {
+    e.stopPropagation();
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) rep.querySelector('[data-r=guardar]').click();
+  };
+
+  function todas() {
+    for (const a of dialog.querySelectorAll('a')) a.toggleAttribute('aria-current', a.href === location.href);
+    dialog.showModal();
+  }
+  dialog.onclick = e => {
+    if (e.target === dialog || e.target.closest('a')) dialog.close();
+  };
+  document.addEventListener(
+    'keydown',
+    e => {
+      if (e.key === 'Escape' && !panel.hidden) {
+        abrir(false);
+        abre.focus();
+      }
+      if (rep.open || e.key.toLowerCase() !== 'k' || e.ctrlKey || e.metaKey || e.altKey || e.composedPath()[0].matches?.('input,textarea,select,[contenteditable]') || document.querySelector('dialog[open]')) return;
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      if (dialog.open) dialog.close();
+      else todas();
+    },
+    true,
+  );
+})();

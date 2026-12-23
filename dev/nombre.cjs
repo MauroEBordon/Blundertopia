@@ -12,7 +12,7 @@ if (!nuevo || /['"<>&`\\$]/.test(nuevo)) {
 const archivos = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => {
   const f = path.join(d, e.name);
   if (e.isDirectory()) return /^(\.git|node_modules|licencias|data)$/.test(e.name) ? [] : archivos(f);
-  return /\.(html|js|cjs|css|go|md)$/.test(e.name) && f !== __filename ? [f] : [];
+  return (/\.(html|js|cjs|css|go|md)$/.test(e.name) || f.endsWith(path.join('idiomas', 'en.json'))) && f !== __filename ? [f] : [];
 });
 let n = 0;
 for (const f of archivos(raiz)) {

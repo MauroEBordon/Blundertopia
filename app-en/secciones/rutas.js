@@ -1,0 +1,43 @@
+/* ---------- Rutas ---------- */
+function ruta() {
+  const h = location.hash.slice(1) || 'partidas';
+  T = null;
+  let v = h;
+  if (h.startsWith('ap-') || h === 'aperturas') {
+    O.tab = APT.some(t => t[0] === h.slice(3)) ? h.slice(3) : 'aprender';
+    v = 'aperturas';
+  } else if (h.startsWith('est-') || h === 'estadisticas') {
+    S.sub = SUB.some(s => s[0] === h.slice(4)) ? h.slice(4) : 'resumen';
+    v = 'estadisticas';
+  }
+  const F = { jugar: jugarV, partidas, entrenar, estadisticas, aperturas: apV };
+  if (!F[v]) v = 'partidas';
+  VISTA = v;
+  F[v]();
+  document.title = { jugar: 'Play', partidas: 'Games', entrenar: 'Train', estadisticas: 'Stats', aperturas: 'Openings' }[v] + ' · Chess Journey';
+  if (h !== ruta.h) scrollTo(0, 0);
+  ruta.h = h;
+}
+const ir = h => {
+  if (location.hash === '#' + h) ruta();
+  else location.hash = h;
+};
+let ra = 0;
+addEventListener('resize', () => {
+  clearTimeout(ra);
+  ra = setTimeout(() => VISTA === 'estadisticas' && ruta(), 150);
+});
+addEventListener('hashchange', ruta);
+document.addEventListener('keydown', e => {
+  if (e.key === 'Enter' && e.target.matches('tr[data-k]')) e.target.click();
+});
+Promise.all([abrir(), abrirProgreso()])
+  .then(() => {
+    elegirRitmo();
+    $('#carga')?.remove();
+    ruta();
+  })
+  .catch(e => {
+    $('#carga').textContent = 'Couldn\'t open your games. Check that the app is still open.';
+    console.error(e);
+  });
