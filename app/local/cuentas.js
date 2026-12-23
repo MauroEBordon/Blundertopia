@@ -25,16 +25,17 @@ window.journeyCuentas = (() => {
     if (!r?.ok) return `No pude conectar con ${sitio}. Probá de nuevo.`;
   }
   const llegaron = r => (r.failed?.length ? 'No pude leer ' + r.failed.join(' ni ') + '. ' : '') + (r.added === 1 ? 'Llegó una partida nueva.' : r.added ? `Llegaron ${r.added} partidas nuevas.` : r.failed?.length ? '' : 'No hay partidas nuevas.');
-  // Suma cuentas a las que ya hay y trae sus partidas. Si alguna está mal, no guarda ninguna.
+  // Suma cuentas y trae sus partidas: una por sitio, así que la nueva reemplaza a la que había. Si alguna está mal, no guarda ninguna.
   async function sumar(nuevas, nota) {
     nota.textContent = 'Buscando tus partidas…';
     try {
-      const lista = await leer();
+      let lista = await leer();
       for (const c of nuevas) {
-        if (lista.some(x => S.misma(x, c))) return void (nota.textContent = 'Esa cuenta ya está.');
+        const suyas = lista.filter(x => x.sitio === c.sitio);
+        if (suyas.length === 1 && S.misma(suyas[0], c)) return void (nota.textContent = 'Esa cuenta ya está.');
         const mal = await revisar(c);
         if (mal) return void (nota.textContent = mal);
-        lista.push(c);
+        lista = [...lista.filter(x => x.sitio !== c.sitio), c];
       }
       await guardar(lista).catch(() => { throw 'guardar'; });
       const s = { added: 0, failed: [] };
@@ -67,15 +68,30 @@ window.journeyCuentas = (() => {
     };
   }
 
-  // Perfil: la lista de cuentas y un campo para sumar otra.
+  // Perfil: la lista de cuentas y un campo para sumar o cambiar la de cada sitio.
   async function perfil(host) {
     host.innerHTML = `<ul class="ctas"></ul><form class="cuentas"><div class="sitios" role="radiogroup" aria-label="Sitio">${Object.keys(API).map((s, i) => `<label><input type="radio" name="sitio" value="${s}"${i ? '' : ' checked'}><span>${s}</span></label>`).join('')}</div><input name="usuario" aria-label="Usuario" autocomplete="off" autocapitalize="none" spellcheck="false" maxlength="30" placeholder="Tu usuario"><button class="bt">Agregar cuenta</button><p class="mut" role="status"></p></form>`;
     const [ul, f] = host.children,
       nota = f.querySelector('p'),
       b = f.querySelector('button');
     let lista = [],
+      primera = true,
       sinAnalizar = {}; // por cuenta: las que todavía no analizaste
     const clave = c => c.sitio + '/' + c.usuario.toLowerCase();
+    // Va una por sitio: si ya hay, el formulario la cambia.
+    const suyas = () => lista.filter(c => c.sitio === f.elements.sitio.value);
+    const elegir = () => (b.textContent = suyas().length ? 'Cambiar cuenta' : 'Agregar cuenta');
+    f.firstChild.onchange = () => {
+      elegir();
+      nota.textContent = ayuda();
+    };
+    const ayuda = () => (suyas().length ? `Reemplaza a ${suyas().map(c => c.usuario).join(' y ')}. Las partidas que ya llegaron quedan.` : PRIVADO);
+    // Al abrir y al terminar de sumar, queda elegido el sitio que falta.
+    const proximo = () => {
+      const libre = [...f.elements.sitio].find(r => !lista.some(c => c.sitio === r.value));
+      if (libre && suyas().length) libre.checked = true;
+      elegir();
+    };
     async function pintar() {
       const [cs, inbox, hechas] = await Promise.all([leer(), fetch('/api/db/inbox').then(r => r.json()), fetch('/api/db/analysis').then(r => r.json())]);
       lista = cs;
@@ -94,7 +110,12 @@ window.journeyCuentas = (() => {
           return `<li><a href="${url + encodeURIComponent(c.usuario)}" target="_blank" rel="noopener">${lim(c.usuario)}</a><span class="mut">${c.sitio} · ${n === 1 ? '1 partida' : n + ' partidas'}</span><button class="lk" data-i="${i}">Quitar</button></li>`;
         })
         .join('');
-      if (!nota.textContent) nota.textContent = PRIVADO;
+      if (primera) proximo();
+      primera = false;
+      elegir();
+      // Quien ya tenía dos de un sitio las conserva hasta que quite una.
+      const demas = lista.some((c, i) => lista.findIndex(d => d.sitio === c.sitio) !== i);
+      if (!nota.textContent) nota.textContent = demas ? 'Ahora va una sola cuenta por sitio. Quitá la que no uses: sus partidas quedan.' : ayuda();
     }
     ul.onclick = async e => {
       const i = e.target.dataset.i;
@@ -122,8 +143,12 @@ window.journeyCuentas = (() => {
       const c = { sitio: f.elements.sitio.value, usuario: f.elements.usuario.value.trim() };
       if (!c.usuario) return f.elements.usuario.focus();
       b.disabled = true;
-      if (await sumar([c], nota)) f.elements.usuario.value = '';
+      const bien = await sumar([c], nota);
       await pintar();
+      if (bien) {
+        f.elements.usuario.value = '';
+        proximo();
+      }
       b.disabled = false;
     };
     await pintar();
