@@ -9,7 +9,9 @@ function idioma(req) {
 export default {
   async fetch(req, env) {
     if (req.method !== 'GET' && req.method !== 'HEAD') return new Response('No', { status: 405 });
-    const url = new URL(req.url), ruta = url.pathname.replace(/\/index\.html$/, '/');
+    const url = new URL(req.url);
+    if (url.hostname.startsWith('www.')) return Response.redirect(url.href.replace('//www.', '//'), 301);
+    const ruta = url.pathname.replace(/\/index\.html$/, '/');
     const buscar = p => env.ASSETS.fetch(new Request(new URL(p, url.origin), { method: req.method, headers: req.headers }));
     let r;
     if (idioma(req) === 'en' && !ruta.startsWith('/_en/')) {
@@ -23,6 +25,8 @@ export default {
     // La misma dirección da una versión u otra: que el navegador pregunte siempre.
     r = new Response(r.body, r);
     r.headers.set('Vary', 'Cookie, Accept-Language');
+    // Los buscadores muestran solo blundertopia.com, no la dirección provisoria.
+    if (url.hostname.endsWith('.workers.dev')) r.headers.set('X-Robots-Tag', 'noindex');
     if (ruta.endsWith('/') || /\.(json|gz)$/.test(ruta) || ruta === '/sound.js') r.headers.set('Cache-Control', 'private, no-cache');
     return r;
   },

@@ -4,6 +4,12 @@
   "name": "blundertopia",
   "main": "dev/sitio/trabajador.js",
   "compatibility_date": "2026-12-01",
+  "routes": [
+    { "pattern": "blundertopia.com", "custom_domain": true },
+    { "pattern": "www.blundertopia.com", "custom_domain": true }
+  ],
+  // La dirección provisoria (workers.dev) sigue andando por ahora: ahí hay progreso guardado que falta exportar.
+  "workers_dev": true,
   "build": { "command": "node dev/sitio/armar.cjs" },
   "assets": {
     "directory": "sitio",
