@@ -13,6 +13,7 @@
     r.onerror = () => no(r.error);
   });
   base.catch(e => console.error('This browser won\'t let the app save data', e));
+  const ARCHIVO = 'archivo';
   const NOMBRE = /^[a-z0-9][a-z0-9_-]{0,59}$/; // las que empiezan con “_” son de nube.js
   const todo = ns => IDBKeyRange.bound([ns], [ns, []]);
   const json = (x, status = 200) => new Response(JSON.stringify(x), { status, headers: { 'Content-Type': 'application/json' } });
@@ -31,8 +32,8 @@
     k.forEach((x, i) => nube.leido(ns, x[1], v[i], revs.get(x[1])));
     return Object.fromEntries(k.map((x, i) => [x[1], v[i]]));
   }
-  // Se guarda solo si es más nuevo (o igual) que lo que hay. Al importar, solo si es más nuevo.
-  async function guardar(lista, importa) {
+  // Se guarda solo si es más nuevo (o igual) que lo que hay.
+  async function guardar(lista) {
     const tx = (await base).transaction('docs', 'readwrite'),
       s = tx.objectStore('docs'),
       fin = cierre(tx);
@@ -42,7 +43,7 @@
       r.onsuccess = () => {
         const a = r.result?.t || 0,
           b = x.t || 0;
-        if (r.result && (importa ? a >= b : a > b)) return;
+        if (r.result && a > b) return;
         n++;
         nube.guardando(s, ns, p, x, r.result, y => s.put(y, [ns, p]));
       };
@@ -77,26 +78,66 @@
       [aca, otros] = await Promise.all([pedir(tx.objectStore('uso').getAll()), pedir(tx.objectStore('docs').getAll(todo('_uso')))]);
     return [...aca, ...otros.flatMap(x => x.d || [])];
   };
-  async function exportar() {
+  // El archivo de partidas es grande y las páginas ya lo leen por su lado: va solo en la exportación completa.
+  async function exportar(completa) {
     await nube.lista;
     const s = (await base).transaction('docs').objectStore('docs'),
       [k, v] = await Promise.all([pedir(s.getAllKeys()), pedir(s.getAll())]),
       out = {};
-    k.forEach(([ns, p], i) => ns[0] !== '_' && ((out[ns] ||= {})[p] = v[i]));
+    k.forEach(([ns, p], i) => ns[0] !== '_' && (completa || ns !== ARCHIVO) && ((out[ns] ||= {})[p] = v[i]));
     return json({ format: 'chess-journey-local-export', version: 1, exported: new Date().toISOString(), db: out, usage: await uso() });
+  }
+  // Importar suma: lo que ya hay en este navegador se junta con lo del archivo, sin perder ninguno de los dos.
+  async function sumar(lista) {
+    await nube.lista;
+    const tx = (await base).transaction('docs', 'readwrite'), s = tx.objectStore('docs'), fin = cierre(tx), ahora = Date.now();
+    let n = 0;
+    for (const [ns, p, x] of lista) {
+      const r = s.get([ns, p]);
+      r.onsuccess = () => {
+        const hay = r.result;
+        let y = x;
+        if (hay) {
+          const nuevo = (hay.t || 0) >= (x.t || 0) ? hay : x, d = window.journeyNube.juntar(ns, undefined, nuevo.d, (nuevo === hay ? x : hay).d);
+          if (window.journeyNube.igual(d, hay.d)) return;
+          y = { ...nuevo, d, t: ahora };
+          // Estas marcan adentro cuándo cambiaron, y las páginas les creen a esas fechas.
+          if (ns === 'ajustes') d.t = ahora;
+          if ('updated' in (d || {})) d.updated = ahora;
+        }
+        n++;
+        s.put(1, ['_sucio', ns, p]);
+        s.put(y, [ns, p]);
+      };
+    }
+    await fin;
+    if (n) nube.cambio();
+    return n;
   }
   async function importar(cuerpo) {
     let x;
     try { x = JSON.parse(cuerpo); } catch {}
     if (!x?.db || typeof x.db !== 'object') return error('That file isn\'t a Blundertopia export.', 400);
     const lista = Object.entries(x.db).flatMap(([ns, docs]) => (NOMBRE.test(ns) ? Object.entries(docs || {}).map(([p, d]) => [ns, p, d]) : [])).filter(f => f[2] && typeof f[2] === 'object');
-    const docs = await guardar(lista, true),
+    const docs = await sumar(lista),
       firma = e => JSON.stringify(Object.entries(e).sort(([a], [b]) => (a < b ? -1 : 1))),
       hay = new Set((await uso()).map(firma)),
       nuevos = (Array.isArray(x.usage) ? x.usage : []).filter(e => e && typeof e === 'object' && !hay.has(firma(e)) && hay.add(firma(e)));
     if (nuevos.length) await anotarUso(nuevos);
     return json({ docs, usage: nuevos.length });
   }
+  // Tu archivo propio (colección “archivo”): datos que en la versión local venían dentro de la app, como tus partidas viejas ya analizadas.
+  // Reemplazan a los archivos vacíos o de arranque del sitio, solo en tu navegador. Van comprimidos y en partes: ruta#0, ruta#1...
+  const PROPIO = /^\/(inicio|secciones|tools\/[\w-]+)\/[\w.-]+\.(json|gz)$/;
+  async function propio(ruta) {
+    await nube.lista;
+    const partes = await pedir((await base).transaction('docs').objectStore('docs').getAll(IDBKeyRange.bound([ARCHIVO, ruta + '#'], [ARCHIVO, ruta + '#\uffff'])));
+    if (!partes.length || partes.length !== partes[0].d?.de) return null;
+    const z = partes.map(x => x.d).sort((a, b) => a.n - b.n).map(x => x.z).join(''),
+      cuerpo = new Blob([Uint8Array.from(atob(z), c => c.charCodeAt(0))]);
+    return new Response(ruta.endsWith('.gz') ? cuerpo : cuerpo.stream().pipeThrough(new DecompressionStream('gzip')), { headers: { 'Content-Type': ruta.endsWith('.gz') ? 'application/gzip' : 'application/json' } });
+  }
+
   // Lichess y Chess.com dejan que cada navegador les pida partidas directo.
   function afuera(q, signal) {
     const url = q.get('url') || '',
@@ -114,7 +155,7 @@
       if (ruta === 'usage') return await anotarUso(JSON.parse(o.body)), json({ ok: true });
       if (ruta === 'info') return json({ web: true, accounts: (await coleccion('cuentas').catch(() => ({})))['cuentas/main']?.d || {} });
       if (ruta === 'fetch') return await afuera(q, o.signal);
-      if (ruta === 'export') return await exportar();
+      if (ruta === 'export') return await exportar(q.has('completa'));
       if (ruta === 'import') return await importar(o.body);
       return error('Not available in the online version', 404);
     } catch (e) {
@@ -125,7 +166,10 @@
   }
   window.fetch = (x, o = {}) => {
     const u = typeof x === 'string' && x.startsWith('/api/') ? new URL(x, location.origin) : null;
-    return u ? responder(u, o) : real(x, o);
+    if (u) return responder(u, o);
+    const r = typeof x === 'string' && (!o.method || o.method === 'GET') ? new URL(x, document.baseURI) : null;
+    if (r?.origin === location.origin && PROPIO.test(r.pathname)) return propio(r.pathname).catch(e => console.error(e)).then(y => y || real(x, o));
+    return real(x, o);
   };
   window.journeyWeb = true;
   window.journeyNube.aca = nube;
