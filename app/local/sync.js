@@ -1,5 +1,5 @@
 // Trae tus partidas nuevas de Lichess y Chess.com y las deja en la base local (ns "inbox", games/<id>).
-// Solo pide las cuentas de data/config.json, desde la última partida que ya está guardada.
+// Solo pide tus cuentas (data/config.json o, en internet, las que pusiste en Inicio), desde la última partida que ya está guardada.
 window.journeySync = (() => {
   const START = 0; // la primera vez trae las últimas 60 de Lichess y los últimos 3 meses de Chess.com
   const EVERY = 15 * 60000, KEY = 'cj-sync-at';
@@ -33,17 +33,19 @@ window.journeySync = (() => {
   }
   const split = text => text.split(/\n(?=\[Event )/).map(s => s.trim()).filter(Boolean);
 
-  async function run(since) {
+  // todo: las últimas `max` de cada cuenta, aunque ya haya otras más nuevas. Sirve para una cuenta recién puesta y para traer más.
+  async function run({ since, todo, max = todo ? 200 : 60, meses = 3 }) {
     const { accounts } = await (await json('/api/info')).json();
     if (!accounts) return { added: 0, skipped: true }; // desde el celular no se piden: lo hace la compu
+    if (!accounts.lichess && !accounts.lichess_old && !accounts.chesscom) return { added: 0, sinCuentas: true };
     const saved = await (await json('/api/db/inbox')).json();
     const known = new Set(Object.keys(saved).map(p => p.slice(6)));
-    const last = src => Math.max(since ?? START, ...Object.values(saved).map(r => r.d).filter(g => g?.source === src).map(g => g.t - 6 * 3600000));
+    const last = src => todo ? 0 : Math.max(since ?? START, ...Object.values(saved).map(r => r.d).filter(g => g?.source === src).map(g => g.t - 6 * 3600000));
     const found = [], failed = [];
     const users = [...new Set([accounts.lichess, accounts.lichess_old].filter(Boolean))];
     for (const user of users) {
       try {
-        const url = 'https://lichess.org/api/games/user/' + encodeURIComponent(user) + '?since=' + last('Lichess') + '&max=60&opening=true&clocks=true';
+        const url = 'https://lichess.org/api/games/user/' + encodeURIComponent(user) + '?since=' + last('Lichess') + '&max=' + max + '&opening=true&clocks=true';
         const text = await (await remote(url, 'application/x-chess-pgn')).text();
         found.push(...split(text).map(p => parse(p, user.toLowerCase())));
       } catch { failed.push('Lichess') }
@@ -51,7 +53,7 @@ window.journeySync = (() => {
     if (accounts.chesscom) try {
       const user = accounts.chesscom.toLowerCase(), from = new Date(last('Chess.com')).toISOString().slice(0, 7);
       const months = (await (await remote('https://api.chess.com/pub/player/' + encodeURIComponent(user) + '/games/archives')).json()).archives || [];
-      for (const url of months.filter(u => u.slice(-7).replace('/', '-') >= from).slice(-3)) {
+      for (const url of months.filter(u => u.slice(-7).replace('/', '-') >= from).slice(-meses)) {
         const { games = [] } = await (await remote(url)).json();
         found.push(...games.filter(g => g.rules === 'chess' && g.pgn).map(g => parse(g.pgn.replace(/\r/g, ''), user)));
       }
@@ -69,10 +71,10 @@ window.journeySync = (() => {
     return { added, failed: [...new Set(failed)] };
   }
   // force: lo pediste vos. Sin force, como mucho una vez cada 15 minutos.
-  function sync({ force = false, since } = {}) {
+  function sync({ force = false, ...cual } = {}) {
     if (running) return running;
     if (!force && Date.now() - (+localStorage.getItem(KEY) || 0) < EVERY) return Promise.resolve({ added: 0, skipped: true });
-    running = run(since).finally(() => { running = null });
+    running = run(cual).finally(() => { running = null });
     return running;
   }
   return { sync, parse };

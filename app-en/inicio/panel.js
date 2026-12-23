@@ -18,10 +18,11 @@ const inicioPanel = (() => {
     ])}<div class="fila"><a class="bt" href="/tools/warmup/?${new URLSearchParams({ time: o.time, side: o.side })}">Play now</a><a class="lk" href="/tools/clean20/">Clean 20</a><a class="lk" href="/tools/defend/">Hold on</a></div>`;
   };
   function marco() {
-    host.innerHTML = `<section><div class="fila maiaT"><div><h2>Play <em>Maia</em></h2><p class="mut ch" id="nivel"></p></div><img class="maia" src="/local/maia.svg" alt=""></div><div id="reloj">${reloj()}</div></section>
+    host.innerHTML = `<section id="cuentas" hidden><h2>Bring in your games</h2><div></div></section><section><div class="fila maiaT"><div><h2>Play <em>Maia</em></h2><p class="mut ch" id="nivel"></p></div><img class="maia" src="/local/maia.svg" alt=""></div><div id="reloj">${reloj()}</div></section>
  <section><h2>Practice</h2><div class="herr">${[...HERR, ['tipo', 'By type of mistake', '/secciones/#entrenar'], ['aperturas', 'Openings', '/secciones/#aperturas']].map(([k, n, u]) => `<a href="${u}" style="${GRILLA}">${ic(k)}<b>${n}</b></a>`).join('')}</div></section>
  <section class="lst" id="ultimas"><div class="fila cab"><h2>Latest games</h2></div></section>
  <section id="porDia"><div class="fila cab"><h2>Your moves per day</h2></div></section>`;
+    if (window.ChessJourney.web) cuentas();
     journeyLevel
       .current()
       .then(n => {
@@ -29,6 +30,19 @@ const inicioPanel = (() => {
         $('#nivel').textContent = 'Level ' + (o.autoLevel === false && o.rating ? o.rating : n);
       })
       .catch(() => {});
+  }
+  // En internet, la primera vez: tu usuario. Después se cambia en Datos.
+  async function cuentas() {
+    const c = await journeyCuentas.leer().catch(() => ({})),
+      s = $('#cuentas');
+    if (c.lichess || c.chesscom) return;
+    await journeyCuentas.montar(s.lastElementChild, async r => {
+      if (!r.added) return;
+      await (datos = abrir());
+      pinta();
+      s.lastElementChild.innerHTML = `<p role="status">${journeyCuentas.llegaron(r)} Open any of them to analyze it.</p>`;
+    });
+    s.hidden = false;
   }
   // Un consejo, solo si la diferencia es clara (los mismos de Estadísticas).
   function pinta() {
@@ -52,7 +66,7 @@ const inicioPanel = (() => {
         L.map(x => `<${x.href ? `a href="${X(x.href)}"` : 'div'} class="r"><b>${X(x.title)}</b><span class="mut ch eli">${X(x.detail)}</span></${x.href ? 'a' : 'div'}>`).join('') || '<p class="mut">You\'re all caught up.</p>';
     } catch (e) {
       console.error(e);
-      el.innerHTML = '<p class="mut">Couldn\'t read your data. Check that the app is still open.</p>';
+      el.innerHTML = '<p class="mut">Couldn\'t read your data. Reload the page.</p>';
     }
   }
   ACC.inicioTc = v => {

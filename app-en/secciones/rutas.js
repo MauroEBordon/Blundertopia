@@ -40,6 +40,6 @@ Promise.all([abrir(), abrirProgreso()])
     ruta();
   })
   .catch(e => {
-    $('#carga').textContent = 'Couldn\'t open your games. Check that the app is still open.';
+    $('#carga').textContent = 'Couldn\'t open your games. Reload the page.';
     console.error(e);
   });

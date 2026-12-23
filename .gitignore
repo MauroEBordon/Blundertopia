@@ -7,3 +7,6 @@ __pycache__/
 *.csv.zst
 app/tools/warmup/maia3/maia3_23m.onnx
 servidor-local*
+sitio/
+node_modules/
+.wrangler/

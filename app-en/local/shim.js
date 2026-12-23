@@ -10,6 +10,7 @@
   var NS = (me && me.dataset.ns) || 'misc';
   var TOOL = (me && me.dataset.tool) || NS;
   var LK = 'ldb:' + NS;
+  var WEB = !!window.journeyWeb; // en internet la base está en el navegador (navegador.js): no hace falta otra copia
   var now = function () { return Date.now(); };
   var clone = function (v) { return v == null ? v : JSON.parse(JSON.stringify(v)); };
 
@@ -19,7 +20,7 @@
   function postUsage(evs, beacon) {
     var body = JSON.stringify(evs);
     try {
-      if (beacon && navigator.sendBeacon && navigator.sendBeacon('/api/usage', body)) return;
+      if (beacon && !WEB && navigator.sendBeacon && navigator.sendBeacon('/api/usage', body)) return;
       fetch('/api/usage', { method: 'POST', body: body, keepalive: true }).catch(function () { queueUsage(evs); });
     } catch (e) { queueUsage(evs); }
   }
@@ -71,13 +72,13 @@
   // public: tools may log their own events, e.g. ChessJourney.log('drill_done', {ok:true})
   // moved(): una jugada tuya en el tablero, en una partida o un ejercicio. Con eso se arma la actividad por día.
   // idioma: el de esta versión de la página (dev/idiomas/armar.cjs pone 'en' en la inglesa).
-  window.ChessJourney = { local: true, idioma: 'en', tool: TOOL, moved: moved, errors: function () { return fails.slice(); }, log: function (ev, data) { postUsage([{ ev: String(ev), tool: TOOL, dev: dev, at: new Date().toISOString(), data: clone(data || {}) }]); } };
+  window.ChessJourney = { local: true, web: WEB, idioma: 'en', tool: TOOL, moved: moved, errors: function () { return fails.slice(); }, log: function (ev, data) { postUsage([{ ev: String(ev), tool: TOOL, dev: dev, at: new Date().toISOString(), data: clone(data || {}) }]); } };
 
   // ---------------- db ----------------
   var mem = {};
-  try { mem = JSON.parse(localStorage.getItem(LK) || '{}') || {}; } catch (e) { mem = {}; }
+  if (!WEB) try { mem = JSON.parse(localStorage.getItem(LK) || '{}') || {}; } catch (e) { mem = {}; }
   var online = false, listeners = [];
-  function saveLocal() { try { localStorage.setItem(LK, JSON.stringify(mem)); } catch (e) {} }
+  function saveLocal() { if (WEB) return; try { localStorage.setItem(LK, JSON.stringify(mem)); } catch (e) {} }
   function push(p) {
     var rec = mem[p];
     var req = rec && rec.del

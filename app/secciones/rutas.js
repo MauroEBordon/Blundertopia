@@ -40,6 +40,6 @@ Promise.all([abrir(), abrirProgreso()])
     ruta();
   })
   .catch(e => {
-    $('#carga').textContent = 'No se pudieron abrir tus partidas. Revisá que la app siga abierta.';
+    $('#carga').textContent = 'No se pudieron abrir tus partidas. Recargá la página.';
     console.error(e);
   });
