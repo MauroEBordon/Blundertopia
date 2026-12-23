@@ -14,7 +14,7 @@ function ruta() {
   if (!F[v]) v = 'partidas';
   VISTA = v;
   F[v]();
-  document.title = { jugar: 'Play', partidas: 'Games', entrenar: 'Train', estadisticas: 'Stats', aperturas: 'Openings' }[v] + ' · Chess Journey';
+  document.title = { jugar: 'Play', partidas: 'Games', entrenar: 'Train', estadisticas: 'Stats', aperturas: 'Openings' }[v] + ' · Blundertopia';
   if (h !== ruta.h) scrollTo(0, 0);
   ruta.h = h;
 }

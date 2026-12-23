@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Datos · Chess Journey</title>
+<title>Datos · Blundertopia</title>
 <link rel="stylesheet" href="/local/fonts/plex.css?v=30fadd6752">
-<script src="/local/shim.js?v=4702a4b990" data-ns="datos" data-tool="datos"></script><script src="/local/dia.js?v=22490bbb8c"></script>
+<script src="/local/shim.js?v=2804fd75ae" data-ns="datos" data-tool="datos"></script><script src="/local/dia.js?v=22490bbb8c"></script>
 <style>
 :root{--bg:#141815;--card:#1d221d;--ink:#e6dfd0;--mut:#aaaa9e;--line:#39413a;--acc:#6eb4a4;--good:#6eb4a4;--bad:#d26f55;color-scheme:dark}
 
@@ -25,7 +25,7 @@ img.qr{background:#fff;padding:8px;border-radius:8px;width:200px;height:200px}
 a{color:var(--acc)}
 </style>
 <style id="cj-theme">
-/* Chess Journey design system, style A "Sala de análisis".
+/* Blundertopia design system, style A "Sala de análisis".
    Source of truth: /mnt/project-files/shared/theme.css. shared/restyle.py inlines it into every tool
    between the cj-theme markers and recolours each tool's own CSS to these tokens. */
 :root{color-scheme:dark;
@@ -56,7 +56,7 @@ input[type=checkbox],input[type=radio],input[type=range],progress{accent-color:v
 .cb-hover{box-shadow:inset 0 0 0 3px #6eb4a4cc!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:0s!important;animation-duration:0s!important}}
 </style>
-<link rel="stylesheet" href="/local/v2.css?v=680ea463d6"><script defer src="/local/ink.js?v=a32ca9f3f0"></script><script defer src="/local/directory.js?v=7ed95d5425"></script><script defer src="/local/v2.js?v=e8c3b18230"></script></head>
+<link rel="stylesheet" href="/local/v2.css?v=680ea463d6"><script defer src="/local/ink.js?v=a32ca9f3f0"></script><script defer src="/local/directory.js?v=499d6b7fef"></script><script defer src="/local/v2.js?v=e8c3b18230"></script></head>
 <body>
 <main>
 <h1>Datos y copias</h1>
@@ -84,7 +84,7 @@ input[type=checkbox],input[type=radio],input[type=range],progress{accent-color:v
   <h2>Abrir en el celular</h2>
   <div id="lanbox"></div>
   <p><b>Con Tailscale (recomendado, funciona también fuera de casa):</b> instalá Tailscale en la compu y en el celular con la misma cuenta, y en la compu corré <code>tailscale serve --bg <span id="tsport">38641</span></code> en PowerShell. Te muestra una dirección <code>https://…ts.net</code> que solo abren tus dispositivos. Guardala como favorito en el celular.</p>
-  <p class="mut">El progreso se guarda en la compu, así que celular y compu ven lo mismo. La compu tiene que estar prendida con Chess Journey abierto.</p>
+  <p class="mut">El progreso se guarda en la compu, así que celular y compu ven lo mismo. La compu tiene que estar prendida con Blundertopia abierto.</p>
 </div>
 
 <div class="card">
@@ -96,8 +96,8 @@ input[type=checkbox],input[type=radio],input[type=range],progress{accent-color:v
 
 <div class="card">
   <h2>Apagar</h2>
-  <p class="mut">Cierra la app en esta compu. Para volver a abrirla abrí <code>Chess Journey.exe</code>.</p>
-  <div class="row"><button class="sec" id="quit">Apagar Chess Journey</button></div>
+  <p class="mut">Cierra la app en esta compu. Para volver a abrirla abrí <code>Blundertopia.exe</code>.</p>
+  <div class="row"><button class="sec" id="quit">Apagar Blundertopia</button></div>
 </div>
 </main>
 <script>
@@ -161,7 +161,7 @@ async function loadUsage(){try{const ex=await (await fetch('/api/export',{cache:
   const rows=Object.entries(by).filter(([t])=>t!=='datos').sort((a,b)=>b[1].moves-a[1].moves||b[1].open-a[1].open);
   $('usage').innerHTML=rows.length?`<table><tr><th>Herramienta</th><th class="n">Veces abierta</th><th class="n">Tus jugadas (7 días)</th><th class="n">Tus jugadas (total)</th><th>Última vez</th></tr>${rows.map(([t,b])=>`<tr><td>${esc(TOOLS[t]||t)}</td><td class="n">${b.open}</td><td class="n">${b.moves7||'—'}</td><td class="n">${b.moves||'—'}</td><td>${b.last?new Date(b.last).toLocaleDateString('es-AR'):''}</td></tr>`).join('')}</table>`:'<p class="mut">Todavía no hay uso registrado.</p>'}catch(e){$('usage').textContent='No pude leer el uso.'}}
 loadUsage();
-$('quit').onclick=async()=>{if(!confirm('¿Apagar Chess Journey?'))return;try{await fetch('/api/quit',{method:'POST'})}catch(e){}document.body.innerHTML='<main><h1>Apagado</h1><p>Podés cerrar esta pestaña. Para volver, abrí <code>Chess Journey.exe</code>.</p></main>'};
+$('quit').onclick=async()=>{if(!confirm('¿Apagar Blundertopia?'))return;try{await fetch('/api/quit',{method:'POST'})}catch(e){}document.body.innerHTML='<main><h1>Apagado</h1><p>Podés cerrar esta pestaña. Para volver, abrí <code>Blundertopia.exe</code>.</p></main>'};
 </script>
 </body>
 </html>

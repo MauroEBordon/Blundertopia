@@ -1,6 +1,6 @@
 // Nombre y enlaces públicos de la app. El nombre se cambia con: node dev/nombre.cjs "Nuevo nombre"
 // codigo: dirección del código fuente. Tiene que estar puesta antes de abrir la app a otras personas (lo pide la AGPL).
-window.journeySitio = { nombre: 'Chess Journey', codigo: '' };
+window.journeySitio = { nombre: 'Blundertopia', codigo: '' };
 
 // Todas las herramientas, por grupo: [nombre, dirección, para qué sirve, ícono].
 window.journeyTools = [

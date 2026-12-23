@@ -37,7 +37,7 @@ func candidates() []int {
 
 func localURL(p int) string { return fmt.Sprintf("http://localhost:%d/", p) }
 
-// isOurs dice si en ese puerto responde Chess Journey con esta misma carpeta de datos.
+// isOurs dice si en ese puerto responde Blundertopia con esta misma carpeta de datos.
 func isOurs(p int) bool {
 	c := &http.Client{Timeout: 800 * time.Millisecond}
 	r, err := c.Get(fmt.Sprintf("http://127.0.0.1:%d/api/info", p))
@@ -97,7 +97,7 @@ func closeOld() error {
 			return nil
 		}
 	}
-	return errors.New("La versión anterior de Chess Journey sigue abierta. Cerrala desde su ícono en la bandeja y volvé a probar.")
+	return errors.New("La versión anterior de Blundertopia sigue abierta. Cerrala desde su ícono en la bandeja y volvé a probar.")
 }
 
 // listen abre el primer puerto libre. Si mientras tanto se abrió otra copia de la app, devuelve su puerto en already.
@@ -133,12 +133,12 @@ var move struct {
 	ln   net.Listener
 }
 
-const oldPage = `<!DOCTYPE html><html lang="es"><meta charset="utf-8"><title>Chess Journey</title><body style="background:#141b19;color:#f4f1e6;font:18px system-ui;padding:40px">Abriendo Chess Journey…<script>
+const oldPage = `<!DOCTYPE html><html lang="es"><meta charset="utf-8"><title>Blundertopia</title><body style="background:#141b19;color:#f4f1e6;font:18px system-ui;padding:40px">Abriendo Blundertopia…<script>
 (async()=>{const o={};for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(!/^(ldb:|hub-|blunder-replay|c20|defend|eg-|tilt|vision-|cj-|rc-|pz-|rep-trainer|warmup|scoresheet|snd:)/.test(k))continue;if(!k.startsWith('ldb:'))o[k]=localStorage.getItem(k);else if(k.endsWith(':dirty')){const b=k.slice(0,-6);o[k]=localStorage.getItem(k);if(localStorage.getItem(b)!==null)o[b]=localStorage.getItem(b)}}
 try{await fetch('/mudanza',{method:'POST',body:JSON.stringify(o)})}catch(e){}location.replace('NUEVO'+'mudanza')})()
 </script></body></html>`
 
-const newPage = `<!DOCTYPE html><html lang="es"><meta charset="utf-8"><title>Chess Journey</title><body style="background:#141b19;color:#f4f1e6;font:18px system-ui;padding:40px">Abriendo Chess Journey…<script>
+const newPage = `<!DOCTYPE html><html lang="es"><meta charset="utf-8"><title>Blundertopia</title><body style="background:#141b19;color:#f4f1e6;font:18px system-ui;padding:40px">Abriendo Blundertopia…<script>
 (async()=>{try{const r=await fetch('/api/mudanza');if(r.ok){const o=await r.json();let full=false;for(const [k,v] of Object.entries(o))if(localStorage.getItem(k)===null)try{localStorage.setItem(k,v)}catch(e){full=true}
 if(!full)await fetch('/api/mudanza',{method:'POST'})}}catch(e){}location.replace('/')})()
 </script></body></html>`

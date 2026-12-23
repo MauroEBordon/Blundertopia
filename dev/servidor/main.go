@@ -1,4 +1,4 @@
-// Chess Journey local server.
+// Blundertopia local server.
 // Serves the tools in ./app, keeps their saved progress in ./data, and
 // downloads your games from Lichess and Chess.com. By default it only
 // listens on this computer (127.0.0.1). Use -lan to let your phone in over
@@ -86,7 +86,7 @@ func main() {
 		return
 	}
 	if err != nil {
-		msg := fmt.Sprintf("No pude abrir Chess Journey: %v", err)
+		msg := fmt.Sprintf("No pude abrir Blundertopia: %v", err)
 		fmt.Println(msg)
 		alert(msg)
 		return
@@ -121,7 +121,7 @@ func main() {
 	mux.HandleFunc("/", handleStatic)
 	handler = guard(mux)
 	go func() { log.Fatal(http.Serve(ln, handler)) }()
-	fmt.Println("Chess Journey", version, "en", local)
+	fmt.Println("Blundertopia", version, "en", local)
 	if *lan && startWifi() {
 		for _, ip := range lanIPs() {
 			fmt.Printf("  Celular (misma wifi): http://%s:%d/?k=%s\n", ip, *port, cfg.Key)
@@ -135,7 +135,7 @@ func main() {
 }
 
 func show(p int) {
-	fmt.Println("Chess Journey ya estaba abierto en", localURL(p))
+	fmt.Println("Blundertopia ya estaba abierto en", localURL(p))
 	if !*noOpen {
 		openBrowser(localURL(p))
 	}
@@ -336,7 +336,7 @@ func dbFile() string { return filepath.Join(dataDir, "db.json") }
 func loadDB() {
 	s, err := openStore()
 	if err != nil {
-		msg := "No pude leer tu progreso (" + dbFile() + "): " + err.Error() + "\nNo se cambió nada. Cerrá el programa que lo esté usando y volvé a abrir Chess Journey."
+		msg := "No pude leer tu progreso (" + dbFile() + "): " + err.Error() + "\nNo se cambió nada. Cerrá el programa que lo esté usando y volvé a abrir Blundertopia."
 		fmt.Println(msg)
 		alert(msg)
 		os.Exit(1)
@@ -509,7 +509,7 @@ func handleImport(w http.ResponseWriter, r *http.Request) {
 		Usage []json.RawMessage                     `json:"usage"`
 	}
 	if err := json.Unmarshal(body, &in); err != nil || in.DB == nil {
-		http.Error(w, "Ese archivo no es una exportación de Chess Journey.", 400)
+		http.Error(w, "Ese archivo no es una exportación de Blundertopia.", 400)
 		return
 	}
 	dbMu.Lock()
