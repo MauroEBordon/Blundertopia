@@ -10,10 +10,13 @@
   ],
   // La dirección provisoria (workers.dev) sigue andando por ahora: ahí hay progreso guardado que falta exportar.
   "workers_dev": true,
+  "preview_urls": false,
   // Cuentas (opcionales): un objeto con su base por persona. Entrar con Google se activa al cargar en Cloudflare
   // los secretos GOOGLE_ID y GOOGLE_SECRETO; nunca van en este repositorio.
   "durable_objects": { "bindings": [{ "name": "CUENTAS", "class_name": "Cuenta" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Cuenta"] }],
+  // Pedidos a /account/ por minuto desde una misma conexión.
+  "ratelimits": [{ "name": "FRENO", "namespace_id": "1001", "simple": { "limit": 120, "period": 60 } }],
   "build": { "command": "node dev/sitio/armar.cjs" },
   "assets": {
     "directory": "sitio",

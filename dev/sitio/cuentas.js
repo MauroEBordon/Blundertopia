@@ -9,8 +9,12 @@ const SESION = '__Host-blundertopia',
   PASO = '__Host-entrar';
 const ANIO = 365 * 864e5,
   CUERPO = 8e6, // lo máximo por pedido
-  TODO = 40e6, // y por persona, comprimido
-  VUELTA = 2e6;
+  TODO = 20e6, // y por persona, comprimido
+  VUELTA = 2e6,
+  DOCS = 10000, // registros por persona
+  CUPO = 3000, // registros por persona y por día: el límite diario del plan gratis es de todos
+  MINUTO = 90, // pedidos por persona y por minuto
+  SESIONES = 20;
 
 const b64 = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const azar = () => b64(crypto.getRandomValues(new Uint8Array(32)));
@@ -18,7 +22,7 @@ const huella = async t => b64(await crypto.subtle.digest('SHA-256', new TextEnco
 const galleta = (req, n) => (req.headers.get('Cookie') || '').split(/;\s*/).find(c => c.startsWith(n + '='))?.slice(n.length + 1);
 const poner = (n, v, seg) => `${n}=${v}; Path=/; Max-Age=${seg}; HttpOnly; Secure; SameSite=Lax`;
 const json = (x, status = 200, galletas = []) => {
-  const h = new Headers({ 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+  const h = new Headers({ 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff' });
   galletas.forEach(g => h.append('Set-Cookie', g));
   return new Response(JSON.stringify(x), { status, headers: h });
 };
@@ -28,10 +32,23 @@ const ir = (a, galletas = []) => {
   return new Response(null, { status: 302, headers: h });
 };
 
+// Lee el pedido contando lo que llega: Content-Length puede faltar. Devuelve null si se pasa.
+async function leer(req, tope) {
+  if (+req.headers.get('Content-Length') > tope || !req.body) return null;
+  const partes = [];
+  let n = 0;
+  for await (const p of req.body) {
+    if ((n += p.byteLength) > tope) return null;
+    partes.push(p);
+  }
+  return new Blob(partes).text();
+}
+
 export class Cuenta extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
     this.sql = ctx.storage.sql;
+    this.minuto = [0, 0]; // cuál y cuántos pedidos
   }
   // Sin cuenta creada no se escribe nada.
   hay() { return this.sql.exec("SELECT 1 FROM sqlite_master WHERE name='dato'").toArray().length > 0; }
@@ -48,6 +65,7 @@ export class Cuenta extends DurableObject {
       this.sql.exec("INSERT OR REPLACE INTO dato VALUES('correo',?)", correo);
       this.sql.exec('DELETE FROM sesion WHERE vence<?', Date.now());
       this.sql.exec('INSERT INTO sesion VALUES(?,?)', h, Date.now() + ANIO);
+      this.sql.exec('DELETE FROM sesion WHERE h NOT IN (SELECT h FROM sesion ORDER BY vence DESC LIMIT ?)', SESIONES);
     });
   }
   async yo(h) { return this.valida(h) ? { correo: this.dato('correo'), nac: this.dato('nac'), creada: this.dato('creada') } : null; }
@@ -63,22 +81,33 @@ export class Cuenta extends DurableObject {
   async sinc(h, { nac, desde, cambios }) {
     if (!this.valida(h)) return { status: 401 };
     if (nac !== this.dato('nac')) return { status: 409 };
+    const m = Math.floor(Date.now() / 6e4), hoy = Math.floor(m / 1440);
+    if (this.minuto[0] !== m) this.minuto = [m, 0];
+    if (++this.minuto[1] > MINUTO) return { status: 429 };
+    let cupo = this.dato('dia') === hoy ? this.dato('cupo') : 0;
+    if (cupo + cambios.length > CUPO) return { status: 429 };
+    const cupoAntes = cupo;
     const hechos = [], suyos = new Set();
     let lleno = false;
     this.ctx.storage.transactionSync(() => {
       const antes = this.dato('rev');
-      let rev = antes, peso = this.dato('peso');
+      let rev = antes, peso = this.dato('peso'),
+        cuantos = this.dato('docs') ?? this.sql.exec('SELECT count(*) AS n FROM doc').one().n;
       for (const c of cambios) {
         const a = this.sql.exec('SELECT rev, length(z) AS n FROM doc WHERE ns=? AND p=?', c.ns, c.p).toArray()[0];
         if ((a?.rev || 0) !== c.rev) continue;
-        const mas = (c.z?.length || 0) - (a?.n || 0);
-        if (mas > 0 && peso + mas > TODO) { lleno = true; continue; }
+        // Borrar algo que nunca llegó acá: no hay nada que guardar.
+        if (!a && c.z === null) { hechos.push([c.ns, c.p, 0]); continue; }
+        const mas = (c.z?.length || 0) - (a?.n || 0) + (a ? 0 : c.p.length + 100);
+        if ((mas > 0 && peso + mas > TODO) || (!a && cuantos >= DOCS)) { lleno = true; continue; }
         peso += mas;
+        if (!a) cuantos++;
+        cupo++;
         this.sql.exec('INSERT OR REPLACE INTO doc VALUES(?,?,?,?,?)', c.ns, c.p, ++rev, c.t, c.z);
         hechos.push([c.ns, c.p, rev]);
         suyos.add(rev);
       }
-      if (rev !== antes) this.sql.exec("INSERT OR REPLACE INTO dato VALUES('rev',?),('peso',?)", rev, peso);
+      if (rev !== antes) this.sql.exec("INSERT OR REPLACE INTO dato VALUES('rev',?),('peso',?),('docs',?)", rev, peso, cuantos);
     });
     const docs = [];
     let hasta = desde, tam = 0, mas = false;
@@ -89,6 +118,9 @@ export class Cuenta extends DurableObject {
       docs.push(d);
       tam += (d.z?.length || 0) + 100;
     }
+    // Bajar también gasta, aunque diez veces menos.
+    cupo += Math.floor(docs.length / 10);
+    if (cupo !== cupoAntes) this.sql.exec("INSERT OR REPLACE INTO dato VALUES('dia',?),('cupo',?)", hoy, cupo);
     return { status: 200, hechos, docs, desde: hasta, mas, lleno };
   }
 }
@@ -100,6 +132,8 @@ export async function cuentas(req, env, url) {
   const ruta = url.pathname.slice('/account/'.length);
   // La dirección provisoria no tiene cuentas.
   const activo = !!(env.GOOGLE_ID && env.GOOGLE_SECRETO) && ['blundertopia.com', 'localhost'].includes(url.hostname);
+  // Freno por conexión, antes de despertar la base de nadie.
+  if (env.FRENO && !(await env.FRENO.limit({ key: req.headers.get('CF-Connecting-IP') || '' })).success) return json({}, 429);
   const [id, llave] = (galleta(req, SESION) || '').split('.');
   let mia = null;
   if (/^[0-9a-f]{64}$/.test(id) && llave) try { mia = env.CUENTAS.get(env.CUENTAS.idFromString(id)); } catch {}
@@ -152,8 +186,10 @@ export async function cuentas(req, env, url) {
   if (ruta === 'salir') { await mia.salir(h); return json({ ok: true }, 200, chau); }
   if (ruta === 'borrar') return (await mia.borrar(h)) ? json({ ok: true }, 200, chau) : json({}, 401);
   if (ruta === 'sinc') {
-    if (!(+req.headers.get('Content-Length') <= CUERPO)) return json({}, 413);
-    const x = await req.json().catch(() => null);
+    const t = await leer(req, CUERPO);
+    if (t === null) return json({}, 413);
+    let x = null;
+    try { x = JSON.parse(t); } catch {}
     if (!x || !entero(x.desde) || typeof x.nac !== 'string' || !Array.isArray(x.cambios) || x.cambios.length > 300 || !x.cambios.every(bien)) return json({}, 400);
     const { status, ...r } = await mia.sinc(h, x);
     return json(r, status);

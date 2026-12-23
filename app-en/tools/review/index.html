@@ -226,7 +226,7 @@ body.inflow header h1{font-size:clamp(26px,3.4vw,36px)}
 <script src="/local/explain.js?v=b808fb10b4"></script><script src="sugerencia.js?v=50791c3955"></script><script src="practice.js?v=f3d408b3f2"></script>
 <link rel="stylesheet" href="practice.css?v=af663b7e1a">
 <script src="sound.js?v=4662bd840f" data-tool="review-coach"></script>
-<script src="/local/aperturas.js?v=da5ccbe8a3"></script><script src="/local/medidas.js?v=f992d1b3dc"></script><script src="/secciones/formato.js?v=b80b55eda6"></script><script src="archivo.js?v=60b7863e64"></script><script src="vista.js?v=fca6748f67"></script>
+<script src="/local/aperturas.js?v=da5ccbe8a3"></script><script src="/local/medidas.js?v=f992d1b3dc"></script><script src="/secciones/formato.js?v=67d6ac12dd"></script><script src="archivo.js?v=60b7863e64"></script><script src="vista.js?v=fca6748f67"></script>
 <script src="board.js?v=5dea6ec7c8"></script>
 <script src="/local/motor.js?v=7836913acb"></script>
 <script src="/local/accuracy.js?v=5b8e817d75"></script>
@@ -1471,7 +1471,7 @@ function renderPick() {
     const d = store.games[g.id];
     const newEra = (g.era || '') === 'NEW';
     return `<button class="gc" data-g="${esc(g.id)}"><span class="opponent"><b>${esc(g.opp)}</b><small>${g.me==='w'?'White':'Black'} · ${new Date(g.t).toLocaleDateString('en-GB')}</small></span>
-    <span class="openingName">${esc(openingEs(g.op)||g.label||(g.source==='Maia'?'Practice game':'Game'))}<small>${g.tc?g.tc[0]/60+' + '+g.tc[1]+' · ':g.rhythm?esc(g.rhythm)+' · ':''}${g.s?mvNo(g.s.length-1)+' moves':esc(g.source||'')}</small></span>
+    <span class="openingName">${esc(openingEs(g.op)||g.label||(g.source==='Maia'?'Practice game':'Game'))}<small>${g.tc?g.tc[0]/60+' + '+esc(g.tc[1])+' · ':g.rhythm?esc(g.rhythm)+' · ':''}${g.s?mvNo(g.s.length-1)+' moves':esc(g.source||'')}</small></span>
     <span class="result ${esc(g.res)}">${({win:'Win',loss:'Loss',draw:'Draw'})[g.res]||'—'}</span><span class="reviewAction">${d?'Reviewed':'Analyze'} ↗</span></button>`;
   }).join('') : `<p class="small">${flt === 'todo' && allGames().length ? 'You\'ve reviewed all the pending games. You can see all of them or import a PGN.' : 'No games yet.'}</p>`;
 }
@@ -1576,7 +1576,7 @@ function drawFirst(gs) {
   for (const v of [0, 10, 20, 30]) h += `<line x1="${L}" x2="${W - 6}" y1="${Y(v)}" y2="${Y(v)}" stroke="${v === 20 ? '#6eb4a4' : '#39413a'}" ${v === 20 ? 'stroke-dasharray="5 4"' : ''}/><text x="${L - 6}" y="${Y(v) + 4}" text-anchor="end" fill="#aaaa9e" font-size="12">${v === 30 ? '30+' : v}</text>`;
   h += `<text x="${W - 8}" y="${Y(20) - 6}" text-anchor="end" fill="#6eb4a4" font-size="12">Move 20</text>`;
   if (n > 1) h += `<path d="${vals.map((d, i) => (i ? 'L' : 'M') + X(i).toFixed(1) + ' ' + Y(d.v).toFixed(1)).join(' ')}" fill="none" stroke="#aaaa9e" stroke-width="1.2" opacity=".5"/>`;
-  vals.forEach((d, i) => { h += `<circle cx="${X(i)}" cy="${Y(d.v)}" r="6" stroke="${d.clean ? '#6eb4a4' : 'none'}" stroke-width="2" fill="${d.clean ? '#1d221d' : d.v > 20 ? '#6eb4a4' : d.v <= 10 ? '#d26f55' : '#dacc87'}"><title>${esc(dateStr(d.g.t))} vs ${esc(d.g.opp)}: ${d.clean ? 'no mistakes' : 'first mistake on move ' + d.g.firstErrMove}</title></circle>`; });
+  vals.forEach((d, i) => { h += `<circle cx="${X(i)}" cy="${Y(d.v)}" r="6" stroke="${d.clean ? '#6eb4a4' : 'none'}" stroke-width="2" fill="${d.clean ? '#1d221d' : d.v > 20 ? '#6eb4a4' : d.v <= 10 ? '#d26f55' : '#dacc87'}"><title>${esc(dateStr(d.g.t))} vs ${esc(d.g.opp)}: ${d.clean ? 'no mistakes' : 'first mistake on move ' + esc(d.g.firstErrMove)}</title></circle>`; });
   h += `<text x="${L}" y="${H - 6}" fill="#aaaa9e" font-size="12">${n ? esc(dateStr(gs[0].t)) : ''}</text><text x="${W - 6}" y="${H - 6}" text-anchor="end" fill="#aaaa9e" font-size="12">${n ? esc(dateStr(gs[n - 1].t)) : ''}</text>`;
   svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.innerHTML = h;
 }
@@ -1622,10 +1622,10 @@ function renderLog() {
     : (rs.length?'There are no positions to practice in this selection.':'Save a review with an engine alternative to practice it here.');
   $('logList').innerHTML = rs.length ? rs.map(r => `<details data-id="${esc(r.id)}"><summary><span class="k-${esc(r.kind)}">${esc(mvLbl(r.ply, r.san))}</span><span class="rs">${esc(RBY[r.reason]?.n || (r.noise ? 'Dismissed' : ''))}${r.falseAlarm ? ' · wasn\'t a mistake' : ''}</span><span class="small">vs ${esc(r.opp)} · ${dateStr(r.t)}${r.era === 'NEW' ? ' · current stage' : ''}</span></summary>
   <div class="body">${miniBoard(r.fen, r.uci)}<div>
-  <p>${esc(r.falseAlarm ? 'Stockfish 19 doesn\'t count it as a mistake' : r.mateLost ? 'Missed mate' : KN[r.kind] || 'Minimal difference')}: ${r.wb}% → ${r.wa}% chance of winning. ${r.best ? 'The alternative was <b>' + esc(r.best) + '</b>. ' : ''}${r.punish ? 'Opponent\'s reply: ' + esc(r.punish) + '.' : ''}</p>
+  <p>${esc(r.falseAlarm ? 'Stockfish 19 doesn\'t count it as a mistake' : r.mateLost ? 'Missed mate' : KN[r.kind] || 'Minimal difference')}: ${esc(r.wb)}% → ${esc(r.wa)}% chance of winning. ${r.best ? 'The alternative was <b>' + esc(r.best) + '</b>. ' : ''}${r.punish ? 'Opponent\'s reply: ' + esc(r.punish) + '.' : ''}</p>
   ${r.think ? `<p class="q2">You thought: “${esc(r.think)}”</p>` : ''}${r.oppIdea ? `<p class="q2">You expected: “${esc(r.oppIdea)}”</p>` : ''}
   ${r.lesson ? `<p><b>Rule:</b> ${esc(r.lesson)}</p>` : ''}${r.coach?.why ? `<p class="q2">Comment: ${esc(r.coach.why)}</p>` : ''}
-  <div class="row2">${ids.has(r.id)?`<button data-retry="${esc(r.id)}">Practice position</button>`:''}<select data-edit="${esc(r.id)}" aria-label="Change reason">${R.map(x => `<option value="${x.k}" ${x.k === r.reason ? 'selected' : ''}>${esc(x.n)}</option>`).join('')}<option value="noise" ${r.noise ? 'selected' : ''}>Dismissed</option></select>${r.url ? `<a href="${esc(r.url)}#${r.ply}" target="_blank" rel="noopener">Open game</a>` : ''}<button class="ghost" data-del="${esc(r.id)}">Remove</button></div></div></div></details>`).join('')
+  <div class="row2">${ids.has(r.id)?`<button data-retry="${esc(r.id)}">Practice position</button>`:''}<select data-edit="${esc(r.id)}" aria-label="Change reason">${R.map(x => `<option value="${x.k}" ${x.k === r.reason ? 'selected' : ''}>${esc(x.n)}</option>`).join('')}<option value="noise" ${r.noise ? 'selected' : ''}>Dismissed</option></select>${r.url ? `<a href="${esc(/^https:/.test(r.url) ? r.url : '')}#${esc(r.ply)}" target="_blank" rel="noopener">Open game</a>` : ''}<button class="ghost" data-del="${esc(r.id)}">Remove</button></div></div></div></details>`).join('')
     : `<p class="small">${Object.keys(store.reviews).length ? 'There are no results for these filters.' : 'The mistakes you label when reviewing your games will appear here.'}</p>`;
 }
 $('logList').addEventListener('change', e => { const s = e.target.closest('select[data-edit]'); if (!s) return; const r = store.reviews[s.dataset.edit]; if (!r) return; const v = s.value; put('reviews', r.id, { ...r, reason: v, noise: v === 'noise', updatedAt: Date.now() }); toast('Reason updated'); renderLog(); });

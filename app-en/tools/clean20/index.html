@@ -1056,7 +1056,7 @@ function renderStats() {
     [cp[0], 'average loss (cp) · last 10', cp[1]],
     [n ? Math.round(100 * ok / n) + '%' : '–', `no mistakes (${ok} of ${n})`, last20.length ? `<em>last 20: ${Math.round(100 * ok20 / last20.length)}% · in a row: ${streak}</em>` : '']
   ].map(([b, s, e]) => `<div><b>${b}</b><span>${s}</span>${e}</div>`).join('');
-  $('dots').innerHTML = L.slice(-30).map(x => `<i class="${x.clean ? 'ok' : 'no'}" title="${esc(x.name)}: ${x.clean ? 'no mistakes' : (x.m + x.b) + ' mistakes'}${x.score != null ? ' · score ' + Math.round(x.score) : ''}"></i>`).join('') || '<span class="small">No attempts with this goal yet.</span>';
+  $('dots').innerHTML = L.slice(-30).map(x => `<i class="${x.clean ? 'ok' : 'no'}" title="${esc(x.name)}: ${x.clean ? 'no mistakes' : esc(x.m + x.b) + ' mistakes'}${x.score != null ? ' · score ' + Math.round(x.score) : ''}"></i>`).join('') || '<span class="small">No attempts with this goal yet.</span>';
   const by = {}; L.forEach(x => { const k = x.group || x.mode; (by[k] = by[k] || { n: 0, ok: 0 }); by[k].n++; if (x.clean) by[k].ok++; });
   const rows = Object.entries(by).sort((a, b) => a[1].ok / a[1].n - b[1].ok / b[1].n).slice(0, 8);
   $('byline').innerHTML = rows.map(([k, v]) => `<div class="row"><div class="nm">${esc(k)}<span>${v.ok} of ${v.n} without mistakes</span></div><div class="bar"><i style="width:${Math.round(100 * v.ok / v.n)}%"></i></div></div>`).join('') || '<p class="small">Here you\'ll see your results by opening.</p>';
@@ -1088,7 +1088,7 @@ function renderMoments() {
   $('momentsInfo').textContent = all.length ? `${open.length} to review${done ? ` · ${done} solved` : ''}. “Review” puts you in that position and you play on for a few moves.` : '';
   $('errs').innerHTML = open.slice(0, 8).map(e => {
     const w = momentWhy(e);
-    return `<li><b class="g-${e.g}">${GR[e.g] || 'Mistake'}</b> · move ${e.no} · you played ${esc(e.san)}${e.best ? `, best <b>${esc(e.best)}</b>` : ''}
+    return `<li><b class="g-${esc(e.g)}">${GR[e.g] || 'Mistake'}</b> · move ${esc(e.no)} · you played ${esc(e.san)}${e.best ? `, best <b>${esc(e.best)}</b>` : ''}
       <button class="redo" data-fen="${esc(e.fen)}">Review</button>
       ${w ? `<details><summary>${esc(w.concept)}</summary><p>${esc(w.phrase)}</p>${w.rule ? `<p class="small">${esc(w.rule)}</p>` : ''}</details>` : ''}</li>`;
   }).join('') || '<li class="small">No mistakes to review.</li>';

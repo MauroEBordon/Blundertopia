@@ -56,7 +56,7 @@
       return true;
     } catch (e) {
       console.error(e);
-      decir(e.status === 507 ? 'Tu cuenta está llena: lo nuevo queda solo en este navegador.' : 'No se pudo sincronizar. Tu progreso sigue en este navegador.');
+      decir(e.status === 429 ? 'Por ahora no entran más cambios. Probá más tarde: tu progreso sigue en este navegador.' : e.status === 507 ? 'Tu cuenta está llena: lo nuevo queda solo en este navegador.' : 'No se pudo sincronizar. Tu progreso sigue en este navegador.');
       return false;
     }
   };

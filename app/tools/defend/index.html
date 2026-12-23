@@ -725,8 +725,8 @@ function render() {
     const p = G.p;
     $('mvn').textContent = `jugada ${G.own} de ${st.limit >= 200 ? '∞' : st.limit}` + (st.evalon ? ` · ${fmt(e)}` : '');
     const site = { c: 'Chess.com', l: 'Lichess' }[p.p] || 'Partida propia';
-    const realTxt = p.res === 'loss' ? `perdiste${p.left ? `, ${p.left} jugadas después` : ''}` : p.res === 'draw' ? 'lograste tablas' : 'remontaste y ganaste';
-    $('info').innerHTML = p.p === 'z' ? `Puzzle de Lichess, jugada ${p.no} con ${p.s === 'w' ? 'blancas' : 'negras'}. Stockfish: <b>${fmt(p.ev2)}</b>. Nivel de Maia: <b>${G.elo}</b>.` : `<b>${esc(openingEs(p.o))}</b> · ${site}, ${speedEs(p.sp)}, ${dayEs(p.d)}, jugada ${p.no} con ${p.s === 'w' ? 'blancas' : 'negras'}. Stockfish: <b>${fmt(p.ev2)}</b>.${p.clk !== null && p.clk !== undefined ? ` Tu reloj: ${Math.floor(p.clk / 60)}:${String(p.clk % 60).padStart(2, '0')}.` : ''} En tu partida ${realTxt}. Nivel de Maia: <b>${G.elo}</b>.`;
+    const realTxt = p.res === 'loss' ? `perdiste${p.left ? `, ${+p.left} jugadas después` : ''}` : p.res === 'draw' ? 'lograste tablas' : 'remontaste y ganaste';
+    $('info').innerHTML = p.p === 'z' ? `Puzzle de Lichess, jugada ${+p.no} con ${p.s === 'w' ? 'blancas' : 'negras'}. Stockfish: <b>${fmt(p.ev2)}</b>. Nivel de Maia: <b>${G.elo}</b>.` : `<b>${esc(openingEs(p.o))}</b> · ${site}, ${esc(speedEs(p.sp))}, ${dayEs(p.d)}, jugada ${+p.no} con ${p.s === 'w' ? 'blancas' : 'negras'}. Stockfish: <b>${fmt(p.ev2)}</b>.${p.clk !== null && p.clk !== undefined ? ` Tu reloj: ${Math.floor(p.clk / 60)}:${String(p.clk % 60).padStart(2, '0')}.` : ''} En tu partida ${realTxt}. Nivel de Maia: <b>${G.elo}</b>.`;
     $('big').textContent = String(G.own); $('sub').textContent = G.own === 1 ? 'jugada resistida' : 'jugadas resistidas';
     $('chn').textContent = G.chances.length ? `${G.chances.filter(c => c.taken).length} de ${G.chances.length}` : '0';
     $('fb').textContent = (G.over ? 'Más abajo podés revisar este intento.' : G.fb || '') + (maiaState === 'failed' ? ' ' + maiaMsg : '');

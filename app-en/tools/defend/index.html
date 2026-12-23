@@ -725,8 +725,8 @@ function render() {
     const p = G.p;
     $('mvn').textContent = `move ${G.own} of ${st.limit >= 200 ? '∞' : st.limit}` + (st.evalon ? ` · ${fmt(e)}` : '');
     const site = { c: 'Chess.com', l: 'Lichess' }[p.p] || 'Own game';
-    const realTxt = p.res === 'loss' ? `you lost${p.left ? `, ${p.left} moves later` : ''}` : p.res === 'draw' ? 'you got a draw' : 'you came back and won';
-    $('info').innerHTML = p.p === 'z' ? `Lichess puzzle, move ${p.no} as ${p.s === 'w' ? 'White' : 'Black'}. Stockfish: <b>${fmt(p.ev2)}</b>. Maia level: <b>${G.elo}</b>.` : `<b>${esc(openingEs(p.o))}</b> · ${site}, ${speedEs(p.sp)}, ${dayEs(p.d)}, move ${p.no} as ${p.s === 'w' ? 'White' : 'Black'}. Stockfish: <b>${fmt(p.ev2)}</b>.${p.clk !== null && p.clk !== undefined ? ` Your clock: ${Math.floor(p.clk / 60)}:${String(p.clk % 60).padStart(2, '0')}.` : ''} In your game ${realTxt}. Maia level: <b>${G.elo}</b>.`;
+    const realTxt = p.res === 'loss' ? `you lost${p.left ? `, ${+p.left} moves later` : ''}` : p.res === 'draw' ? 'you got a draw' : 'you came back and won';
+    $('info').innerHTML = p.p === 'z' ? `Lichess puzzle, move ${+p.no} as ${p.s === 'w' ? 'White' : 'Black'}. Stockfish: <b>${fmt(p.ev2)}</b>. Maia level: <b>${G.elo}</b>.` : `<b>${esc(openingEs(p.o))}</b> · ${site}, ${esc(speedEs(p.sp))}, ${dayEs(p.d)}, move ${+p.no} as ${p.s === 'w' ? 'White' : 'Black'}. Stockfish: <b>${fmt(p.ev2)}</b>.${p.clk !== null && p.clk !== undefined ? ` Your clock: ${Math.floor(p.clk / 60)}:${String(p.clk % 60).padStart(2, '0')}.` : ''} In your game ${realTxt}. Maia level: <b>${G.elo}</b>.`;
     $('big').textContent = String(G.own); $('sub').textContent = G.own === 1 ? 'move held' : 'moves held';
     $('chn').textContent = G.chances.length ? `${G.chances.filter(c => c.taken).length} of ${G.chances.length}` : '0';
     $('fb').textContent = (G.over ? 'You can review this attempt below.' : G.fb || '') + (maiaState === 'failed' ? ' ' + maiaMsg : '');

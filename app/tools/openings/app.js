@@ -47,7 +47,7 @@ function usageSave(){clearTimeout(uTimer);uTimer=setTimeout(async()=>{if(!db||!u
 // ---------- lines & tree ----------
 const key=fen=>fen.split(" ").slice(0,4).join(" ");
 const REP={}, OPP={}, POSLINES={};
-LINES.forEach(l=>{l.mv=l.m.split(" ");l.bucket=l.side==="w"?"w":(l.g==="Negras contra 1.e4"?"be4":"bd4");l.faced=GD.you[l.id]||0;
+LINES.forEach(l=>{l.mv=l.m.split(" ");l.bucket=l.side==="w"?"w":(l.g==="Negras contra 1.e4"?"be4":"bd4");l.faced=+GD.you[l.id]||0;
  const c=new Chess();l.keys=[];
  l.mv.forEach((m,i)=>{const k=l.side+"|"+key(c.fen());l.keys.push(k);
   if(c.turn()===l.side)REP[k]=m;else{(OPP[k]=OPP[k]||new Set()).add(m)}
@@ -378,7 +378,7 @@ function renderLines(){
 $("lineList").onclick=e=>{const b=e.target.closest("button");if(!b)return;const l=byId[b.dataset.l||b.dataset.d];show("drill");startLine(l,b.dataset.l?"learn":"drill");if(b.dataset.l)step(0)};
 // habits: positions where you usually left the repertoire
 const EST={known:"aprendidas",learning:"en curso",due:"pendientes",new:"sin empezar"};
-const HABITS=Object.entries(GD.dev).map(([k,d])=>{const pl=POSLINES[k]||[];const [id,i]=pl[0]||[];return {k,d,id,i,exp:REP[k],n:d.reduce((a,x)=>a+x[1],0)}}).filter(h=>h.id&&h.exp).sort((a,b)=>b.n-a.n);
+const HABITS=Object.entries(GD.dev).map(([k,d])=>{d=d.map(([a,n,...r])=>[a,+n||0,...r]);const pl=POSLINES[k]||[];const [id,i]=pl[0]||[];return {k,d,id,i,exp:REP[k],n:d.reduce((a,x)=>a+x[1],0)}}).filter(h=>h.id&&h.exp).sort((a,b)=>b.n-a.n);
 let localDeviations=[];
 journeyHistory.games().then(rows=>{
  localDeviations=journeyHistory.deviations(rows,Chess,POSLINES,byId);

@@ -18,6 +18,17 @@ function compartido(rel) {
   for (let i = 0; i < p.length; i++) if (fs.existsSync(path.join(app, 'shared', ...p.slice(i)))) return '/shared/' + p.slice(i).join('/');
   return null;
 }
+// Qué puede correr y a dónde puede conectarse cada página. Los scripts escritos en la página van por su huella:
+// si un archivo importado o el nombre de un rival trae código escondido, el navegador no lo corre.
+function conPolitica(html) {
+  const huellas = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)].filter(m => !/\bsrc=/.test(m[1]) && m[2].trim())
+    .map(m => `'sha256-${crypto.createHash('sha256').update(m[2].replace(/\r\n?/g, '\n')).digest('base64')}'`);
+  const p = `default-src 'self'; script-src 'self' 'wasm-unsafe-eval' ${huellas.join(' ')}; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self' https://lichess.org https://api.chess.com; object-src 'none'; base-uri 'none'; form-action 'self'`;
+  // Va antes que cualquier script. Las páginas sin <head> escrito lo llevan después de <html> o del doctype.
+  const donde = [/<head\b[^>]*>/i, /<html\b[^>]*>/i, /^\s*<!doctype[^>]*>/i].find(r => r.test(html));
+  if (!donde) throw Error('Página sin <head>, <html> ni doctype: no puede llevar la política de seguridad');
+  return html.replace(donde, m => m + `<meta http-equiv="Content-Security-Policy" content="${p}">`);
+}
 for (const f of lista(sitio).filter(f => f.endsWith('.html'))) {
   const en = f.startsWith(path.join(sitio, '_en') + path.sep), dir = path.posix.dirname(path.relative(en ? path.join(sitio, '_en') : sitio, f).split(path.sep).join('/'));
   let html = fs.readFileSync(f, 'utf8').replace(/((?:<script\b[^>]*\bsrc|<link\b[^>]*\bhref)=["'])([^"'?:]+\.(?:js|css))(\?v=[^"']*)?(["'])/g, (_, a, url, v0 = '', z) => {
@@ -36,7 +47,7 @@ for (const f of lista(sitio).filter(f => f.endsWith('.html'))) {
   }).join('');
   html = html.replace(/<script\b[^>]*\bsrc="[^"]*\/local\/shim\.js/, m => web + m);
   if (html === antes && /\/local\//.test(html) && !/classic\.html$/.test(f)) console.log('Sin base de datos: ' + path.relative(sitio, f));
-  fs.writeFileSync(f, html);
+  fs.writeFileSync(f, conPolitica(html));
 }
 // Cloudflare no acepta archivos de más de 25 MB.
 for (const f of lista(sitio)) if (fs.statSync(f).size > 25 * 1024 * 1024) throw Error('Pesa más de 25 MB: ' + path.relative(sitio, f));

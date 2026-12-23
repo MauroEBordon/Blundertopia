@@ -1056,7 +1056,7 @@ function renderStats() {
     [cp[0], 'pérdida media (cp) · últimos 10', cp[1]],
     [n ? Math.round(100 * ok / n) + '%' : '–', `sin errores (${ok} de ${n})`, last20.length ? `<em>últimos 20: ${Math.round(100 * ok20 / last20.length)}% · seguidos: ${streak}</em>` : '']
   ].map(([b, s, e]) => `<div><b>${b}</b><span>${s}</span>${e}</div>`).join('');
-  $('dots').innerHTML = L.slice(-30).map(x => `<i class="${x.clean ? 'ok' : 'no'}" title="${esc(x.name)}: ${x.clean ? 'sin errores' : (x.m + x.b) + ' errores'}${x.score != null ? ' · puntaje ' + Math.round(x.score) : ''}"></i>`).join('') || '<span class="small">Todavía no hay intentos con esta meta.</span>';
+  $('dots').innerHTML = L.slice(-30).map(x => `<i class="${x.clean ? 'ok' : 'no'}" title="${esc(x.name)}: ${x.clean ? 'sin errores' : esc(x.m + x.b) + ' errores'}${x.score != null ? ' · puntaje ' + Math.round(x.score) : ''}"></i>`).join('') || '<span class="small">Todavía no hay intentos con esta meta.</span>';
   const by = {}; L.forEach(x => { const k = x.group || x.mode; (by[k] = by[k] || { n: 0, ok: 0 }); by[k].n++; if (x.clean) by[k].ok++; });
   const rows = Object.entries(by).sort((a, b) => a[1].ok / a[1].n - b[1].ok / b[1].n).slice(0, 8);
   $('byline').innerHTML = rows.map(([k, v]) => `<div class="row"><div class="nm">${esc(k)}<span>${v.ok} de ${v.n} sin errores</span></div><div class="bar"><i style="width:${Math.round(100 * v.ok / v.n)}%"></i></div></div>`).join('') || '<p class="small">Acá vas a ver tus resultados por apertura.</p>';
@@ -1088,7 +1088,7 @@ function renderMoments() {
   $('momentsInfo').textContent = all.length ? `${open.length} por repasar${done ? ` · ${done} resueltos` : ''}. «Repasar» te pone en esa posición y seguís unas jugadas.` : '';
   $('errs').innerHTML = open.slice(0, 8).map(e => {
     const w = momentWhy(e);
-    return `<li><b class="g-${e.g}">${GR[e.g] || 'Error'}</b> · jugada ${e.no} · jugaste ${esc(e.san)}${e.best ? `, mejor <b>${esc(e.best)}</b>` : ''}
+    return `<li><b class="g-${esc(e.g)}">${GR[e.g] || 'Error'}</b> · jugada ${esc(e.no)} · jugaste ${esc(e.san)}${e.best ? `, mejor <b>${esc(e.best)}</b>` : ''}
       <button class="redo" data-fen="${esc(e.fen)}">Repasar</button>
       ${w ? `<details><summary>${esc(w.concept)}</summary><p>${esc(w.phrase)}</p>${w.rule ? `<p class="small">${esc(w.rule)}</p>` : ''}</details>` : ''}</li>`;
   }).join('') || '<li class="small">Sin errores para repasar.</li>';

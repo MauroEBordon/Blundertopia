@@ -107,7 +107,7 @@ window.journeyCuentas = (() => {
         .map((c, i) => {
           const n = total[clave(c)] || 0,
             url = c.sitio === 'Lichess' ? 'https://lichess.org/@/' : 'https://www.chess.com/member/';
-          return `<li><a href="${url + encodeURIComponent(c.usuario)}" target="_blank" rel="noopener">${lim(c.usuario)}</a><span class="mut">${c.sitio} · ${n === 1 ? '1 game' : n + ' games'}</span><button class="lk" data-i="${i}">Remove</button></li>`;
+          return `<li><a href="${url + encodeURIComponent(c.usuario)}" target="_blank" rel="noopener">${lim(c.usuario)}</a><span class="mut">${lim(c.sitio)} · ${n === 1 ? '1 game' : n + ' games'}</span><button class="lk" data-i="${i}">Remove</button></li>`;
         })
         .join('');
       if (primera) proximo();

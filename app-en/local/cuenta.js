@@ -56,7 +56,7 @@
       return true;
     } catch (e) {
       console.error(e);
-      decir(e.status === 507 ? 'Your account is full: new progress stays in this browser only.' : 'Couldn\'t sync. Your progress is still in this browser.');
+      decir(e.status === 429 ? 'No more changes can be saved right now. Try later: your progress is still in this browser.' : e.status === 507 ? 'Your account is full: new progress stays in this browser only.' : 'Couldn\'t sync. Your progress is still in this browser.');
       return false;
     }
   };

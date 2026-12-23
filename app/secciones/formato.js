@@ -36,7 +36,9 @@
   // Junta el archivo con las partidas medidas en vivo. Las que están en los dos lados quedan una sola vez (gana la viva si está analizada).
   // Devuelve {games, mv, cp, pv, col}; cada partida lleva a (su primera jugada) y q (su primera evaluación).
   function merge(json, buffer, live) {
-    const old = json.games.map(v => Object.fromEntries(json.fields.map((f, i) => [f, v[i]]))), source = blocks(buffer, json.moves, old.length);
+    // El archivo puede venir de una importación: lo que tiene que ser número, es número.
+    const cifra = x => typeof x === 'string' ? +x || 0 : Array.isArray(x) ? x.map(cifra) : x, textos = ['id', 'pool', 'opp', 'tc', 'ap', 'eco', 'cta', 'reasons', 'fin'];
+    const old = json.games.map(v => Object.fromEntries(json.fields.map((f, i) => [f, textos.includes(f) ? v[i] : cifra(v[i])]))), source = blocks(buffer, json.moves, old.length);
     let a = 0;
     old.forEach((g, i) => { g.a = a; g.q = a + i; g.archivo = true; a += g.n; });
     const mine = new Map(live.map(g => [g.id, g])), kept = [];
