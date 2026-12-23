@@ -2,10 +2,11 @@
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   X-Frame-Options: DENY
+# Pocos minutos: mientras se publica una versión, una página nueva puede recibir un js viejo, y así se corrige solo.
 /*.js
-  Cache-Control: public, max-age=604800
+  Cache-Control: public, max-age=300
 /*.css
-  Cache-Control: public, max-age=604800
+  Cache-Control: public, max-age=300
 /*.woff2
   Cache-Control: public, max-age=2592000
 /*.wasm

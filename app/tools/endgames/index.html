@@ -803,13 +803,8 @@ const sqi = a => FILES.indexOf(a[0]) + 8 * (+a[1] - 1);
 const mirror = fen => { const [b, ...r] = fen.split(' '); return [b.split('/').map(x => [...x].reverse().join('')).join('/'), ...r].join(' '); };
 const wp = cp => 1 / (1 + Math.exp(-cp / 250));
 const fmt = cp => Math.abs(cp) >= 9000 ? (cp > 0 ? 'mate a favor' : 'mate en contra') : (cp > 0 ? '+' : '') + (cp / 100).toFixed(1).replace('.', ',');
-const YG = [];
-const TR = [];
-const MINE = { YG, TR };
+const MINE = { YG: [], TR: [] }; // finales de tus partidas, de mios.json: en el sitio va vacío; en tu cuenta puede estar tu archivo
 const mineList = k => MINE[k] || null;
-// Sin finales propios todavía, esos dos ejercicios no se muestran.
-for (const k in MINE) if (!MINE[k].length) delete DRILLS[k];
-if (!DRILLS[st.drill]) st.drill = Object.keys(DRILLS)[0];
 let C = null, engReady = false, engFail = false, gid = 0;
 const SF = {
   w: null, q: [], cur: null,
@@ -1062,6 +1057,10 @@ function engPiece(s) { const p = C && C.get(nm(s)); return p ? [p.type.toUpperCa
 // ---------- boot ----------
 async function boot(saved) {
   if (saved && saved.st) st = Object.assign(st, saved.st);
+  try { Object.assign(MINE, await fetch('mios.json').then(r => r.json())); } catch (e) { console.warn('No se pudieron leer tus finales', e); }
+  // Sin finales propios todavía, esos dos ejercicios no se muestran.
+  for (const k in MINE) if (!MINE[k].length) delete DRILLS[k];
+  if (!DRILLS[st.drill]) st.drill = Object.keys(DRILLS)[0];
   SF.init(); initDb();
   if (saved && saved.G && saved.G.kind === 'eng' && saved.G.fen) { G = saved.G; G.resume = true; G.busy = true; C = new Chess(G.fen); saved = null; }
   render();

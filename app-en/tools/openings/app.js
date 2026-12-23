@@ -1,5 +1,7 @@
 /*cj-restyled*/
-{
+(async()=>{
+// Lo que jugaste vos y tus rivales en tus partidas viejas. En el sitio va vacío; en tu cuenta puede estar tu archivo.
+try{Object.assign(GD,await fetch('mios.json').then(r=>r.json()))}catch{}
 const $=id=>document.getElementById(id);
 const DAY=864e5, now=()=>Date.now();
 const FILES="abcdefgh";
@@ -405,4 +407,4 @@ loadLocal();fixStore();applySettings();draw();renderAll();nextLine();SF.init();c
  // /tools/openings/#sim abre directo la partida desde el repertorio.
  if(location.hash==="#sim")$("nav").querySelector('[data-v="sim"]').click();
 });
-}
+})();
