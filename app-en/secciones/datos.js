@@ -80,8 +80,16 @@ async function medirVivas() {
     k.forEach((id, i) => guardadas.set(id, v[i]));
   }
   await journeyOpenings.load().catch(() => {});
-  const filas = [],
+  const filas = [];
+  let nuevas = [],
+    desde = performance.now();
+  // De a tandas cortas: la página sigue respondiendo, y lo medido queda guardado aunque la cierres antes.
+  const guardar = () => {
+    if (!db || !nuevas.length) return;
+    const s = db.transaction('medidas', 'readwrite').objectStore('medidas');
+    for (const [id, v] of nuevas) s.put(v, id);
     nuevas = [];
+  };
   for (const g of lista) {
     const f = firma(g),
       v = guardadas.get(g.id);
@@ -97,11 +105,13 @@ async function medirVivas() {
     }
     nuevas.push([g.id, { f, fila }]);
     if (fila) filas.push(fila);
+    if (performance.now() - desde > 25) {
+      guardar();
+      await new Promise(r => setTimeout(r));
+      desde = performance.now();
+    }
   }
-  if (db && nuevas.length) {
-    const s = db.transaction('medidas', 'readwrite').objectStore('medidas');
-    for (const [id, v] of nuevas) s.put(v, id);
-  }
+  guardar();
   return filas;
 }
 const dato = (pgn, k) => ((pgn || '').match(new RegExp('\\[' + k + ' "([^"]*)"\\]')) || [])[1] || '';

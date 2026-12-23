@@ -80,7 +80,7 @@ button:disabled{opacity:.45;cursor:default}
 .load .bar{background:var(--ln)}
 @media(prefers-reduced-motion:no-preference){.bar i{transition:width .3s}}
 </style>
-<script src="chess.js?v=b54900e8fe"></script>
+<script src="chess.js?v=25316928fc"></script>
 <script src="sound.js?v=af6d4d7a80" data-tool="endgame-trainer"></script>
 <script src="board.js?v=d6bfc089c0"></script>
 <style id="cj-theme">
@@ -241,7 +241,11 @@ const EG = (() => {
     const W = new Int16Array(N).fill(ILL), B = new Int16Array(N).fill(ILL);
     T[t] = { W, B };
     const wl = [], bl = [];
+    // Suelta el hilo cada 12 ms, para que la página responda mientras calcula.
+    let desde = performance.now();
+    const pausa = () => performance.now() - desde > 12 && new Promise(r => setTimeout(r)).then(() => { desde = performance.now(); });
     for (let i = 0; i < N; i++) {
+      if (!(i & 255)) await pausa();
       const wk = i >> 12, bk = (i >> 6) & 63, p = i & 63;
       if (!legalBase(t, wk, bk, p)) continue;
       B[i] = DRAW; bl.push(i);
@@ -250,8 +254,9 @@ const EG = (() => {
       if (!attacked(t, wk, p, bk)) { W[i] = DRAW; wl.push(i); }
     }
     // pre-generate moves to save time
-    const wm = wl.map(i => whiteMoves(t, i >> 12, (i >> 6) & 63, i & 63));
-    const bm = bl.map(i => { const ms = blackMoves(t, i >> 12, (i >> 6) & 63, i & 63); return ms.some(m => m.cap) ? null : ms.map(m => (i >> 12) * 4096 + m.to * 64 + (i & 63)); });
+    const mapa = async (l, f) => { const out = []; for (let k = 0; k < l.length; k++) { if (!(k & 255)) await pausa(); out.push(f(l[k])); } return out; };
+    const wm = await mapa(wl, i => whiteMoves(t, i >> 12, (i >> 6) & 63, i & 63));
+    const bm = await mapa(bl, i => { const ms = blackMoves(t, i >> 12, (i >> 6) & 63, i & 63); return ms.some(m => m.cap) ? null : ms.map(m => (i >> 12) * 4096 + m.to * 64 + (i & 63)); });
     let quiet = 0;
     for (let n = 1; quiet < 2 && n < 400; n++) {
       let ch = 0;

@@ -619,6 +619,8 @@ window.addEventListener('hashchange',route)
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
 window.addEventListener('storage',e=>{if(e.key===storeKey)location.reload()})
 route()
-// Partidas nuevas de Lichess y Chess.com, sin frenar la página.
-journeySync.sync().then(r=>{if(r.added&&!id('home').hidden)inicioPanel.releer().then(refreshHome)}).catch(()=>{})
+// Partidas nuevas de Lichess y Chess.com, o algo de tus otros dispositivos, sin frenar la página.
+const releer=()=>{if(!id('home').hidden)inicioPanel.releer().then(refreshHome).catch(e=>console.error(e))}
+addEventListener('journeynube',releer)
+journeySync.sync().then(r=>{if(r.added)releer()}).catch(()=>{})
 })().catch(error=>{ console.error(error);document.getElementById('storageWarning').hidden=false })
