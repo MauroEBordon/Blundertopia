@@ -42,7 +42,21 @@ window.journeyNube = (() => {
   }
   // Las cuentas de Lichess y Chess.com se guardaban de otra forma: {lichess, chesscom}.
   const alDia = (ns, d) => (ns !== 'cuentas' || !d || d.lista ? d : { lista: [['Lichess', d.lichess], ['Lichess', d.lichess_old], ['Chess.com', d.chesscom]].filter(x => x[1]).map(([sitio, usuario]) => ({ sitio, usuario })) });
-  const juntar = (ns, ...x) => fusionar(...x.map(d => alDia(ns, d)));
+  const juntar = (ns, ...x) => {
+    const [base, n, v] = x.map(d => alDia(ns, d)), junto = fusionar(base, n, v);
+    return ns === 'cuentas' && Array.isArray(junto?.lista) ? { ...junto, lista: unaPorSitio(junto.lista, n?.lista || [], v?.lista || []) } : junto;
+  };
+  // Una cuenta por sitio: si cada dispositivo tenía otra, queda la de la versión más nueva.
+  // A quien ya tenía dos de antes en un mismo dispositivo no se le saca ninguna: la quita en Perfil.
+  function unaPorSitio(l, n, v) {
+    const clave = c => c.sitio + '/' + c.usuario.toLowerCase(), nuevas = new Set(n.map(clave)), quedan = new Set();
+    for (const s of new Set(l.map(c => c.sitio))) {
+      const tope = Math.max(1, ...[n, v].map(x => new Set(x.filter(c => c.sitio === s).map(clave)).size));
+      const suyas = [...new Set(l.filter(c => c.sitio === s).map(clave))].sort((a, b) => nuevas.has(b) - nuevas.has(a));
+      for (const k of suyas.slice(0, tope)) quedan.add(k);
+    }
+    return l.filter(c => quedan.delete(clave(c))).map(c => n.find(x => clave(x) === clave(c)) || c);
+  }
   function lista(base, n, v) {
     // Pares como [intentos, aciertos]: no se pueden unir como una lista.
     if (numeros(n) && numeros(v) && [...n, ...v].some(x => x < 10000)) return n.length === v.length ? n.map((x, i) => Math.max(x, v[i])) : n;

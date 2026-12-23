@@ -81,7 +81,8 @@
  #rep p{color:#aaaa9e;font-size:15px;margin:0 0 12px}
  #rep textarea{display:block;width:100%;min-height:116px;resize:vertical;font:inherit;color:#e6dfd0;background:#141815;border:1px solid #4a544b;padding:10px 12px}
  #rep .pie{display:flex;align-items:center;gap:16px;margin-top:12px}
- #rep .bt{background:#e6be72;color:#251b05;font-weight:600;min-height:42px;padding:0 20px}
+ #rep .bt{background:#e6be72;color:#251b05;font-weight:600;min-height:42px;padding:0 20px;white-space:nowrap;font-variant-numeric:tabular-nums}
+ #rep .bt:disabled{background:#2c332d;color:#aaaa9e;cursor:default}
  #rep .lk{color:#aaaa9e;min-height:36px;text-decoration:underline;text-underline-offset:4px}
  #rep .lk:hover{color:#e6dfd0}
  #rep .pie a{display:inline;border:0;padding:0;color:#e6be72;text-decoration:underline;text-underline-offset:4px}
@@ -206,7 +207,18 @@
     RUTA = '/api/db/reportes',
     lim = s => String(s ?? '').replace(/[&<>"]/g, c => '&#' + c.charCodeAt(0) + ';');
   let borrador = '',
-    donde = null;
+    donde = null,
+    reloj = 0;
+  // Entre un reporte y otro pasa al menos un minuto. Mientras tanto se puede seguir escribiendo.
+  const falta = () => Math.min(60, Math.ceil(((+localStorage.getItem('cj-reporte') || 0) + 60000 - Date.now()) / 1000));
+  function esperaRep() {
+    clearTimeout(reloj);
+    const b = rep.querySelector('[data-r=guardar]'),
+      s = falta();
+    b.disabled = s > 0;
+    b.textContent = 'Guardar' + (s > 0 ? ` (${s})` : '');
+    if (s > 0 && rep.open) reloj = setTimeout(esperaRep, 1000);
+  }
   // Se arma al abrir, antes de que la página cambie. game y cur son la partida o el análisis de cada herramienta.
   function contexto() {
     const x = { url: location.pathname + location.search + location.hash, titulo: document.title, ventana: innerWidth + 'x' + innerHeight, errores: window.ChessJourney.errors() };
@@ -221,6 +233,7 @@
   }
   async function pintarRep(aviso = '') {
     rep.innerHTML = `<h2>Reportar</h2><p>Algo que anda mal o una idea. Se guarda junto con la pantalla en la que estás.</p><textarea aria-label="Qué pasó" maxlength="4000">${lim(borrador)}</textarea><div class="pie"><button class="bt" data-r="guardar">Guardar</button><button class="lk" data-r="cerrar">Cerrar</button><span role="status">${aviso}</span></div><h3></h3><ul></ul>`;
+    esperaRep();
     const L = await lista().catch(() => []);
     if (!L.length) return;
     rep.querySelector('h3').textContent = 'Anotados';
@@ -229,8 +242,8 @@
   $('#reporta').onclick = async () => {
     abrir(false);
     donde = contexto();
-    pintarRep();
     rep.showModal();
+    pintarRep();
     rep.querySelector('textarea').focus();
   };
   rep.oninput = e => (borrador = e.target.value);
@@ -248,9 +261,11 @@
         const texto = borrador.trim(),
           t = Date.now();
         if (!texto) return rep.querySelector('textarea').focus();
+        if (falta() > 0) return esperaRep();
         b.disabled = true;
         const r = await fetch(RUTA + '?p=lista/' + t, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ t, d: { t, texto, contexto: donde } }) });
         if (!r.ok) throw Error(r.status);
+        localStorage.setItem('cj-reporte', t);
         borrador = '';
         aviso = 'Guardado.';
         // En internet lo anotado queda solo en tu navegador: para que llegue, se manda por GitHub (es público y se puede editar antes).
