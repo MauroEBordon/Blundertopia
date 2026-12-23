@@ -131,7 +131,12 @@
     const sec = t && NAV.find(x => x[0] === k);
     host.dataset.en = sec ? 'herramienta' : '';
     document.documentElement.style.setProperty('--barra', sec ? '0px' : '60px');
-    if (sec) $('#volver').href = sec[2], $('#volver span').textContent = sec[1];
+    if (sec) {
+      // Si entraste desde Inicio, la flecha vuelve a Inicio.
+      const desde = document.referrer === location.origin + '/' ? NAV[0] : sec;
+      $('#volver').href = desde[2];
+      $('#volver span').textContent = desde[1];
+    }
     for (const a of root.querySelectorAll('nav>a[data-k]'))
       if (a.dataset.k === k) a.setAttribute('aria-current', 'page');
       else a.removeAttribute('aria-current');
