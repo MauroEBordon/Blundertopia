@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <link rel="stylesheet" href="/local/fonts/plex.css?v=30fadd6752">
-<script src="/local/history.js?v=d5f0041e71"></script><script src="/local/sync.js?v=859e7a2b66"></script><script src="/local/openings-es.js?v=f673e7738c"></script>
+<script src="/local/history.js?v=d5f0041e71"></script><script src="/local/sync.js?v=1f6d24037a"></script><script src="/local/openings-es.js?v=f673e7738c"></script>
 <script src="/local/shim.js?v=01a9b6c27d" data-ns="review" data-tool="review"></script><script src="/local/dia.js?v=22490bbb8c"></script>
 
 <meta charset="utf-8">
@@ -128,7 +128,7 @@ a{color:var(--cj-acc)}a:hover{color:var(--cj-ink)}
 .gc .done{color:var(--good);font-size:14px;font-weight:600}
 .gc .todo{color:var(--acc);font-size:14px;font-weight:600}
 .tag{display:inline-block;font-size:12px;font-weight:700;border-radius:5px;padding:1px 6px;background:var(--ln);color:var(--mute);margin-left:4px}
-.prog{height:10px;background:var(--bg);border-radius:6px;overflow:hidden}
+.prog{height:4px;background:var(--bg);border-radius:6px;overflow:hidden}
 .prog i{display:block;height:100%;background:var(--acc);width:0}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
 .kpis div{background:var(--pn);border-radius:6px;padding:12px 14px}
@@ -262,7 +262,7 @@ input[type=checkbox],input[type=radio],input[type=range],progress{accent-color:v
 .cb-hover{box-shadow:inset 0 0 0 3px #6eb4a4cc!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:0s!important;animation-duration:0s!important}}
 </style>
-<link rel="stylesheet" href="/local/v2.css?v=f7063e27cd"><link rel="stylesheet" href="vista.css?v=9fe7e52480"><script defer src="/local/ink.js?v=a32ca9f3f0"></script><script defer src="/local/directory.js?v=bd375b29e4"></script><script defer src="/local/v2.js?v=8047143805"></script></head>
+<link rel="stylesheet" href="/local/v2.css?v=f7063e27cd"><link rel="stylesheet" href="vista.css?v=1412286b4b"><script defer src="/local/ink.js?v=a32ca9f3f0"></script><script defer src="/local/directory.js?v=34ec423811"></script><script defer src="/local/v2.js?v=c7b24d5953"></script></head>
 <!--cj-restyled-->
 <body data-studio="review">
 <header class="band"><div class="in">
@@ -277,7 +277,6 @@ input[type=checkbox],input[type=radio],input[type=range],progress{accent-color:v
 <div class="row2"><label class="small" for="flt">Mostrar</label><select id="flt"><option value="todo">Pendientes</option><option value="all">Todas las partidas</option></select><button id="reload">Buscar partidas nuevas</button></div></div>
 <p class="small" id="inboxNote">Cargando tus partidas…</p>
 <p class="small" id="recheck" role="status" hidden style="margin:0"></p>
-<div id="anProg" hidden role="status"><h2 id="anTitle">Analizando la partida</h2><div class="prog"><i id="anBar"></i></div><p class="small" id="anTxt"></p></div>
 <div class="games" id="games"></div>
 <details class="card" id="pasteBox"><summary style="cursor:pointer;font-weight:700;min-height:32px">Analizar otra partida · PGN</summary>
 <p class="small">Pegá el PGN de Lichess o Chess.com para analizarlo con Stockfish.</p>
@@ -362,7 +361,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const FILES = 'abcdefgh';
 // Tus usuarios de Lichess y Chess.com, para saber de qué lado jugaste en un PGN pegado.
 const ACCTS = [];
-fetch('/api/info', { cache: 'no-store' }).then(r => r.json()).then(({ accounts: a }) => { if (a) ACCTS.push(...[a.lichess, a.lichess_old, a.chesscom].filter(Boolean).map(x => x.toLowerCase())); }).catch(() => { });
+fetch('/api/info', { cache: 'no-store' }).then(r => r.json()).then(({ accounts: a }) => { if (a) ACCTS.push(...journeySync.cuentas(a).map(c => c.usuario.toLowerCase())); }).catch(() => { });
 const CUTOFF = Date.parse(window.ChessJourney?.ajustes.get('desde') || new Date().toISOString().slice(0, 10)); // el día que empezaste a usar la app
 const PROJECT_FILE = 'review-coach/inbox.json';
 
@@ -710,7 +709,7 @@ async function fetchNew(force) {
     const r = await journeySync.sync({ force });
     if (r.added) { await loadRaw(); renderPick(); }
     if (r.added) toast(r.added === 1 ? 'Llegó una partida nueva' : 'Llegaron ' + r.added + ' partidas nuevas');
-    else if (force) toast(r.sinCuentas ? 'Primero poné tu usuario de Lichess o Chess.com en Inicio.' : r.failed?.length ? 'No pude conectar con ' + r.failed.join(' ni ') + '.' : 'No hay partidas nuevas.');
+    else if (force) toast(r.sinCuentas ? 'Primero poné tu usuario de Lichess o Chess.com en Perfil.' : r.failed?.length ? 'No pude conectar con ' + r.failed.join(' ni ') + '.' : 'No hay partidas nuevas.');
   } catch (e) { if (force) toast('No pude buscar partidas nuevas. Revisá la conexión.'); }
   b.disabled = false; b.textContent = 'Buscar partidas nuevas';
 }
@@ -718,7 +717,7 @@ const pasted = {};
 function loadPasted() { try { Object.assign(pasted, JSON.parse(localStorage.getItem('rc-pasted') || '{}')); } catch (e) { } }
 function savePasted() { try { const k = Object.keys(pasted).sort((a, b) => pasted[b].t - pasted[a].t).slice(0, 15); localStorage.setItem('rc-pasted', JSON.stringify(Object.fromEntries(k.map(x => [x, pasted[x]])))); } catch (e) { } }
 function allGames() { const m = {}; for (const g of INBOX.games) m[g.id] = g; for (const id in pasted) if (!m[id]) m[id] = pasted[id]; return Object.values(m).sort((a, b) => b.t - a.t); }
-function gameById(id) { return allGames().find(g => g.id === id) || (cur && cur.g.id === id ? cur.g : null); }
+function gameById(id) { return allGames().find(g => g.id === id) || (cur && !cur.espera && cur.g.id === id ? cur.g : null); }
 
 // ---------- PGN paste ----------
 function parsePgn(txt, minPlies = 6) {
@@ -766,26 +765,73 @@ function finishPasted(g, me) {
   g.res = g.result === '1-0' ? (me === 'w' ? 'win' : 'loss') : g.result === '0-1' ? (me === 'b' ? 'win' : 'loss') : 'draw';
   if (g.url && /lichess\.org\/\w{8}$/.test(g.url) && me === 'b') g.url += '/black';
 }
-async function analysePasted(g) {
-  $('anProg').hidden = false; $('analyse').disabled = true;
-  const set = (f, t) => { $('anBar').style.width = (f * 100).toFixed(0) + '%'; $('anTxt').textContent = t; };
-  set(0, 'Iniciando Stockfish…');
-  const ok = await SF.whenReady();
-  if (!ok) { set(0, 'Stockfish no pudo iniciarse en este navegador.'); $('analyse').disabled = false; return null; }
-  await analyseGame(g, SF, set);
-  set(1, 'Análisis completo.'); $('analyse').disabled = false;
-  setTimeout(() => { $('anProg').hidden = true; }, 800);
-  try {await journeyHistory.save(g)} catch {toast('No se pudo guardar en el servidor. El análisis queda en este navegador.')}
-  return g;
+// Analiza la partida en segundo plano. Mientras tanto queda abierta para que busques tu primer error sin ayuda.
+let analizando = false;
+async function analizar(g) {
+  if (analizando) { toast('Ya hay una partida analizándose.'); return; }
+  analizando = true; esperar(g);
+  const set = (f, t) => {
+    if (cur?.espera && cur.g.id === g.id) cur.espera = { f, t };
+    if ($('espBar')) { $('espBar').style.width = (f * 100).toFixed(0) + '%'; $('espTxt').textContent = t; }
+  };
+  // Con cuatro núcleos o más, un segundo motor hace la mitad. Arranca después del primero, con el archivo ya bajado.
+  let extra = null;
+  try {
+    if (!await SF.whenReady()) { set(0, 'Stockfish no pudo iniciarse en este navegador.'); return; }
+    if (!SF.old && navigator.hardwareConcurrency >= 4) extra = createEngine();
+    await analyseGame(g, SF, set, extra);
+    try { await journeyHistory.save(g); } catch { toast('No se pudo guardar en el servidor. El análisis queda en este navegador.'); }
+    pasted[g.id] = g; savePasted(); raw = raw.filter(x => x.id !== g.id);
+    llegoAnalisis(g);
+  } catch (e) { console.error(e); if (cur?.espera) { cur = null; setView('pick'); } toast('Algo falló. Probá de nuevo.'); }
+  finally { extra?.w?.terminate(); analizando = false; }
 }
-async function analyseGame(g, SF, set) {
+// Abre la partida sin evaluaciones: se puede recorrer y elegir la jugada, pero todavía no hay nada que mostrar del motor.
+function esperar(g) {
+  const sola = { ...g, pos: Array.from({ length: g.s.length + 1 }, () => ({ e: 0 })) };
+  startSess(g); classSel = null;
+  cur = { g: sola, st: study(sola), step: 'recall', espera: { f: 0, t: 'Iniciando Stockfish…' }, ctx: store.games[g.id]?.ctx || {}, recall: undefined, ei: 0, ply: 0, pick: null };
+  B.flip = g.me === 'b';
+  // Si recargás a mitad de camino, vuelve a empezar con la misma partida.
+  if (raw.some(x => x.id === g.id)) history.replaceState(null, '', '#game-' + encodeURIComponent(g.id));
+  setView('flow'); render(); snap();
+}
+// Terminó. Si estabas mirando la partida no te saca de donde estás: solo cambian los botones.
+function llegoAnalisis(g) {
+  if (!cur?.espera || cur.g.id !== g.id || $('v-flow').hidden) { if (cur?.espera) cur = null; toast('La partida ya está analizada.'); renderAll(); return; }
+  if (cur.pick == null && !cur.ply && !cur.ctxOpen) { cur = null; startGame(g); return; }
+  delete cur.espera; cur.g = g; cur.st = study(g); cur.listo = true;
+  history.replaceState(null, '', '#review');
+  if (!cur.st.errs.length && !store.games[g.id]) saveGameDoc();
+  renderCompare(); render(); snap();
+}
+async function analyseGame(g, SF, set, extra = null) {
   const c = new Chess(), fens = [c.fen()];
   for (const sn of g.s) { c.move(sn, { sloppy: true }); fens.push(c.fen()); }
+  // Reparte una lista entre los motores: el principal desde el principio y el extra desde el final, hasta encontrarse.
+  // Alternar jugadas daría errores falsos: cada motor recuerda lo que vio en las jugadas vecinas, y dos que no vieron lo mismo no coinciden.
+  // Si el extra falla, lo suyo lo termina el principal.
+  const repartir = async (lista, hacer, desde, hasta) => {
+    const cola = [...lista], total = cola.length || 1; let hechas = 0;
+    const avance = () => { const f = desde + (hasta - desde) * hechas / total; set(f, `Analizando… ${Math.round(f * 100)} %`); };
+    const trabajar = async (M, falla) => {
+      while (cola.length) {
+        const x = falla ? cola.pop() : cola.shift();
+        try { await (falla ? Promise.race([hacer(x, M), falla]) : hacer(x, M)); } catch (e) { if (!falla) throw e; cola.push(x); return; }
+        hechas++; avance();
+      }
+    };
+    avance();
+    await Promise.all([trabajar(SF), extra && (async M => {
+      const falla = new Promise((_, no) => { M.onFailure = () => no(Error('motor')); }); falla.catch(() => { });
+      if (await Promise.race([M.whenReady(), falla]).catch(() => false) && !M.old && !M.fail) await trabajar(M, falla);
+    })(extra)]);
+    await trabajar(SF);
+  };
   const pos = []; const n = fens.length;
-  for (let i = 0; i < n; i++) {
-    set(i / n, `Analizando jugada ${mvNo(i)} de ${mvNo(n - 1)}…`);
+  await repartir(fens.keys(), async (i, SF) => {
     const ch = new Chess(fens[i]);
-    if (ch.game_over()) { pos.push({ e: ch.in_checkmate() ? (ch.turn() === 'w' ? -10000 : 10000) : 0 }); continue; }
+    if (ch.game_over()) { pos[i] = { e: ch.in_checkmate() ? (ch.turn() === 'w' ? -10000 : 10000) : 0 }; return; }
     const mine = (ch.turn() === g.me);
     const r = await SF.search(fens[i], mine ? 450 : 220, mine ? 3 : 1);
     const p = { e: r.e, b: r.best, pv: r.lines[0] ? pvSan(fens[i], r.lines[0].pv) : [] };
@@ -793,12 +839,12 @@ async function analyseGame(g, SF, set) {
       p.m = r.lines.map(x => ({ u: x.u, cp: x.cp }));
       if (!ch.in_check()) { const nf = nullFen(fens[i]); try { if (!new Chess(nf).in_check()) { const t = await SF.search(nf, 200, 1); if (t.best) p.nt = { u: t.best, cp: t.e, s: uciSan(nf, t.best) }; } } catch (e) { } }
     }
-    pos.push(p);
-  }
+    pos[i] = p;
+  }, 0, .7);
   g.pos = pos;
   // Dos búsquedas distintas («antes» y «después») no dan el mismo número aunque la jugada sea buena.
   // Antes de marcar un error, tu jugada y la mejor se miden en la misma búsqueda.
-  const compare = async (i, ms) => {
+  const compare = async (i, ms, SF) => {
     const p = g.pos[i], u = g.u[i];
     if (!p.b || p.b === u || !p.m || p.m.some(x => x.u === u) || Math.abs(p.e) >= 9000) return;
     const r = await SF.search(fens[i], ms, 2, [p.b, u]);
@@ -806,11 +852,10 @@ async function analyseGame(g, SF, set) {
     if (a && b && Math.abs(a.cp) < 9000 && Math.abs(b.cp) < 9000) p.m.push({ u, cp: p.e + b.cp - a.cp });
   };
   const doubt = study(g).mv.filter(m => m.mine && m.drop >= 5);
-  for (const [k, m] of doubt.entries()) { set(.95, `Comparando jugada ${k + 1} de ${doubt.length}…`); await compare(m.i, 500); }
+  await repartir(doubt, (m, SF) => compare(m.i, 500, SF), .7, .8);
   // second, deeper look at the first mistakes so the verdict is solid
   const st = study(g);
-  for (const i of st.errs.slice(0, 3)) {
-    set(.97, 'Verificando jugada ' + mvNo(i) + '…');
+  await repartir(st.errs.slice(0, 3), async (i, SF) => {
     for (const k of [i, i + 1]) {
       if (!fens[k] || new Chess(fens[k]).game_over()) continue;
       const mine = new Chess(fens[k]).turn() === g.me;
@@ -818,8 +863,8 @@ async function analyseGame(g, SF, set) {
       Object.assign(g.pos[k], { e: r.e, b: r.best, pv: r.lines[0] ? pvSan(fens[k], r.lines[0].pv) : [] });
       if (mine) g.pos[k].m = r.lines.map(x => ({ u: x.u, cp: x.cp }));
     }
-    await compare(i, 1500);
-  }
+    await compare(i, 1500, SF);
+  }, .8, 1);
   g.engine = SF.old ? 'Stockfish 10 local' : 'Stockfish 19 local';
   const finalStudy=study(g);
   g.summary={accuracy:finalStudy.acc?.me??null,nBlun:finalStudy.mv.filter(m=>m.mine&&m.kind==='blun').length};
@@ -928,6 +973,7 @@ function route() {
   if (h === 'trends' || h === 'log') { setView(h); return; }
   if (h.startsWith('game-')) {
     const id = h.slice(5); const g = gameById(id);
+    if (cur?.espera && cur.g.id === decodeURIComponent(id)) { setView('flow'); return; }
     if (g) { if (!cur || cur.g.id !== g.id) startGame(g); else setView('flow'); return; }
     openGame(decodeURIComponent(id)); return;
   }
@@ -1158,7 +1204,7 @@ function gameHead() {
   const rhythm = [SPEED[g.speed] || g.speed, g.tc && g.tc[0] / 60 + ' + ' + g.tc[1]].filter(Boolean).join(' ');
   const facts = [rhythm, 'con ' + (g.me === 'w' ? 'blancas' : 'negras'), dateStr(g.t)].filter(Boolean).map(esc).join(' · ');
   const site = /lichess\.org/.test(g.url) ? 'Lichess' : /chess\.com/.test(g.url) ? 'Chess.com' : '';
-  return `<div class="gh"><div class="top"><h1>${RES[g.res] || 'Partida'} contra ${esc(g.opp)}${g.oe ? ` <span class="small">${esc(g.oe)}</span>` : ''}</h1>${small ? '<button class="lk" id="back">Ver el análisis</button>' : '<button class="lk" id="quit">Todas las partidas</button>'}</div>
+  return `<div class="gh"><div class="top"><h1>${RES[g.res] || 'Partida'} contra ${esc(g.opp)}${g.oe ? ` <span class="small">${esc(g.oe)}</span>` : ''}</h1>${cur.espera || cur.listo && cur.step === 'recall' ? '<button class="lk" id="quit">Todas las partidas</button>' : small ? '<button class="lk" id="back">Ver el análisis</button>' : '<button class="lk" id="quit">Todas las partidas</button>'}</div>
     ${small ? '' : `<p>${facts}${site ? ` · <a href="${esc(g.url)}" target="_blank" rel="noopener">Abrir en ${site}</a>` : ''}</p>${openingLine()}`}</div>`;
 }
 // Apertura: su nombre, hasta dónde llega el libro y quién salió primero. Salir del libro no quiere decir jugar mal.
@@ -1208,13 +1254,16 @@ function nextPending() {
   return order.find(open) ?? null;
 }
 function render() {
-  const P = $('panel'); $('right').dataset.step = cur.step; endLine(); const g = cur.g, st = cur.st;
+  const P = $('panel'); $('right').dataset.step = cur.step; $('right').classList.toggle('espera', !!cur.espera); endLine(); const g = cur.g, st = cur.st;
   let h = gameHead() + errNav();
   if (cur.step === 'recall') {
     showPly(cur.ply ?? 0, { hideEval: true });
-    h += `<p class="q">¿Dónde estuvo tu primer error?</p>
+    const limpia = cur.pick === 'clean', elegida = limpia ? '' : cur.pick == null ? '' : esc(mvLbl(cur.pick, g.s[cur.pick]));
+    if (cur.espera) h += `<div class="esp"><div class="prog"><i id="espBar" style="width:${(cur.espera.f * 100).toFixed(0)}%"></i></div><p class="small" id="espTxt" role="status">${esc(cur.espera.t)}</p></div>`;
+    h += `<p class="q">${cur.espera ? 'Mientras tanto: ¿dónde estuvo tu primer error?' : cur.listo ? 'El análisis está listo.' : '¿Dónde estuvo tu primer error?'}</p>
     <div class="mvl" id="mvl"></div>
-    <div class="row2"><button class="pri" id="rOk" ${cur.pick == null ? 'disabled' : ''}>${cur.pick == null ? 'Elegí una jugada' : 'Comprobar ' + esc(mvLbl(cur.pick, g.s[cur.pick]))}</button><button id="rClean">Sin errores</button><button class="ghost" id="rIdk">Saltar</button></div>
+    ${cur.espera ? `<div class="row2"><button id="rClean" aria-pressed="${limpia}">Sin errores</button><span class="small">${cur.pick == null ? 'Recorré la partida y tocá la jugada.' : limpia ? 'Al terminar vemos si acertaste.' : `Elegiste ${elegida}. Al terminar vemos si acertaste.`}</span></div>`
+      : `<div class="row2"><button class="pri" id="rOk" ${cur.pick == null ? 'disabled' : ''}>${cur.pick == null ? 'Elegí una jugada' : limpia ? 'Ver si acertaste' : 'Comprobar ' + elegida}</button>${limpia ? '' : '<button id="rClean">Sin errores</button>'}${cur.listo ? '<button class="ghost" id="rVer">Ver el análisis</button>' : '<button class="ghost" id="rIdk">Saltar</button>'}</div>`}
     <details id="ctxBox" ${cur.ctxOpen ? 'open' : ''}><summary>¿Cómo llegaste a la partida?</summary>
     ${chipRow('set', 'Concentración', [['focus', 'Plena'], ['audio', 'Con audio'], ['other', 'Distraído']])}
     ${chipRow('mood', 'Ánimo', [['calm', 'Tranquilo'], ['ok', 'Neutral'], ['frus', 'Frustrado'], ['tilt', 'En tilt']])}
@@ -1292,8 +1341,9 @@ function bindPanel() {
   document.querySelectorAll('#panel [data-err]').forEach(b => b.onclick = () => goError(+b.dataset.err));
   on('skip', () => { cur.skipped = [...new Set([...(cur.skipped || []), errPly()])]; goError(nextPending()); });
   if (cur.step === 'recall') {
-    renderMoveList(); const fin = r => { cur.recall = r; saveGameDoc(); if (cur.st.errs.length) goError(0); else { cur.step = 'clean'; if (sess) sess.clean = true; render(); snap(); } };
-    on('rOk', () => fin(cur.pick)); on('rClean', () => fin('clean')); on('rIdk', () => fin('idk'));
+    renderMoveList(); const fin = r => { cur.recall = r; delete cur.listo; saveGameDoc(); if (cur.st.errs.length) goError(0); else { cur.step = 'clean'; if (sess) sess.clean = true; render(); snap(); } };
+    on('rOk', () => fin(cur.pick)); on('rClean', cur.espera ? () => { cur.pick = cur.pick === 'clean' ? null : 'clean'; render(); } : () => fin('clean'));
+    on('rVer', () => { cur.step = 'ver'; delete cur.listo; render(); snap(); }); on('rIdk', () => fin('idk'));
     $('ctxBox').ontoggle = e => { cur.ctxOpen = e.target.open; };
   }
   if (['ver', 'clean'].includes(cur.step)) {
@@ -1432,7 +1482,7 @@ $('analyse').onclick = async () => {
   const txt = $('pgn').value.trim(); $('pasteMsg').textContent = '';
   if (!txt) { $('pasteMsg').textContent = 'Pegá un PGN primero.'; return; }
   let g; try { g = gameFromPgn(parsePgn(txt)); } catch (e) { $('pasteMsg').textContent = e.message || 'No pude leer ese PGN.'; return; }
-  const go = async me => { finishPasted(g, me); $('anTitle').textContent = 'Analizando tu partida contra ' + g.opp; $('pasteBox').open = false; const a = await analysePasted(g); if (!a) return; pasted[g.id] = a; savePasted(); $('pgn').value = ''; startGame(a); };
+  const go = async me => { finishPasted(g, me); $('pasteBox').open = false; $('pgn').value = ''; await analizar(g); };
   if (g.me) go(g.me);
   else ask(`¿Con qué color jugaste? Blancas: ${g.white || '?'}, Negras: ${g.black || '?'}`, () => go('w'), () => go('b'), 'Blancas', 'Negras');
 };
@@ -1626,8 +1676,8 @@ $('flt').addEventListener('change', saveUi);
 function renderAll() { if (cur && !$('v-flow').hidden && cur.step === 'ver' && !lineView) render(); if (!$('v-pick').hidden) renderPick(); if (!$('v-trends').hidden) renderTrends(); if (!$('v-log').hidden) renderLog(); }
 
 // keep the review in progress across page updates
-function snap() { try { localStorage.setItem('rc-cur', JSON.stringify(cur ? { ...cur, g: cur.g.pasted || cur.g.archivo ? cur.g : { id: cur.g.id }, st: null } : null)); } catch (e) { } }
-window.claude?.hot?.snapshot?.(() => cur ? { cur: { ...cur, g: cur.g.pasted ? cur.g : { id: cur.g.id }, st: null }, hash: location.hash } : { cur: null });
+function snap() { try { localStorage.setItem('rc-cur', JSON.stringify(cur && !cur.espera ? { ...cur, g: cur.g.pasted || cur.g.archivo ? cur.g : { id: cur.g.id }, st: null } : null)); } catch (e) { } }
+window.claude?.hot?.snapshot?.(() => cur && !cur.espera ? { cur: { ...cur, g: cur.g.pasted ? cur.g : { id: cur.g.id }, st: null }, hash: location.hash } : { cur: null });
 
 // Abre una partida cualquiera: de la lista, sin analizar o del archivo viejo. ply: la jugada en la que se abre.
 async function openGame(id, ply) {
@@ -1644,27 +1694,21 @@ async function openGame(id, ply) {
         if (/^\w{8}$/.test(id)) $('pasteMsg').insertAdjacentHTML('beforeend', ` <a href="https://lichess.org/${esc(id)}" target="_blank" rel="noopener">Abrir en Lichess</a>`);
         return;
       }
-      if (!g.pos) {
-        $('anTitle').textContent = 'Analizando tu partida contra ' + g.opp;
-        SF.init(); g = await analysePasted(g); if (!g) return;
-        pasted[id] = g; savePasted();
-      }
+      if (!g.pos) { await analizar(g); return; }
       startGame(g);
     }
     if (ply > 0 && cur?.g.id === id && cur.step === 'ver') showPly(Math.min(ply, cur.g.s.length));
   } catch (e) { console.error(e); toast(e.message); }
 }
-// Analiza una partida guardada sin análisis y abre el repaso cuando termina.
+// Abre una partida guardada sin análisis y la analiza.
 let opening = false;
 async function openRaw(id) {
   if (gameById(id)) { startGame(gameById(id)); return; }
   if (opening) return;
-  opening = true; setView('pick');
-  $('games').hidden = true;
+  opening = true;
   try {
     const row = raw.find(g => g.id === id) || (await journeyHistory.games()).find(g => g.id === id);
     if (!row?.pgn) throw Error('No se encontró la partida guardada.');
-    $('anTitle').textContent = 'Analizando tu partida contra ' + (row.opp || 'tu rival');
     const g = gameFromPgn(parsePgn(row.pgn, 1)), me = row.me;
     g.id = id; g.t = row.t; g.era = 'NEW'; g.source = row.source; g.op ||= row.op || ''; g.url = row.url || '';
     if (row.source === 'Maia') {
@@ -1674,14 +1718,9 @@ async function openRaw(id) {
       g.result = row.res === 'draw' ? '1/2-1/2' : (row.res === 'win') === (me === 'w') ? '1-0' : '0-1';
     }
     finishPasted(g, me);
-    SF.init();
-    const done = await analysePasted(g);
-    if (!done) return;
-    pasted[id] = done; savePasted(); raw = raw.filter(x => x.id !== id);
-    if ($('v-pick').hidden) { toast('La partida ya está analizada.'); return; } // te fuiste a otra sección mientras analizaba
-    startGame(done);
-  } catch (e) { $('anProg').hidden = true; toast(e.message); }
-  finally { opening = false; $('games').hidden = false; }
+    await analizar(g);
+  } catch (e) { setView('pick'); toast(e.message); }
+  finally { opening = false; }
 }
 
 async function boot(hot) {

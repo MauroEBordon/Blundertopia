@@ -40,6 +40,9 @@ window.journeyNube = (() => {
     if (k === 'desde' && v && v < n) return v; // tu primer día
     return n;
   }
+  // Las cuentas de Lichess y Chess.com se guardaban de otra forma: {lichess, chesscom}.
+  const alDia = (ns, d) => (ns !== 'cuentas' || !d || d.lista ? d : { lista: [['Lichess', d.lichess], ['Lichess', d.lichess_old], ['Chess.com', d.chesscom]].filter(x => x[1]).map(([sitio, usuario]) => ({ sitio, usuario })) });
+  const juntar = (ns, ...x) => fusionar(...x.map(d => alDia(ns, d)));
   function lista(base, n, v) {
     // Pares como [intentos, aciertos]: no se pueden unir como una lista.
     if (numeros(n) && numeros(v) && [...n, ...v].some(x => x < 10000)) return n.length === v.length ? n.map((x, i) => Math.max(x, v[i])) : n;
@@ -146,7 +149,7 @@ window.journeyNube = (() => {
           if (d === undefined) s.delete([ns, p]);
           else {
             const ya = Date.now(), nueva = (aca?.t || 0) > t;
-            const junto = structuredClone(!aca ? d : nueva ? fusionar(m.result?.base, aca.d, d) : fusionar(m.result?.base, d, aca.d));
+            const junto = structuredClone(!aca ? d : nueva ? juntar(ns, m.result?.base, aca.d, d) : juntar(ns, m.result?.base, d, aca.d));
             // Las páginas usan lo propio si es más nuevo que esto. La hora no puede quedar en el futuro por un reloj adelantado.
             if (objeto(junto) && 'updated' in junto) junto.updated = ya;
             if (ns === 'ajustes' && objeto(junto)) junto.t = ya;
@@ -212,7 +215,7 @@ window.journeyNube = (() => {
         const m = s.get(['_sinc', ns, p]);
         m.onsuccess = () => {
           const visto = vistos.get(clave(ns, p));
-          if (x && actual && m.result && m.result.rev !== (visto?.rev || 0)) x = { ...x, d: fusionar(visto?.d, x.d, actual.d) };
+          if (x && actual && m.result && m.result.rev !== (visto?.rev || 0)) x = { ...x, d: juntar(ns, visto?.d, x.d, actual.d) };
           seguir(x);
         };
       },
