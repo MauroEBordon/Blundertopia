@@ -82,9 +82,15 @@
   async function exportar(completa) {
     await nube.lista;
     const s = (await base).transaction('docs').objectStore('docs'),
-      [k, v] = await Promise.all([pedir(s.getAllKeys()), pedir(s.getAll())]),
       out = {};
-    k.forEach(([ns, p], i) => ns[0] !== '_' && (completa || ns !== ARCHIVO) && ((out[ns] ||= {})[p] = v[i]));
+    // Se leen solo las colecciones que van: el archivo y las copias de nube.js pesan varios MB.
+    const nombres = new Set((await pedir(s.getAllKeys())).map(k => k[0]).filter(ns => ns[0] !== '_' && (completa || ns !== ARCHIVO)));
+    await Promise.all(
+      [...nombres].map(async ns => {
+        const [k, v] = await Promise.all([pedir(s.getAllKeys(todo(ns))), pedir(s.getAll(todo(ns)))]);
+        out[ns] = Object.fromEntries(k.map((x, i) => [x[1], v[i]]));
+      }),
+    );
     return json({ format: 'chess-journey-local-export', version: 1, exported: new Date().toISOString(), db: out, usage: await uso() });
   }
   // Importar suma: lo que ya hay en este navegador se junta con lo del archivo, sin perder ninguno de los dos.
@@ -134,7 +140,7 @@
     const partes = await pedir((await base).transaction('docs').objectStore('docs').getAll(IDBKeyRange.bound([ARCHIVO, ruta + '#'], [ARCHIVO, ruta + '#\uffff'])));
     if (!partes.length || partes.length !== partes[0].d?.de) return null;
     const z = partes.map(x => x.d).sort((a, b) => a.n - b.n).map(x => x.z).join(''),
-      cuerpo = new Blob([Uint8Array.from(atob(z), c => c.charCodeAt(0))]);
+      cuerpo = new Blob([window.journeyNube.bytes(z)]);
     return new Response(ruta.endsWith('.gz') ? cuerpo : cuerpo.stream().pipeThrough(new DecompressionStream('gzip')), { headers: { 'Content-Type': ruta.endsWith('.gz') ? 'application/gzip' : 'application/json' } });
   }
 

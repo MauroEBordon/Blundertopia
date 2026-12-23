@@ -859,7 +859,11 @@ var Chess = function(fen) {
     } else if (move.flags & BITS.QSIDE_CASTLE) {
       output = 'O-O-O'
     } else {
-      var disambiguator = get_disambiguator(move, sloppy)
+      // Blundertopia: peones y rey nunca lo necesitan.
+      var disambiguator =
+        move.piece === PAWN || move.piece === KING
+          ? ''
+          : get_disambiguator(move, sloppy)
 
       if (move.piece !== PAWN) {
         output += move.piece.toUpperCase() + disambiguator
@@ -1205,11 +1209,17 @@ var Chess = function(fen) {
 
   /* this function is used to uniquely identify ambiguous moves */
   function get_disambiguator(move, sloppy) {
-    var moves = generate_moves({ legal: !sloppy })
-
     var from = move.from
     var to = move.to
     var piece = move.piece
+
+    // Blundertopia: si ninguna otra pieza igual llega ahí, no hace falta ver cuáles son legales (lo más lento de la librería).
+    var moves = generate_moves({ legal: false })
+    var other = function(m) {
+      return m.piece === piece && m.from !== from && m.to === to
+    }
+    if (!moves.some(other)) return ''
+    if (!sloppy) moves = generate_moves()
 
     var ambiguities = 0
     var same_rank = 0
@@ -1304,13 +1314,23 @@ var Chess = function(fen) {
       }
     }
 
+    // Blundertopia: escribir una jugada es caro; se escriben solo las que pueden ser esta.
+    var could_be = function(m) {
+      if (m.flags & (BITS.KSIDE_CASTLE | BITS.QSIDE_CASTLE)) return clean_move[0] === 'O'
+      return (
+        clean_move[0] === (m.piece === PAWN ? algebraic(m.from)[0] : m.piece.toUpperCase()) &&
+        clean_move.indexOf(algebraic(m.to)) !== -1
+      )
+    }
+
     var moves = generate_moves()
     for (var i = 0, len = moves.length; i < len; i++) {
       // try the strict parser first, then the sloppy parser if requested
       // by the user
       if (
-        clean_move === stripped_san(move_to_san(moves[i])) ||
-        (sloppy && clean_move === stripped_san(move_to_san(moves[i], true)))
+        could_be(moves[i]) &&
+        (clean_move === stripped_san(move_to_san(moves[i])) ||
+          (sloppy && clean_move === stripped_san(move_to_san(moves[i], true))))
       ) {
         return moves[i]
       } else {

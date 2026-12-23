@@ -38,6 +38,8 @@ Promise.all([abrir(), abrirProgreso()])
     elegirRitmo();
     $('#carga')?.remove();
     ruta();
+    // Llegó algo de otro dispositivo con la página ya abierta. Las demás vistas pueden tener un ejercicio a medias.
+    addEventListener('journeynube', () => abrir().then(() => ['partidas', 'estadisticas'].includes(VISTA) && ruta()));
   })
   .catch(e => {
     $('#carga').textContent = 'No se pudieron abrir tus partidas. Recargá la página.';

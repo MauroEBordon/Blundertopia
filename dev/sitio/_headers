@@ -3,10 +3,11 @@
   Referrer-Policy: strict-origin-when-cross-origin
   X-Frame-Options: DENY
 # Pocos minutos: mientras se publica una versión, una página nueva puede recibir un js viejo, y así se corrige solo.
+# Hasta una semana después se usa la copia guardada y se revisa de fondo: abrir una página no espera 50 respuestas.
 /*.js
-  Cache-Control: public, max-age=300
+  Cache-Control: public, max-age=300, stale-while-revalidate=604800
 /*.css
-  Cache-Control: public, max-age=300
+  Cache-Control: public, max-age=300, stale-while-revalidate=604800
 /*.woff2
   Cache-Control: public, max-age=2592000
 /*.wasm
