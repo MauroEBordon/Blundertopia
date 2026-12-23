@@ -1,0 +1,20 @@
+# X-Robots-Tag: que los buscadores no la muestren todavía. Sacarlo el día del lanzamiento.
+/*
+  X-Robots-Tag: noindex
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+  X-Frame-Options: DENY
+/*.js
+  Cache-Control: public, max-age=604800
+/*.css
+  Cache-Control: public, max-age=604800
+/*.woff2
+  Cache-Control: public, max-age=2592000
+/*.wasm
+  Cache-Control: public, max-age=2592000
+/*.mjs
+  Cache-Control: public, max-age=2592000
+/*.onnx
+  Cache-Control: public, max-age=2592000
+/*.b64.txt
+  Cache-Control: public, max-age=2592000
