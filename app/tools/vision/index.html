@@ -2,11 +2,11 @@
 <html lang="en">
 <head>
 <link rel="stylesheet" href="/local/fonts/plex.css?v=30fadd6752">
-<script src="/local/shim.js?v=2f3da938be" data-ns="vision" data-tool="vision"></script><script src="/local/dia.js?v=22490bbb8c"></script>
+<script src="/local/openings-es.js?v=f673e7738c"></script><script src="/local/shim.js?v=2f3da938be" data-ns="vision" data-tool="vision"></script><script src="/local/dia.js?v=22490bbb8c"></script>
 
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Detectar amenazas · Chess Journey</title><meta name="description" content="Entrená la mirada con tus partidas.">
+<title>Detectar amenazas · Chess Journey</title><meta name="description" content="Entrená la mirada.">
 <style>
 :root{color-scheme:dark;--bg:#141815;--panel:#141815;--ink:#e6dfd0;--mute:#aaaa9e;--line:#39413a;--wood:#1d221d;--wood2:#1d2328;--cream:#e6dfd0;--sqL:#dfe4e8;--sqD:#7b8e9b;--acc:#6eb4a4;--ok:#6eb4a4;--bad:#d26f55;--miss:#e1a263}
 :root[data-theme=dark]{color-scheme:dark}
@@ -208,7 +208,7 @@ const DR={
  cc:{t:"Jaques y capturas",tab:"Jaques y capturas",hash:"checks",lv:["Tuyos","Del rival si tuviera el turno","Ambos colores"],par:[20,25,45]},
  att:{t:"¿Qué atacó?",tab:"Qué atacó",hash:"attack",lv:["Después de la jugada rival","Visualizá la jugada rival"],par:[10,15]},
  ex:{t:"Intercambios",tab:"Intercambios",hash:"exchange",lv:["Cualquiera","Casillas con cuatro o más piezas"],par:[15,25]},
- blind:{t:"A ciegas",tab:"A ciegas",hash:"blindfold",lv:["Desde tu posición: 2 jugadas","4 jugadas","6 jugadas","8 jugadas","10 jugadas","Desde el inicio: 8 jugadas","12 jugadas","16 jugadas","20 jugadas"],par:[40,50,60,75,90,50,60,75,90]},
+ blind:{t:"A ciegas",tab:"A ciegas",hash:"blindfold",lv:["Desde una posición: 2 jugadas","4 jugadas","6 jugadas","8 jugadas","10 jugadas","Desde el inicio: 8 jugadas","12 jugadas","16 jugadas","20 jugadas"],par:[40,50,60,75,90,50,60,75,90]},
  safe:{t:"Chequeo",tab:"Chequeo",hash:"safety",lv:["Posición tras la candidata","Visualizá la jugada candidata"],par:[25,35]},
 };
 const ORDER=["circuit","safe","loose","cc","att","ex","blind"];
@@ -293,7 +293,7 @@ let flashT=null;
 function armFlash(){clearTimeout(flashT);if(!store.flash||!R||R.noFlash)return;flashT=setTimeout(()=>{if(R&&!R.done){blind(true);R.hidden=true}},store.flash*1000)}
 
 // ---------- game info ----------
-function gameLine(gi,ply){VG='g'+gi;const g=D.games[gi];if(!g)return"";const[src,url,date,era,side,opp,res]=g;const mv=Math.floor(ply/2)+1;
+function gameLine(gi,ply){VG='g'+gi;const g=D.games[gi];if(!g)return"";const[src,url,date,era,side,opp,res]=g;if(src==="libro")return `Línea de apertura: ${esc(openingEs(date))}`;if(src==="puzzle")return `Puzzle de Lichess · <a href="${esc(url)}" target="_blank" rel="noopener">abrir ↗</a>`;const mv=Math.floor(ply/2)+1;
  const href=/^https:\/\//.test(url)?url+(src==="lichess"?"#"+ply:""):"";return `Tu partida contra ${esc(opp)}, ${esc(date)}, jugada ${mv}`+(href?` · <a href="${esc(href)}" target="_blank" rel="noopener">abrir ↗</a>`:"")}
 
 // ---------- picking ----------
@@ -455,11 +455,11 @@ function rSafe(lv){
   const acc=(ccR.acc+(ok?1:0))/2;record(lk,id,acc,ok&&ccR.perfect,ms);
   drawBoard(p.f2,{[from]:"last",[to]:"last"});
   fb(ok,(ok?"Bien: ":"No: ")+(p.kind==="ok"?"era segura":"era un error"),
-   p.kind==="bad"?`<p>En esta partida jugaste <b>${esc(mvno+" "+p.san)}</b> y pasaste de ${ev(p.eb)} a ${ev(p.ea)}. La mejor respuesta del rival: <b>${esc(p.line)}</b>.</p>`:`<p><b>${esc(p.san)}</b> es la jugada del motor (${ev(p.ea)}). En la partida jugaste otra cosa y quedaste peor.</p><p>Variante:  ${esc(p.line)}</p>`)
+   p.kind==="bad"?`<p>${p.src==="puzzle"?"Con":"En esta partida jugaste"} <b>${esc(mvno+" "+p.san)}</b> ${p.src==="puzzle"?"la evaluación pasa":"y pasaste"} de ${ev(p.eb)} a ${ev(p.ea)}. La mejor respuesta del rival: <b>${esc(p.line)}</b>.</p>`:`<p><b>${esc(p.san)}</b> es la ${p.src==="puzzle"?"solución del puzzle":"jugada del motor"} (${ev(p.ea)}).${p.src==="puzzle"?"":" En la partida jugaste otra cosa y quedaste peor."}</p><p>Variante:  ${esc(p.line)}</p>`)
    ;$("fb").insertAdjacentHTML("beforeend",`<p class="par">Jaques y capturas del rival: ${ccR.perfect?"los encontraste todos":"encontraste "+ccR.tp+" de "+p.oc.length}.</p>`+nextBtn());bindNext()};
  const url=/^https:\/\//.test(p.url)?p.url:"";
  moveRound({dkey:lk+"cc",id,fen:lv===0?p.f2:p.f,target:p.oc,par:DR.safe.par[lv],noFlash:lv===1,
-  src:(VG=p.url,'')+`Tu partida contra ${esc(p.opp)}, ${esc(p.d)}, jugada ${p.mv}`+(url?` · <a href="${esc(url)}" target="_blank" rel="noopener">abrir ↗</a>`:""),
+  src:(VG=p.url,'')+(p.src==="puzzle"?"Puzzle de Lichess":`Tu partida contra ${esc(p.opp)}, ${esc(p.d)}, jugada ${p.mv}`)+(url?` · <a href="${esc(url)}" target="_blank" rel="noopener">abrir ↗</a>`:""),
   cls:{[from]:"last",[to]:"last"},arrows:lv===1?[[from,to,0]]:[],
   onDone:(r)=>{ccR=r;
    $("ask").innerHTML=`<b>Paso 2 de 2.</b> Con esas respuestas, ¿es segura <b>${esc(p.san)}</b>?`;
@@ -540,7 +540,7 @@ function circuitDone(){
 function circuitIntro(){
  R={done:true};circ=null;drawBoard("r1bqkb1r/pppp1ppp/2n2n2/4p3/2B1P3/5N2/PPPP1PPP/RNBQK2R w KQkq - 4 4",{});orient="w";arrows([]);blind(false);veil();clearFb();
  $("ctl").innerHTML="";$("src").textContent="";$("timer").textContent="";$("par").textContent="";
- $("ask").innerHTML=`Diez posiciones de tus partidas. Unos seis minutos.`;
+ $("ask").innerHTML=`Diez posiciones. Unos seis minutos.`;
  $("work").innerHTML=`<div class="row"><button class="btn pri" id="goB">Empezar circuito</button><button class="btn" id="wB">Calentar · 5 rondas</button></div>`;
  $("goB").onclick=()=>startCircuit(CIRCUIT,"Circuito");$("wB").onclick=()=>startCircuit(WARMUP,"Calentamiento");
 }
@@ -553,8 +553,8 @@ async function next(){
   $("dTitle").textContent=`${circ.name} · ${circ.i+1} de ${circ.list.length} · ${DR[d].t}`;$("ctl").innerHTML=""}
  else if(drill==="circuit"){circuitIntro();return}
  else{$("dTitle").textContent=DR[d].t;controls(d)}
- for(const n of ["games",...NEED[d]])if(!D[n]){$("ask").textContent="Cargando posiciones de tus partidas…";$("work").innerHTML="";await getJSON(n)}
- if(NEED[d].some(n=>!D[n].length)){$("ask").textContent="Todavía no hay posiciones de tus partidas para este ejercicio.";$("work").innerHTML="";return}
+ for(const n of ["games",...NEED[d]])if(!D[n]){$("ask").textContent="Cargando posiciones…";$("work").innerHTML="";await getJSON(n)}
+ if(NEED[d].some(n=>!D[n].length)){$("ask").textContent="Todavía no hay posiciones para este ejercicio.";$("work").innerHTML="";return}
  RUN[d](lv);
 }
 function setDrill(d,push){drill=d;circ=null;renderTabs();if(push)history.replaceState(null,"","#"+DR[d].hash);next()}

@@ -1,8 +1,20 @@
 // Inicio: «Tu jugada» y la sesión de 15 posiciones. Lo de la derecha (partidas, jugadas por día, ideas) está en panel.js.
 ;(async()=>{
 const id=x=>document.getElementById(x),q=x=>document.querySelector(x)
+// Vienen de puzzles de Lichess (dev/puzzles/arranque.py) hasta que haya errores propios; en un puzzle no hay jugada tuya (null) y la fecha es su id.
 // Cada posición: [fen, jugadas que sirven, la que jugaste, fecha, número de jugada, última del rival, casilla, apertura, color, partidas atrás].
 const posiciones=await fetch('/inicio/posiciones.json').then(r=>r.json())
+// Tus errores salen de las partidas que analizaste. Con PROPIAS o más se usan solo esos; antes, los puzzles completan.
+const PROPIAS=15
+const propias=[[],[],[]]
+try{
+ for(const g of await journeyHistory.analyses())for(const p of journeyHistory.positions(g,Chess)){
+  propias[p.ph==='opening'?0:p.ph==='endgame'?2:1].push([p.fen,p.good.map(x=>x[0]),p.pl,p.d,p.mv,p.lm,p.plu.slice(2,4),p.op||'',p.side==='white'?0:1,0])
+ }
+}catch(e){console.warn('No se pudieron leer tus errores',e)}
+const puzzles=posiciones.rapidas
+posiciones.rapidas=propias.flat().length>=PROPIAS?propias:propias.map((mias,i)=>[...mias,...puzzles[i]])
+const origen=p=>p[2]?short(p[3])+' · Jugada '+p[4]:'Puzzle de Lichess'
 const phases=['Apertura','Medio juego','Final'],date=s=>s.split('-').reverse().join('/'),short=d=>d.slice(2).split('-').reverse().join('/')
 
 const board=id('board')
@@ -58,7 +70,7 @@ function load(){
  id('counter').textContent=review?'Repaso':(++number)+' / '+total
  id('topic').textContent=phases[bank.get(current[0]).p]
  if(daily&&!review)failed=state.plan.pending===current[0]
- id('origin').textContent=date(current[3])+' · Jugada '+current[4]
+ id('origin').textContent=current[2]?date(current[3])+' · Jugada '+current[4]:'Puzzle de Lichess'
  id('status').textContent=me==='w'?'Juegan blancas':'Juegan negras'
  id('detail').textContent=daily?questions[state.focus.tag]:'';id('next').hidden=id('reason').hidden=true;id('reason').selectedIndex=0
  id('show').hidden=id('hint').hidden=false;draw();board.children[48].focus({preventScroll:true})
@@ -82,7 +94,7 @@ function solved(move,revealed=false){
  window.moveSound?.(move,dropping);if(freePlay)return finishScene(move,revealed)
  active=false;last=[move.from,move.to];selected='';draw()
  id('status').textContent=(revealed?'Solución':'Bien')+' · '+move.san
- id('detail').textContent='En la partida jugaste '+current[2]+'.'
+ id('detail').textContent=current[2]?'En la partida jugaste '+current[2]+'.':''
  if(!review){if(failed)retry.push(current);else correct++}
  const key=current[0]
  if(daily){
@@ -142,6 +154,7 @@ function save(){
 }
 const bank=new Map()
 posiciones.rapidas.forEach((items,p)=>items.forEach(item=>bank.set(item[0],{item,p})))
+puzzles.forEach((items,p)=>items.forEach(item=>bank.has(item[0])||bank.set(item[0],{item,p}))) // los que ya quedaron para repasar
 posiciones.otras.forEach(([p,item])=>bank.has(item[0])||bank.set(item[0],{item,p}))
 function previousMove(item){
  const uci=item?.[5]
@@ -514,7 +527,7 @@ if(!state.solved){
 function pickScene(){
  const pool=scenes.filter(p=>p!==current)
  const least=Math.min(...pool.map(timesSolved))
- const options=pool.filter(p=>timesSolved(p)===least)
+ const iguales=pool.filter(p=>timesSolved(p)===least),mias=iguales.filter(p=>p[2]),options=mias.length?mias:iguales // primero tus errores
  return options[Math.floor(Math.random()*options.length)]
 }
 function sceneCount(){
@@ -539,7 +552,7 @@ function freeScene(keep=false){
  id('sceneTurn').dataset.turn=me
  id('sceneTitle').textContent=phases[bank.get(current[0]).p]
  id('sceneTurn').textContent=me==='w'?'Juegan blancas':'Juegan negras'
- id('sceneOrigin').textContent=short(current[3])+' · Jugada '+current[4]+sceneCount()
+ id('sceneOrigin').textContent=origen(current)+sceneCount()
  id('clue').hidden=id('solution').hidden=false;id('again').hidden=true
  draw()
  if(sceneIndex&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
@@ -551,7 +564,7 @@ function finishScene(move,revealed){
  if(!revealed){state.solved||={};state.solved[current[0]]=timesSolved(current)+1;save()}
  recordAttempt(current,!failed&&!revealed)
  id('sceneTurn').textContent=(revealed?'Solución':'Bien')+' · '+move.san
- id('sceneOrigin').textContent='Jugaste '+current[2]+sceneCount()
+ id('sceneOrigin').textContent=(current[2]?'Jugaste '+current[2]:origen(current))+sceneCount()
  id('clue').hidden=id('solution').hidden=true;id('again').hidden=false
  coach.review(move,revealed)
 }

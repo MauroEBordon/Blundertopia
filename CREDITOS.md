@@ -15,8 +15,8 @@ Revisado el 23/12/2026. Los textos completos están en `licencias/`. No es aseso
 | scalachess y scalalib (Thibault Duplessis), división por fases | `app/local/accuracy.js` | MIT | Conservar el aviso |
 | chess.js (Jeff Hlywa) | `app/shared/chess.js` y copias dentro de las herramientas | BSD-2-Clause | Conservar el aviso |
 | Libro del examen de aperturas (eco.json, Ömür Yanıkoğlu) | `app/secciones/libro.json.gz` | MIT | Conservar el aviso |
-| Nombres de aperturas de Lichess (chess-openings) | `app/local/aperturas.json`, `dev/archivo/eco/` | CC0 | Nada; se da crédito igual |
-| Puzzles de Lichess | `app/tools/puzzles/puzzles.json` | CC0 | Nada; se da crédito igual |
+| Nombres de aperturas de Lichess (chess-openings) | `app/local/aperturas.json`, `dev/archivo/eco/`, `app/tools/vision/open.json` | CC0 | Nada; se da crédito igual |
+| Puzzles de Lichess | `app/tools/puzzles/puzzles.json`, y las posiciones de `app/inicio/`, `app/tools/vision/` y `app/tools/defend/` | CC0 | Nada; se da crédito igual |
 | Letras IBM Plex, Archivo, Newsreader y DM Sans | `app/fonts/`, `app/local/fonts/` | OFL-1.1 | Incluir la licencia; no venderlas sueltas |
 
 Los sonidos se generan en el navegador (`app/sound.js`) y no copian los de otros sitios.

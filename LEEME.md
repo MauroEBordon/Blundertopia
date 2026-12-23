@@ -12,4 +12,5 @@ Los usuarios de Lichess y Chess.com van en `data/config.json` (`lichess`, `liche
 
 - Lo que hoy hace el servidor Go y va a tener que hacer el hosting: `/api/db`, `/api/export`, `/api/import`, `/api/copias`, `/api/usage`, `/api/info` y `/api/fetch`.
 - Lo que solo tiene sentido en una compu propia y se saca: `/api/wifi`, `/api/qr`, `/api/quit`, `/api/update-archive`, `/mudanza` y la bandeja de Windows.
-- Quedan vacíos hasta tener posiciones propias: Tu jugada, Un poco de todo, Detectar amenazas, Resistir, los errores de «20 sin errores» y dos ejercicios de finales.
+- Tu jugada, Un poco de todo, Detectar amenazas y Resistir empiezan con puzzles de Lichess (`dev/puzzles/arranque.py`). Tu jugada y Un poco de todo pasan a los errores propios con 15; Resistir, con 10 partidas propias. Detectar amenazas usa siempre puzzles.
+- Siguen vacíos hasta tener partidas propias: los errores de «20 sin errores» y dos ejercicios de finales.
