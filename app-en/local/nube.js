@@ -116,7 +116,7 @@ window.journeyNube = (() => {
 
     async function vuelta(c) {
       const { lote, resto } = await pendientes(c);
-      const r = await real('/cuenta/sinc', {
+      const r = await real('/account/sinc', {
         method: 'POST', cache: 'no-store', keepalive: lote.reduce((n, x) => n + (x.z?.length || 0) + 400, 0) < 60000,
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ nac: c.nac, desde: c.desde, cambios: lote.map(({ ns, p, z, t, rev }) => ({ ns, p, z, t, rev })) }),

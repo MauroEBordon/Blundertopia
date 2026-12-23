@@ -25,11 +25,11 @@ y abrir http://localhost:8787. Hace falta Node 22 o más nuevo.
 `npx wrangler deploy` arma `sitio/` y lo sube a Cloudflare Workers (`wrangler.jsonc`). El plan gratis alcanza.
 
 - `dev/sitio/armar.cjs` junta `app/` y `app-en/` y agrega `app/local/navegador.js` a cada página. Ese archivo contesta en el navegador lo que en la versión local contesta `dev/servidor/`.
-- `dev/sitio/trabajador.js` corre en Cloudflare: elige el idioma de cada página y pasa lo de `/cuenta/` a `dev/sitio/cuentas.js`.
+- `dev/sitio/trabajador.js` corre en Cloudflare: elige el idioma de cada página y pasa lo de `/account/` a `dev/sitio/cuentas.js`.
 
 ## Cuentas
 
-Entrar con Google queda apagado hasta cargar en Cloudflare los secretos `GOOGLE_ID` y `GOOGLE_SECRETO` (en tu compu, en `.dev.vars`, fuera de git). La dirección de vuelta que pide Google es `https://blundertopia.com/cuenta/google`. Cada persona tiene su propio Durable Object con SQLite. Lo que corre en el navegador es `app/local/nube.js` (sincroniza) y `app/local/cuenta.js` (la pantalla). Prueba completa, con un Google de mentira: `node dev/pruebas/cuentas.cjs`.
+Entrar con Google queda apagado hasta cargar en Cloudflare los secretos `GOOGLE_ID` y `GOOGLE_SECRETO` (en tu compu, en `.dev.vars`, fuera de git). La dirección de vuelta que pide Google es `https://blundertopia.com/account/google`. Cada persona tiene su propio Durable Object con SQLite. Lo que corre en el navegador es `app/local/nube.js` (sincroniza) y `app/local/cuenta.js` (la pantalla). Prueba completa, con un Google de mentira: `node dev/pruebas/cuentas.cjs`.
 
 ## Problemas e ideas
 
