@@ -43,7 +43,7 @@ window.journeyGuia = (() => {
     'est-logros': [['#est', 'Your records, and your embarrassing moments too.']],
     perfil: [
       ['#ratings', 'Each time control has its own scale: don’t compare them with each other.'],
-      ['#misCuentas', 'Set or change your Lichess and Chess.com usernames here.'],
+      ['#misCuentas', 'Connected Lichess and Chess.com accounts.'],
       ['#cuenta', 'If you sign in with your account, your progress syncs between devices.'],
       ['#copia', 'Download all your progress in one file, to keep it or move it to another computer.'],
     ],

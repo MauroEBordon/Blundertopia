@@ -4,7 +4,7 @@
   if (typeof module === 'object' && module.exports) module.exports = factory(() => require('../local/medidas.js'));
   else root.journeyFormato = factory(() => root.journeyMedidas);
 })(typeof self !== 'undefined' ? self : this, function (measures) {
-  const FIELDS = ['id', 'pool', 'yo', 'opp', 'r', 'o', 'rated', 'res', 't', 'tc', 'fin', 'en', 'qt', 'ap', 'eco', 'acc', 'ph', 'n', 'ev', 'mid', 'end', 'mp', 'sp', 'cta', 'reasons'];
+  const FIELDS = ['id', 'pool', 'yo', 'opp', 'r', 'or', 'rated', 'res', 't', 'tc', 'fin', 'en', 'qt', 'ap', 'eco', 'acc', 'ph', 'n', 'ev', 'mid', 'end', 'mp', 'sp', 'cta', 'reasons'];
   const COLUMNS = 8, LINE = 4;
   // info: {id, pool, me, opp, mine, theirs, rated, res, t, tc, opening, eco, account}. out: lo que devuelve measure().
   function row(info, out, reasons) {

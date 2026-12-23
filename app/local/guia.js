@@ -43,7 +43,7 @@ window.journeyGuia = (() => {
     'est-logros': [['#est', 'Tus marcas, y también los papelones.']],
     perfil: [
       ['#ratings', 'Cada ritmo tiene su propia escala: no se comparan entre sí.'],
-      ['#misCuentas', 'Acá ponés o cambiás tus usuarios de Lichess y Chess.com.'],
+      ['#misCuentas', 'Cuentas de Lichess y Chess.com conectadas.'],
       ['#cuenta', 'Si entrás con tu cuenta, tu progreso se sincroniza entre dispositivos.'],
       ['#copia', 'Bajá todo tu progreso en un archivo, para guardarlo o pasarlo a otra compu.'],
     ],

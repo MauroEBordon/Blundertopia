@@ -1,5 +1,5 @@
 // Trae tus partidas nuevas de Lichess y Chess.com y las deja en la base local (ns "inbox", games/<id>).
-// Solo pide tus cuentas (data/config.json o, en internet, las que pusiste en Inicio o Perfil), desde la última partida que ya está guardada.
+// Solo pide tus cuentas (data/config.json o, en internet, las que conectaste en /connect/), desde la última partida que ya está guardada.
 window.journeySync = (() => {
   const START = 0; // la primera vez trae las últimas 60 de Lichess y los últimos 3 meses de Chess.com
   const EVERY = 15 * 60000, KEY = 'cj-sync-at';

@@ -272,7 +272,7 @@ window.journeyPortada = (() => {
 <section class="banda panal"><div id="pTab"></div><div><h2>Cada partida te deja una idea</h2><p>El análisis marca dónde cambió la partida. Primero te hace buscar la jugada, después te explica.</p><div class="seg">${PASOS.map((x, i) => `<button data-paso="${i}">${x[0]}</button>`).join('')}</div><p id="pIdea" role="status"></p></div><div class="curva" tabindex="0" role="slider" aria-label="Recorrer la partida" aria-valuemin="0" aria-valuemax="69"></div><p class="mut ch">Chances de las blancas en Deep Fritz contra Kramnik. Arrastrá para recorrerla.</p></section>
 <section class="banda pest"><div class="todo"><h2>Sabés dónde perdés las partidas</h2><p>Por jugada, apertura, reloj, hora del día y rival.</p></div><div><h3>Errores graves cada 100 jugadas</h3>${GRAVES.map(([n, v]) => barra(n, (v / 10.9) * 100, coma(v), v > 10 ? 'mal' : 'per')).join('')}<p class="mut ch">Por número de jugada</p></div><div><h3>Puntos por apertura</h3>${PUNTOS.map(([n, v]) => barra(n, v, `${v} %`, v >= 50 ? 'ac' : 'per', 'mitad')).join('')}<p class="mut ch">La línea marca el 50 %</p></div></section>
 <section class="banda pseg"><div class="todo"><h2>Y ves si estás mejorando</h2><p>De 3 errores graves por partida a 1,8.</p></div><div id="pMejora"></div><div><h3>Un error vuelve hasta que lo resolvés</h3><ol>${[1, 2, 4, 14, 30].map(d => `<li style="--d:${d}"><b class="num">${d}</b> ${d === 1 ? 'día' : 'días'}</li>`).join('')}</ol><p class="mut">Si lo resolvés, tarda más en volver. Si fallás, vuelve mañana.</p></div><p class="mut ch todo">Ejemplo real: 635 partidas rápidas de Lichess, de 2021 a 2025.</p></section>
-<section class="banda ptraer"><div><h2>¿Ya jugás en Lichess o Chess.com?</h2><p>Sumá esas partidas y tus estadísticas arrancan con historia. Es opcional.</p></div><div id="pCuentas"></div></section>
+<section class="banda ptraer" hidden><h2>¿Ya jugás en Lichess o Chess.com?</h2><div><p>Importá tus partidas para verlas en tus estadísticas. Es opcional.</p><a class="lk" href="/connect/">Conectar cuenta</a></div></section>
 <footer><p>Gratis y de código abierto.</p><a href="/secciones/#entrenar">Ver los ejercicios</a><a href="https://github.com/MauroEBordon/Blundertopia">Código</a><a href="/privacy/">Privacidad</a><a href="/terms/">Términos</a><a href="/creditos/">Créditos</a></footer>`;
 
   function dibujar() {
@@ -328,11 +328,8 @@ window.journeyPortada = (() => {
       e.preventDefault();
       irA((ply < 0 ? 68 : ply) + s);
     };
-    journeyCuentas.montar($('#pCuentas'), r => {
-      if (!r.added) return;
-      anotar('cj-dentro', 1);
-      location.href = '/';
-    });
+    // Con la cuenta ya conectada no se vuelve a ofrecer.
+    journeyCuentas.leer().catch(() => []).then(c => ($('.ptraer').hidden = c.length > 0));
   }
   return toca().then(si => {
     document.documentElement.dataset.portada = si ? 'si' : 'no';

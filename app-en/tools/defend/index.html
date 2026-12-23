@@ -169,7 +169,7 @@ h2{font-weight:600;letter-spacing:-.015em}
 .sq .co,.board span,.board .co,.coord{font-family:var(--cj-mono);font-weight:600;opacity:.95}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:0s!important;animation-duration:0s!important}}
 </style>
-<link rel="stylesheet" href="/local/v2.css?v=f7063e27cd"><script defer src="/local/ink.js?v=a32ca9f3f0"></script><script defer src="/local/directory.js?v=85991239bf"></script><script defer src="/local/guia.js?v=84496e2fa8"></script><script defer src="/local/v2.js?v=27853e5dff"></script><link rel="stylesheet" href="/local/desktop.css?v=0a48c56ae1">
+<link rel="stylesheet" href="/local/v2.css?v=f7063e27cd"><script defer src="/local/ink.js?v=a32ca9f3f0"></script><script defer src="/local/directory.js?v=85991239bf"></script><script defer src="/local/guia.js?v=52ee13d933"></script><script defer src="/local/v2.js?v=35e70174b2"></script><link rel="stylesheet" href="/local/desktop.css?v=0a48c56ae1">
 </head>
 <!--cj-restyled-->
 <body data-studio="defend">
@@ -335,7 +335,7 @@ function propia(g) {
     const c = new Chess();
     for (const x of g.s.slice(0, i)) if (!c.move(x, { sloppy: true })) return null;
     const li = /lichess\.org/.test(g.url || ''), cc = /chess\.com/.test(g.url || '');
-    return { id: 'mia-' + g.id, p: li ? 'l' : cc ? 'c' : 'o', url: '/tools/review/#game-' + encodeURIComponent(g.id), s: g.me, fen: c.fen(), pre: g.s.slice(0, i).join(' '), no: Math.floor(i / 2) + 1, ev2: e,
+    return { id: 'mia-' + g.id, p: li ? 'l' : cc ? 'c' : 'or', url: '/tools/review/#game-' + encodeURIComponent(g.id), s: g.me, fen: c.fen(), pre: g.s.slice(0, i).join(' '), no: Math.floor(i / 2) + 1, ev2: e,
       ph: (c.fen().split(' ')[0].match(/[qrbn]/gi) || []).length <= 6 ? 'endgame' : 'middlegame', res: g.res, left: Math.floor((g.s.length - i) / 2), o: g.op || '', sp: g.speed || '', d: new Date(g.t).toISOString().slice(0, 10), orat: g.oe,
       ch: g.pos.slice(i + 1).some(p => s * p?.e >= -100) };
   }

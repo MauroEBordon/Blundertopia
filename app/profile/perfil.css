@@ -132,69 +132,40 @@
   grid-column: 1;
   font-variant-numeric: tabular-nums;
 }
-.ctas li button {
+.ctas li > :is(button, .lk) {
   grid-area: 1/2/3/3;
   min-height: 44px;
+  display: flex;
+  align-items: center;
+  color: var(--ac);
+  font: inherit;
 }
-.cuentas {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  gap: 12px 0;
-  border-top: 1px solid var(--ln);
-  padding-top: 16px;
-}
-.cuentas p {
+.admin {
   grid-column: 1 / -1;
-}
-.cuentas input[name='usuario'] {
-  min-height: 48px;
-  padding: 0 14px;
-  border: 1px solid #4a544b;
-  border-right: 0;
-  border-radius: 0;
+  display: grid;
+  gap: 14px;
+  justify-items: start;
   background: var(--pan);
+  padding: 14px 20px 8px;
+  margin-top: 12px;
 }
-.cuentas input::placeholder {
-  color: var(--mut);
-}
-.sitios {
-  grid-column: 1 / -1;
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  max-width: 280px;
-  border: 1px solid #4a544b;
-}
-.sitios label {
-  position: relative;
-  cursor: pointer;
-}
-.sitios input {
-  position: absolute;
-  inset: 0;
-  margin: 0;
-  opacity: 0;
-  cursor: pointer;
-}
-.sitios span {
-  display: grid;
-  place-items: center;
+.admin .lk {
   min-height: 44px;
-  color: var(--mut);
-  font-weight: 500;
-  transition:
-    background 0.2s,
-    color 0.2s;
 }
-.sitios :checked + span {
-  background: var(--ac);
-  color: var(--sobre);
+.op {
+  width: 100%;
+  border-top: 1px solid var(--ln);
+  padding: 12px 0;
 }
-.sitios :focus-visible + span {
-  outline: 2px solid var(--ac);
-  outline-offset: 2px;
+.op b,
+.op .mut {
+  display: block;
 }
-#mas {
-  min-height: 44px;
+.op:hover b {
+  color: var(--ac);
+}
+.op:disabled {
+  opacity: 0.5;
 }
 /* meses */
 .tira {
@@ -370,15 +341,6 @@
   }
   .ritmo > :last-child {
     display: none;
-  }
-  .sitios {
-    max-width: none;
-  }
-  .cuentas {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .cuentas input[name='usuario'] {
-    border-right: 1px solid #4a544b;
   }
   .tira {
     height: 120px;

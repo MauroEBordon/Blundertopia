@@ -95,7 +95,7 @@ const perfil = (() => {
     const L = G.filter(g => g.pool !== 'PGN');
     document.body.classList.toggle('sinpartidas', !L.length);
     if (!L.length) {
-      $('#resumen').innerHTML = `<p class="mut">Acá vas a ver tu rating, tus meses y tus mejores partidas. Jugá con Maia${WEB ? ' o sumá tu cuenta de Lichess o Chess.com' : ''} y se arma solo.</p>`;
+      $('#resumen').innerHTML = `<p class="mut">Acá vas a ver tu rating, tus meses y tus mejores partidas. Jugá con Maia${WEB ? ' o conectá tu cuenta de Lichess o Chess.com' : ''} y se arma solo.</p>`;
       return;
     }
     resumen(L);
@@ -110,24 +110,6 @@ const perfil = (() => {
       await titulo();
       await pintar();
     }, c => (leidas ? G.filter(g => g.pool.startsWith(c.sitio) && g.cta === c.usuario.toLowerCase()).length : null));
-    $('#mas').onclick = async () => {
-      const b = $('#mas'),
-        nota = $('#masMsg');
-      b.disabled = true;
-      nota.textContent = 'Buscando tus partidas…';
-      // Cada vez pide más: 500 de Lichess y un año de Chess.com, y así.
-      const n = 1 + (+localStorage.getItem('cj-mas') || 0);
-      try {
-        const r = await journeySync.sync({ force: true, todo: true, max: 500 * n, meses: 12 * n });
-        if (!r.sinCuentas && !r.failed.length) localStorage.setItem('cj-mas', n);
-        nota.textContent = r.sinCuentas ? 'Primero agregá una cuenta.' : journeyCuentas.llegaron(r);
-        if (r.added) await pintar();
-      } catch (e) {
-        console.error(e);
-        nota.textContent = 'Algo falló. Probá de nuevo.';
-      }
-      b.disabled = false;
-    };
   }
   titulo();
   pintar();

@@ -292,6 +292,14 @@
 #portada .ptraer h2 {
   font-size: 34px;
 }
+#portada .ptraer[hidden] {
+  display: none;
+}
+#portada .ptraer .lk {
+  display: inline-block;
+  padding: 10px 0;
+  font-size: 20px;
+}
 #portada footer {
   display: flex;
   flex-wrap: wrap;

@@ -272,7 +272,7 @@ window.journeyPortada = (() => {
 <section class="banda panal"><div id="pTab"></div><div><h2>Every game leaves you one idea</h2><p>The analysis marks where the game turned. First it has you look for the move, then it explains.</p><div class="seg">${PASOS.map((x, i) => `<button data-paso="${i}">${x[0]}</button>`).join('')}</div><p id="pIdea" role="status"></p></div><div class="curva" tabindex="0" role="slider" aria-label="Go through the game" aria-valuemin="0" aria-valuemax="69"></div><p class="mut ch">White’s chances in Deep Fritz v Kramnik. Drag to go through it.</p></section>
 <section class="banda pest"><div class="todo"><h2>Know where your games get away</h2><p>By move, opening, clock, time of day and opponent.</p></div><div><h3>Blunders per 100 moves</h3>${GRAVES.map(([n, v]) => barra(n, (v / 10.9) * 100, coma(v), v > 10 ? 'mal' : 'per')).join('')}<p class="mut ch">By move number</p></div><div><h3>Score by opening</h3>${PUNTOS.map(([n, v]) => barra(n, v, `${v}%`, v >= 50 ? 'ac' : 'per', 'mitad')).join('')}<p class="mut ch">The line marks 50%</p></div></section>
 <section class="banda pseg"><div class="todo"><h2>And see whether you’re improving</h2><p>From 3 blunders per game to 1.8.</p></div><div id="pMejora"></div><div><h3>A mistake returns until you solve it</h3><ol>${[1, 2, 4, 14, 30].map(d => `<li style="--d:${d}"><b class="num">${d}</b> ${d === 1 ? 'day' : 'days'}</li>`).join('')}</ol><p class="mut">Solve it and it takes longer to return. Miss it and it’s back tomorrow.</p></div><p class="mut ch todo">Real example: 635 Lichess rapid games, 2021 to 2025.</p></section>
-<section class="banda ptraer"><div><h2>Already on Lichess or Chess.com?</h2><p>Add those games and your stats start with a history. It’s optional.</p></div><div id="pCuentas"></div></section>
+<section class="banda ptraer" hidden><h2>Already on Lichess or Chess.com?</h2><div><p>Import your games to see them in your statistics. Optional.</p><a class="lk" href="/connect/">Connect account</a></div></section>
 <footer><p>Free and open source.</p><a href="/secciones/#entrenar">See the exercises</a><a href="https://github.com/MauroEBordon/Blundertopia">Code</a><a href="/privacy/">Privacy</a><a href="/terms/">Terms</a><a href="/creditos/">Credits</a></footer>`;
 
   function dibujar() {
@@ -328,11 +328,8 @@ window.journeyPortada = (() => {
       e.preventDefault();
       irA((ply < 0 ? 68 : ply) + s);
     };
-    journeyCuentas.montar($('#pCuentas'), r => {
-      if (!r.added) return;
-      anotar('cj-dentro', 1);
-      location.href = '/';
-    });
+    // Con la cuenta ya conectada no se vuelve a ofrecer.
+    journeyCuentas.leer().catch(() => []).then(c => ($('.ptraer').hidden = c.length > 0));
   }
   return toca().then(si => {
     document.documentElement.dataset.portada = si ? 'si' : 'no';
