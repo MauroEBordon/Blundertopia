@@ -397,3 +397,16 @@
     margin-left: 0;
   }
 }
+
+/* Cada parte aparece cuando sus datos están listos. */
+@media (prefers-reduced-motion: no-preference) {
+  .perf > section {
+    animation: aparece 0.32s ease-out;
+  }
+  @keyframes aparece {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+  }
+}

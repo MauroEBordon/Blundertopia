@@ -634,7 +634,7 @@ tr.on {
 }
 .carga {
   position: fixed;
-  inset: 0;
+  inset: var(--barra, 60px) 0 0;
   display: grid;
   place-items: center;
   font:
@@ -1090,4 +1090,15 @@ a.b2 {
 }
 .mit td:last-child .lk {
   min-height: 30px;
+}
+/* Si abre rápido, ni se ve. La barra ocupa su lugar desde el principio. */
+@media (prefers-reduced-motion: no-preference) {
+  .carga {
+    animation: demora 0.3s 0.8s both;
+  }
+  @keyframes demora {
+    from {
+      opacity: 0;
+    }
+  }
 }

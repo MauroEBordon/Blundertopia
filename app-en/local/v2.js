@@ -41,7 +41,8 @@
  nav{position:relative;display:flex;align-items:center;gap:6px;height:60px;padding:0 28px;border-bottom:1px solid #39413a}
  nav>a{color:#aaaa9e;font-weight:500;padding:18px 14px 17px;border-bottom:2px solid transparent;margin-bottom:-1px}
  nav>a:hover{color:#e6dfd0}
- nav>a[aria-current]{color:#e6dfd0;border-color:#e6be72}
+ nav>a[aria-current]{color:#e6dfd0}
+ #raya{position:absolute;left:0;bottom:-1px;width:100px;height:2px;background:#e6be72;transform-origin:0 0;transform:scaleX(0);transition:transform .42s cubic-bezier(.22,.8,.24,1)}
  nav>a.marca{display:flex;align-items:center;gap:10px;font:510 26px/1 News,serif;letter-spacing:-.8px;color:#e6dfd0;padding-left:0;margin-right:22px;border:0}
  .marca svg{width:32px;height:32px;stroke-width:1.45;color:#e6be72;margin-top:-5px}
  .marca em{font-weight:420;color:#e6be72}
@@ -50,6 +51,8 @@
  nav>a[data-k=perfil] span{display:none}
  nav>a[data-k=perfil]:hover svg{color:#e6dfd0;border-color:#aaaa9e}
  nav>a[data-k=perfil][aria-current] svg{background:#e6be72;border-color:#e6be72;color:#251b05}
+ #guia{width:42px;height:42px;text-align:center;font-weight:600;color:#aaaa9e}
+ #guia:hover{color:#e6dfd0}
  #abre{order:2}
  .otra,#entra{display:none}
  .lengua p{position:relative;display:grid;grid-template-columns:1fr 1fr;border:1px solid #4a544b;margin:0}
@@ -59,7 +62,7 @@
  .lengua button[aria-pressed=true]{color:#251b05}
  /* En la portada: la marca, el otro idioma y entrar. */
  :host([data-en=espera]) nav{visibility:hidden}
- :host([data-en=portada]) :is(nav>a[data-k],#reporta,#abre){display:none}
+ :host([data-en=portada]) :is(nav>a[data-k],#raya,#guia,#reporta,#abre){display:none}
  :host([data-en=portada]) :is(.otra,#entra:not([hidden])){display:flex;align-items:center;min-height:44px;padding:0 14px;color:#aaaa9e;font-weight:500}
  :host([data-en=portada]) .otra{margin-left:auto}
  :host([data-en=portada]) .otra:hover{color:#e6dfd0}
@@ -115,7 +118,8 @@
   nav{height:54px;padding:0 8px 0 16px;gap:0}
   nav>a.marca{font-size:23px;gap:8px;margin:0;white-space:nowrap}
   .marca svg{width:27px;height:27px}
-  #reporta{display:none}
+  #reporta,#raya{display:none}
+  #guia{order:1;width:44px;height:44px;margin-left:auto}
   #abre{border:0;min-height:44px;width:44px;display:grid;place-items:center;color:#aaaa9e}
   #abre span{display:none}
   #abre svg{display:block;width:24px;height:24px}
@@ -125,14 +129,14 @@
   nav>a[data-k] small{display:block;font-size:12px;line-height:1.3}
   nav>a[data-k] span{display:none}
   nav>a[aria-current]{color:#e6be72}
-  nav>a[data-k=perfil]{position:static;width:44px;height:44px;margin:0 0 0 auto;padding:0;background:none;border:0;place-content:center}
+  nav>a[data-k=perfil]{position:static;width:44px;height:44px;margin:0;padding:0;background:none;border:0;place-content:center}
   nav>a[data-k=perfil] small{display:none}
   /* Adentro de una herramienta la barra se va: queda el tablero y una flecha para volver. */
   :host([data-en=herramienta]) :is(nav>a[data-k],nav>a.marca){display:none}
   :host([data-en=herramienta]) #volver{display:flex;align-items:center;gap:6px;margin:0 auto 0 -8px;padding:0 10px 0 0;min-height:44px;border:0;color:#e6dfd0}
  }
  @media(prefers-reduced-motion:no-preference){dialog[open]{animation:enter .16s ease-out}@keyframes enter{from{opacity:0;transform:translateY(8px)}}}
- </style><nav aria-label="Sections"><a id="volver" href="/">${icon('M15 5l-7 7 7 7')}<span></span></a><a class="marca" href="/">${icon('M4 21h16M6 18h12M7 15c1-3 7-3 6-7l-6 4-3-2 5-6 1-2 2 2c6 0 7 6 6 11H7Z M10 6h.3')}<span>${window.journeySitio.nombre.replace(/ (\S+)$/, ' <em>$1</em>')}</span></a>${NAV.map(([k, n, u]) => `<a data-k="${k}" href="${u}" aria-label="${n}">${icon(CEL[k][1])}<span>${n}</span><small>${CEL[k][0]}</small></a>`).join('')}<button class="otra" data-idioma="${OTRO[0]}" lang="${OTRO[0]}">${OTRO[1]}</button><a id="entra" href="/account/login?volver=/profile/" hidden>Sign in</a><button id="reporta" title="Note something that's wrong or that you'd like to change">Report</button><button id="abre" aria-expanded="false" aria-label="Settings">${icon('M4 7h9m5 0h2M4 17h2m5 0h9M18 7a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0ZM11 17a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Z')}<span>Settings</span></button><div id="aj" hidden></div></nav>
+ </style><nav aria-label="Sections"><a id="volver" href="/">${icon('M15 5l-7 7 7 7')}<span></span></a><a class="marca" href="/">${icon('M4 21h16M6 18h12M7 15c1-3 7-3 6-7l-6 4-3-2 5-6 1-2 2 2c6 0 7 6 6 11H7Z M10 6h.3')}<span>${window.journeySitio.nombre.replace(/ (\S+)$/, ' <em>$1</em>')}</span></a>${NAV.map(([k, n, u]) => `<a data-k="${k}" href="${u}" aria-label="${n}">${icon(CEL[k][1])}<span>${n}</span><small>${CEL[k][0]}</small></a>`).join('')}<i id="raya"></i><button class="otra" data-idioma="${OTRO[0]}" lang="${OTRO[0]}">${OTRO[1]}</button><a id="entra" href="/account/login?volver=/profile/" hidden>Sign in</a><button id="reporta" title="Note something that's wrong or that you'd like to change">Report</button><button id="guia" aria-label="What you can do on this page" title="What you can do on this page">?</button><button id="abre" aria-expanded="false" aria-label="Settings">${icon('M4 7h9m5 0h2M4 17h2m5 0h9M18 7a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0ZM11 17a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Z')}<span>Settings</span></button><div id="aj" hidden></div></nav>
  <dialog aria-label="All tools">${window.journeyTools.map(([g, L]) => `<h3>${g}</h3>` + L.map(([n, u, h, d]) => `<a href="${u}">${icon(d)}${n}<span>${h}</span></a>`).join('')).join('')}</dialog><dialog id="rep" aria-label="Report"></dialog>`;
   const $ = s => root.querySelector(s),
     panel = $('#aj'),
@@ -174,8 +178,32 @@
     for (const a of root.querySelectorAll('nav>a[data-k]'))
       if (a.dataset.k === k) a.setAttribute('aria-current', 'page');
       else a.removeAttribute('aria-current');
+    $('#guia').hidden = !k;
+    rayar(k);
+  }
+  // La raya de la sección en la que estás. Entre una página y otra sale de donde estaba.
+  let rayada = '';
+  function rayar(k = rayada, anda = true) {
+    const r = $('#raya'),
+      poner = k => {
+        const a = root.querySelector(`nav>a[data-k="${k}"]`);
+        r.style.transform = a && k !== 'perfil' ? `translateX(${a.offsetLeft}px) scaleX(${a.offsetWidth / 100})` : r.style.transform.replace(/scaleX.*/, 'scaleX(0)');
+      },
+      quieta = k => {
+        r.style.transition = 'none';
+        poner(k);
+        r.offsetWidth;
+        r.style.transition = matchMedia('(prefers-reduced-motion: reduce)').matches ? 'none' : '';
+      };
+    if (!rayada) quieta(sessionStorage.getItem('cj-raya') || k);
+    if (anda) poner(k);
+    else quieta(k);
+    sessionStorage.setItem('cj-raya', (rayada = k));
   }
   marcar();
+  document.fonts.ready.then(() => rayar(rayada, false));
+  addEventListener('resize', () => rayar(rayada, false));
+  $('#guia').onclick = () => window.journeyGuia?.abrir();
   addEventListener('hashchange', marcar);
   // La portada avisa si se muestra. Entrar aparece solo si el sitio tiene cuentas activadas.
   function conPortada() {
@@ -333,7 +361,7 @@
         abrir(false);
         abre.focus();
       }
-      if (rep.open || e.key.toLowerCase() !== 'k' || e.ctrlKey || e.metaKey || e.altKey || e.composedPath()[0].matches?.('input,textarea,select,[contenteditable]') || document.querySelector('dialog[open]')) return;
+      if (rep.open || window.journeyGuia?.abierta || e.key.toLowerCase() !== 'k' || e.ctrlKey || e.metaKey || e.altKey || e.composedPath()[0].matches?.('input,textarea,select,[contenteditable]') || document.querySelector('dialog[open]')) return;
       e.preventDefault();
       e.stopImmediatePropagation();
       if (dialog.open) dialog.close();

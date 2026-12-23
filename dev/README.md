@@ -51,6 +51,8 @@ versiones (ver `.gitignore`).
 
 ## Módulos compartidos (`../app/local/`)
 
+- `viaje.js`: el paso entre Inicio, Secciones y Perfil. El tablero y las piezas viajan de una vista a la otra; cada página avisa que ya dibujó con `journeyViaje.llegar()`.
+- `guia.js`: la guía de cada página (el «?» de la barra). Los textos y a qué elemento señala cada uno están en `PASOS`.
 - `shim.js`: guarda en `/api/db/<herramienta>` lo que antes guardaba Claude.
 - `navegador.js`: en internet, contesta los pedidos a `/api/` desde el navegador (IndexedDB) en vez de `dev/servidor/`. `cuentas.js`: tus cuentas de Lichess y Chess.com (Inicio la primera vez, después Perfil, en `/profile/`; `/datos/` lleva ahí). Importar en Perfil junta lo del archivo con lo que ya hay. La colección `archivo` guarda datos propios que reemplazan a los `.json` y `.gz` de inicio, secciones y tools solo en ese navegador (o cuenta), como las partidas viejas ya analizadas o los finales y las aperturas de tus partidas (`mios.json` en tools/endgames y tools/openings, vacíos en el repo): `ruta#0`, `ruta#1`… con `{n, de, z}` (gzip en base64).
 - `v2.js`, `directory.js`: la barra de arriba, Ajustes y «Todas las herramientas» (K), iguales en todas las páginas.

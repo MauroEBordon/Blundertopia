@@ -19,6 +19,7 @@ function ruta() {
   document.title = { jugar: 'Jugar', partidas: 'Partidas', entrenar: 'Entrenar', estadisticas: 'Estadísticas', aperturas: 'Aperturas' }[v] + ' · Blundertopia';
   if (h !== ruta.h) scrollTo(0, 0);
   ruta.h = h;
+  journeyViaje.llegar();
 }
 const ir = h => {
   if (location.hash === '#' + h) ruta();

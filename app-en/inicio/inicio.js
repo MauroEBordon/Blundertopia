@@ -615,6 +615,7 @@ function route(){
  if(h==='sesion')return beginSession()
  id('lesson').hidden=true;id('home').hidden=false
  showHome();window.scrollTo(0,0)
+ journeyViaje.llegar()
 }
 window.addEventListener('hashchange',route)
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})

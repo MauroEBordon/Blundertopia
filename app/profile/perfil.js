@@ -131,6 +131,7 @@ const perfil = (() => {
   }
   titulo();
   pintar();
+  journeyViaje.llegar();
   return {
     async releer() {
       await titulo();
