@@ -1,6 +1,6 @@
 # Carpeta de desarrollo
 
-Nada de esta carpeta hace falta para usar Blundertopia. Es para mantenerlo.
+Nada de esta carpeta hace falta para usar Blundertopia. Es para mantenerlo. Cómo se publica en internet: `../LEEME.md`.
 
 - `../app/` es la app web, la única fuente. Se edita ahí directamente.
 - `servidor/` es el código Go de `Blundertopia.exe`. Para compilarlo para Windows:
@@ -52,6 +52,7 @@ versiones (ver `.gitignore`).
 ## Módulos compartidos (`../app/local/`)
 
 - `shim.js`: guarda en `/api/db/<herramienta>` lo que antes guardaba Claude.
+- `navegador.js`: en internet, contesta los pedidos a `/api/` desde el navegador (IndexedDB) en vez de `dev/servidor/`. `cuentas.js`: tus usuarios de Lichess y Chess.com.
 - `v2.js`, `directory.js`: la barra de arriba, Ajustes y «Todas las herramientas» (K), iguales en todas las páginas.
 - `medidas.js`: mide una partida (precisión, errores, tiempos, motivos). `repertorio.js`: tus líneas de apertura.
 - `mirepertorio.js`: arma tu repertorio con la jugada que más hacés en cada posición de tus últimas 1.000 partidas online, y la

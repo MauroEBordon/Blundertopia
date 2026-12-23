@@ -250,7 +250,14 @@ figure {
 .cuentas input {
   display: block;
   width: 100%;
+  min-height: 42px;
   margin-top: 4px;
+  padding: 0 12px;
+  background: #29302a;
+  border: 1px solid #4a544b;
+}
+.cuentas input::placeholder {
+  color: #aaaa9e;
 }
 .cuentas p {
   flex-basis: 100%;
