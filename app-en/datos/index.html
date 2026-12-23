@@ -23,10 +23,11 @@ code{background:var(--bg);padding:1px 5px;border-radius:4px}
 table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:4px 6px;border-bottom:1px solid var(--line)}td.n,th.n{text-align:right}
 img.qr{background:#fff;padding:8px;border-radius:8px;width:200px;height:200px}
 a{color:var(--acc)}
-.cuentas{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.cuentas :is(select,input){font-size:16px;min-height:44px;padding:0 10px}.cuentas input{flex:1 1 170px;min-width:0}.cuentas p{flex-basis:100%;margin:4px 0 0}
-.ctas{list-style:none;margin:0;padding:0}.ctas li{display:grid;grid-template-columns:86px minmax(0,1fr) auto auto;gap:14px;align-items:center;min-height:48px;border-bottom:1px solid var(--line)}.ctas a{color:var(--ink);font-weight:600;overflow:hidden;text-overflow:ellipsis}.ctas .mut:nth-child(3){font-variant-numeric:tabular-nums}
-button.lk{all:unset;cursor:pointer;color:var(--acc);font-weight:500;min-height:40px}button.lk:hover{text-decoration:underline;text-underline-offset:4px}
-@media(max-width:480px){.cuentas :is(select,input){flex:1 1 0}.cuentas button{flex:1 1 100%}.ctas li{grid-template-columns:minmax(0,1fr) auto auto;gap:0 14px;padding:8px 0}.ctas .mut:first-child{grid-column:1/-1}}
+.cuentas{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.cuentas input[name=usuario]{flex:1 1 170px;min-width:0;font-size:16px;min-height:46px;padding:0 12px}.cuentas p{flex-basis:100%;margin:2px 0 0}
+.sitios{display:flex;border:1px solid var(--line)}.sitios label{position:relative;flex:1;cursor:pointer}.sitios input{position:absolute;opacity:0;inset:0;margin:0;cursor:pointer}.sitios span{display:grid;place-items:center;min-height:44px;padding:0 16px;color:var(--mut);font-weight:500;white-space:nowrap}.sitios :checked+span{background:var(--cj-panel2);color:var(--ink);box-shadow:inset 0 -2px var(--acc)}.sitios :focus-visible+span{outline:2px solid var(--acc);outline-offset:2px}
+.ctas{list-style:none;margin:0;padding:0}.ctas li{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:14px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}.ctas a{color:var(--ink);font-weight:600;font-size:16px;text-decoration:none;overflow:hidden;text-overflow:ellipsis}.ctas a:hover{text-decoration:underline;text-underline-offset:4px}.ctas .mut{grid-column:1;font-variant-numeric:tabular-nums}.ctas li button{grid-area:1/2/3/3;display:grid;place-items:center}
+button.lk{all:unset;box-sizing:border-box;cursor:pointer;color:var(--acc);font-weight:500;min-height:40px}button.lk:hover{text-decoration:underline;text-underline-offset:4px}
+@media(max-width:480px){.sitios{flex:1 1 100%}.cuentas input[name=usuario]{flex-basis:100%}.cuentas button.bt{flex:1 1 100%;min-height:50px;font-size:16px}.ctas li button{min-height:44px;padding:0 4px}}
 </style>
 <style id="cj-theme">
 /* Blundertopia design system, style A "Sala de análisis".
@@ -68,7 +69,7 @@ input[type=checkbox],input[type=radio],input[type=range],progress{accent-color:v
 <p class="mut" id="where"></p>
 
 <div class="card" id="misCuentas" hidden>
-  <h2>Where your games come from</h2>
+  <h2>Your games</h2>
   <div id="cuentas"></div>
   <div class="row"><button class="sec" id="mas">Get more old games</button><span class="mut" id="masMsg" role="status"></span></div>
 </div>
@@ -112,7 +113,7 @@ input[type=checkbox],input[type=radio],input[type=range],progress{accent-color:v
   <div class="row"><button class="sec" id="quit">Turn off Blundertopia</button></div>
 </div>
 </main>
-<script src="/local/sync.js?v=1f6d24037a"></script><script defer src="/local/cuenta.js?v=55b28c2623"></script><script src="/local/cuentas.js?v=6bfced4534"></script>
+<script src="/local/sync.js?v=1f6d24037a"></script><script defer src="/local/cuenta.js?v=55b28c2623"></script><script src="/local/cuentas.js?v=96bb617468"></script>
 <script>
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
