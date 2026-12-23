@@ -1,0 +1,2918 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="stylesheet" href="/local/fonts/plex.css?v=30fadd6752">
+<script src="/local/themes.js?v=9614d630d5"></script>
+<script src="/local/history.js?v=504cfe72a2"></script>
+<script src="/local/explain.js?v=6e844798c7"></script><script src="/local/errores.js?v=787440cbce"></script><script src="/local/openings-es.js?v=f673e7738c"></script><script src="/local/shim.js?v=2f3da938be" data-ns="blunder" data-tool="blunder"></script><script src="/local/dia.js?v=22490bbb8c"></script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Corregir jugadas · Chess Journey</title>
+<meta name="description" content="Corregí errores de tus partidas.">
+<style>
+:root{color-scheme:dark;--bg:#0e1113;--panel:#1d221d;--ink:#e9edf0;--mute:#93a0ac;--line:#222a30;
+--top:#1d221d;--sqL:#dfe4e8;--sqD:#7b8e9b;--acc:#6eb4a4;--ok:#6eb4a4;--bad:#d26f55;--hint:#6496ca}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 IBM Plex Sans,system-ui,sans-serif;overflow-x:clip}
+header{background:var(--top);color:var(--cj-ink);border-bottom:1px solid var(--cj-line)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+header .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;padding-block:14px}
+h1{font-size:clamp(24px,4vw,34px);line-height:1.05;margin:0;font-weight:700}
+nav{display:flex;gap:4px;flex-wrap:wrap;margin-left:auto}
+nav button{background:transparent;color:#ecd9d6;border:0;border-radius:8px;padding:10px 14px;font:600 15px IBM Plex Sans,sans-serif;min-height:44px;cursor:pointer}
+nav button[aria-current=true]{background:var(--cj-panel2);color:var(--cj-ink);box-shadow:inset 0 -2px 0 var(--cj-acc)}
+button{font:inherit}
+button:focus-visible,select:focus-visible{outline:3px solid var(--hint);outline-offset:2px}
+.btn{min-height:44px;padding:8px 16px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-weight:600;cursor:pointer}
+.btn.pri{background:var(--acc);color:var(--cj-acc-ink);border-color:transparent}
+.btn:disabled{opacity:.45;cursor:default}
+main.wrap{padding-block:20px 40px}
+.view[hidden]{display:none}
+.play{display:grid;grid-template-columns:minmax(0,560px) minmax(0,1fr);gap:24px;align-items:start}
+@media(max-width:860px){.play{grid-template-columns:minmax(0,1fr)}}
+.bwrap{position:relative;width:100%;max-width:560px;aspect-ratio:1;border-radius:6px;overflow:hidden;box-shadow:0 2px 14px #0003;touch-action:none;user-select:none;-webkit-user-select:none}
+#board{display:grid;grid-template-columns:repeat(8,1fr);grid-template-rows:repeat(8,1fr);width:100%;height:100%}
+.sq{position:relative;background:var(--sqL)}.sq.d{background:var(--sqD)}
+.sq.last::after{content:"";position:absolute;inset:0;background:color-mix(in srgb,var(--ultc) 62%,transparent)}
+.sq.sel::after{content:"";position:absolute;inset:0;background:color-mix(in srgb,var(--sele) 78%,transparent)}
+.sq.wrong::after{content:"";position:absolute;inset:0;background:#d2502fa8}
+.sq.good::after{content:"";position:absolute;inset:0;background:#2aa58fb3}
+.sq.dot::before{content:"";position:absolute;left:36%;top:36%;width:28%;height:28%;border-radius:50%;background:#0003;z-index:2}
+.sq.cap::before{content:"";position:absolute;inset:4%;border-radius:50%;border:5px solid #0003;z-index:2}
+.sq .co{position:absolute;font-size:11px;font-weight:600;line-height:1;z-index:1;pointer-events:none}
+.sq .co.f{right:3px;bottom:3px}.sq .co.r{left:3px;top:3px}
+.sq .co{color:var(--sqD)}.sq.d .co{color:var(--sqL)}
+.pc{position:absolute;inset:0;background-size:100% 100%;z-index:3;cursor:grab}
+.ghost{position:fixed;pointer-events:none;z-index:50;background-size:100% 100%}
+.drag{opacity:.3}
+#arrows{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:6}
+.promo{position:absolute;inset:0;z-index:8;background:#0008;display:flex;align-items:center;justify-content:center;gap:8px}
+.promo button{width:22%;aspect-ratio:1;border-radius:6px;border:0;background:#eceff2 center/90% no-repeat;cursor:pointer}
+.timer{position:absolute;left:0;bottom:0;height:6px;background:var(--acc);z-index:7;transition:width .25s linear}
+.side{display:flex;flex-direction:column;gap:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:16px 18px}
+.kicker{font-size:14px;color:var(--mute);margin:0}
+h2{font-size:clamp(22px,3vw,30px);line-height:1.1;margin:2px 0 6px}
+h3{font-size:19px;margin:0 0 8px}
+.msg{font-size:18px;font-weight:700;min-height:1.6em}
+.msg.ok{color:var(--ok)}.msg.bad{color:var(--bad)}
+.facts{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 0;padding:0;list-style:none}
+.facts li{font-size:14px;background:#1d221d;border-radius:6px;padding:3px 10px}
+.facts li.hot{background:var(--acc);color:#230c05;font-weight:600}
+.line{font-size:15px;margin:8px 0 0}
+.line b{font-weight:700}
+.reveal p{margin:6px 0}
+.reveal .bad{color:var(--bad);font-weight:700}.reveal .ok{color:var(--ok);font-weight:700}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.filters label{display:flex;flex-direction:column;font-size:14px;color:var(--mute);gap:4px}
+select{font:inherit;font-size:16px;min-height:44px;padding:6px 10px;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink)}
+.small{font-size:14px;color:var(--mute)}
+a{color:inherit}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px}
+.stat b{display:block;font-size:36px;line-height:1.1}
+.stat span{color:var(--mute);font-size:14px}
+.brow{display:grid;grid-template-columns:9em minmax(0,1fr) 6.5em;gap:10px;align-items:center;padding:6px 0;font-size:15px}
+.brow .tr{height:14px;border-radius:7px;background:var(--line);overflow:hidden}
+.brow .tr i{display:block;height:100%;background:var(--ok)}
+.brow .n{text-align:end;color:var(--mute);font-size:14px}
+.ln{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.ln .sub{font-size:14px;color:var(--mute)}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px;margin-top:14px}
+.modes{display:flex;flex-wrap:wrap;gap:2px}
+.modes button{min-height:44px;font-size:15px!important;padding:8px 5px!important;border-radius:6px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-weight:600;cursor:pointer}
+.modes button[aria-pressed=true]{background:var(--cj-acc-soft);color:var(--cj-ink);border-color:var(--cj-acc)}
+.sq.tap{cursor:pointer}
+.sess{display:flex;gap:4px;margin-top:10px}.sess i{flex:1;height:10px;border-radius:5px;background:var(--line)}.sess i.ok{background:var(--ok)}.sess i.bad{background:var(--bad)}.sess i.cur{outline:2px solid var(--acc)}
+.goal{font-size:15px;color:#ecd9d6}.goal b{color:#fff}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.tags span{font-size:13px;border-radius:6px;padding:2px 9px;background:#3e2422}
+.tags a,.brow a{color:inherit;text-underline-offset:3px}
+.tags span.m{background:#1f3a26}
+.big{display:flex;gap:10px;flex-wrap:wrap}.big .btn{flex:1;min-width:120px;font-size:18px;min-height:56px}
+.btn.safe{background:#1f3a26}.btn.unsafe{background:#3e2422}
+details.filt summary{cursor:pointer;font-weight:600;min-height:32px}
+.wp{background-image:url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NSIgaGVpZ2h0PSI0NSI+PHBhdGggZD0iTTIyLjUgOWMtMi4yMSAwLTQgMS43OS00IDQgMCAuODkuMjkgMS43MS43OCAyLjM4QzE3LjMzIDE2LjUgMTYgMTguNTkgMTYgMjFjMCAyLjAzLjk0IDMuODQgMi40MSA1LjAzLTMgMS4wNi03LjQxIDUuNTUtNy40MSAxMy40N2gyM2MwLTcuOTItNC40MS0xMi40MS03LjQxLTEzLjQ3IDEuNDctMS4xOSAyLjQxLTMgMi40MS01LjAzIDAtMi40MS0xLjMzLTQuNS0zLjI4LTUuNjIuNDktLjY3Ljc4LTEuNDkuNzgtMi4zOCAwLTIuMjEtMS43OS00LTQtNHoiIGZpbGw9IiNmZmYiIHN0cm9rZT0iIzAwMCIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvc3ZnPg==')}
+.wb{background-image:url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NSIgaGVpZ2h0PSI0NSI+PGcgZmlsbD0ibm9uZSIgZmlsbC1ydWxlPSJldmVub2RkIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxnIGZpbGw9IiNmZmYiIHN0cm9rZS1saW5lY2FwPSJidXR0Ij48cGF0aCBkPSJNOSAzNmMzLjM5LS45NyAxMC4xMS40MyAxMy41LTIgMy4zOSAyLjQzIDEwLjExIDEuMDMgMTMuNSAyIDAgMCAxLjY1LjU0IDMgMi0uNjguOTctMS42NS45OS0zIC41LTMuMzktLjk3LTEwLjExLjQ2LTEzLjUtMS0zLjM5IDEuNDYtMTAuMTEuMDMtMTMuNSAxLTEuMzU0LjQ5LTIuMzIzLjQ3LTMtLjUgMS4zNTQtMS45NCAzLTIgMy0yeiIvPjxwYXRoIGQ9Ik0xNSAzMmMyLjUgMi41IDEyLjUgMi41IDE1IDAgLjUtMS41IDAtMiAwLTIgMC0yLjUtMi41LTQtMi41LTQgNS41LTEuNSA2LTExLjUtNS0xNS41LTExIDQtMTAuNSAxNC01IDE1LjUgMCAwLTIuNSAxLjUtMi41IDQgMCAwLS41LjUgMCAyeiIvPjxwYXRoIGQ9Ik0yNSA4YTIuNSAyLjUgMCAxIDEtNSAwIDIuNSAyLjUgMCAxIDEgNSAweiIvPjwvZz48cGF0aCBkPSJNMTcuNSAyNmgxME0xNSAzMGgxNW0tNy41LTE0LjV2NU0yMCAxOGg1IiBzdHJva2UtbGluZWpvaW49Im1pdGVyIi8+PC9nPjwvc3ZnPg==')}
+.wn{background-image:url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NSIgaGVpZ2h0PSI0NSI+PGcgZmlsbD0ibm9uZSIgZmlsbC1ydWxlPSJldmVub2RkIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0yMiAxMGMxMC41IDEgMTYuNSA4IDE2IDI5SDE1YzAtOSAxMC02LjUgOC0yMSIgZmlsbD0iI2ZmZiIvPjxwYXRoIGQ9Ik0yNCAxOGMuMzggMi45MS01LjU1IDcuMzctOCA5LTMgMi0yLjgyIDQuMzQtNSA0LTEuMDQyLS45NCAxLjQxLTMuMDQgMC0zLTEgMCAuMTkgMS4yMy0xIDItMSAwLTQuMDAzIDEtNC00IDAtMiA2LTEyIDYtMTJzMS44OS0xLjkgMi0zLjVjLS43My0uOTk0LS41LTItLjUtMyAxLTEgMyAyLjUgMyAyLjVoMnMuNzgtMS45OTIgMi41LTNjMSAwIDEgMyAxIDMiIGZpbGw9IiNmZmYiLz48cGF0aCBkPSJNOS41IDI1LjVhLjUuNSAwIDEgMS0xIDAgLjUuNSAwIDEgMSAxIDB6bTUuNDMzLTkuNzVhLjUgMS41IDMwIDEgMS0uODY2LS41LjUgMS41IDMwIDEgMSAuODY2LjV6IiBmaWxsPSIjMDAwIi8+PC9nPjwvc3ZnPg==')}
+.wr{background-image:url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NSIgaGVpZ2h0PSI0NSI+PGcgZmlsbD0iI2ZmZiIgZmlsbC1ydWxlPSJldmVub2RkIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik05IDM5aDI3di0zSDl2M3ptMy0zdi00aDIxdjRIMTJ6bS0xLTIyVjloNHYyaDVWOWg1djJoNVY5aDR2NSIgc3Ryb2tlLWxpbmVjYXA9ImJ1dHQiLz48cGF0aCBkPSJNMzQgMTRsLTMgM0gxNGwtMy0zIi8+PHBhdGggZD0iTTMxIDE3djEyLjVIMTRWMTciIHN0cm9rZS1saW5lY2FwPSJidXR0IiBzdHJva2UtbGluZWpvaW49Im1pdGVyIi8+PHBhdGggZD0iTTMxIDI5LjVsMS41IDIuNWgtMjBsMS41LTIuNSIvPjxwYXRoIGQ9Ik0xMSAxNGgyMyIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVqb2luPSJtaXRlciIvPjwvZz48L3N2Zz4=')}
+.wq{background-image:url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NSIgaGVpZ2h0PSI0NSI+PGcgZmlsbD0iI2ZmZiIgZmlsbC1ydWxlPSJldmVub2RkIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik04IDEyYTIgMiAwIDEgMS00IDAgMiAyIDAgMSAxIDQgMHptMTYuNS00LjVhMiAyIDAgMSAxLTQgMCAyIDIgMCAxIDEgNCAwek00MSAxMmEyIDIgMCAxIDEtNCAwIDIgMiAwIDEgMSA0IDB6TTE2IDguNWEyIDIgMCAxIDEtNCAwIDIgMiAwIDEgMSA0IDB6TTMzIDlhMiAyIDAgMSAxLTQgMCAyIDIgMCAxIDEgNCAweiIvPjxwYXRoIGQ9Ik05IDI2YzguNS0xLjUgMjEtMS41IDI3IDBsMi0xMi03IDExVjExbC01LjUgMTMuNS0zLTE1LTMgMTUtNS41LTE0VjI1TDcgMTRsMiAxMnoiIHN0cm9rZS1saW5lY2FwPSJidXR0Ii8+PHBhdGggZD0iTTkgMjZjMCAyIDEuNSAyIDIuNSA0IDEgMS41IDEgMSAuNSAzLjUtMS41IDEtMS41IDIuNS0xLjUgMi41LTEuNSAxLjUuNSAyLjUuNSAyLjUgNi41IDEgMTYuNSAxIDIzIDAgMCAwIDEuNS0xIDAtMi41IDAgMCAuNS0xLjUtMS0yLjUtLjUtMi41LS41LTIgLjUtMy41IDEtMiAyLjUtMiAyLjUtNC04LjUtMS41LTE4LjUtMS41LTI3IDB6IiBzdHJva2UtbGluZWNhcD0iYnV0dCIvPjxwYXRoIGQ9Ik0xMS41IDMwYzMuNS0xIDE4LjUtMSAyMiAwTTEyIDMzLjVjNi0xIDE1LTEgMjEgMCIgZmlsbD0ibm9uZSIvPjwvZz48L3N2Zz4=')}
+.wk{background-image:url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NSIgaGVpZ2h0PSI0NSI+PGcgZmlsbD0ibm9uZSIgZmlsbC1ydWxlPSJldmVub2RkIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0yMi41IDExLjYzVjZNMjAgOGg1IiBzdHJva2UtbGluZWpvaW49Im1pdGVyIi8+PHBhdGggZD0iTTIyLjUgMjVzNC41LTcuNSAzLTEwLjVjMCAwLTEtMi41LTMtMi41cy0zIDIuNS0zIDIuNWMtMS41IDMgMyAxMC41IDMgMTAuNSIgZmlsbD0iI2ZmZiIgc3Ryb2tlLWxpbmVjYXA9ImJ1dHQiIHN0cm9rZS1saW5lam9pbj0ibWl0ZXIiLz48cGF0aCBkPSJNMTEuNSAzN2M1LjUgMy41IDE1LjUgMy41IDIxIDB2LTdzOS00LjUgNi0xMC41Yy00LTYuNS0xMy41LTMuNS0xNiA0VjI3di0zLjVjLTMuNS03LjUtMTMtMTAuNS0xNi00LTMgNiA1IDEwIDUgMTBWMzd6IiBmaWxsPSIjZmZmIi8+PHBhdGggZD0iTTExLjUgMzBjNS41LTMgMTUuNS0zIDIxIDBtLTIxIDMuNWM1LjUtMyAxNS41LTMgMjEgMG0tMjEgMy41YzUuNS0zIDE1LjUtMyAyMSAwIi8+PC9nPjwvc3ZnPg==')}
+.bp{background-image:url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NSIgaGVpZ2h0PSI0NSI+PHBhdGggZD0iTTIyLjUgOWMtMi4yMSAwLTQgMS43OS00IDQgMCAuODkuMjkgMS43MS43OCAyLjM4QzE3LjMzIDE2LjUgMTYgMTguNTkgMTYgMjFjMCAyLjAzLjk0IDMuODQgMi40MSA1LjAzLTMgMS4wNi03LjQxIDUuNTUtNy40MSAxMy40N2gyM2MwLTcuOTItNC40MS0xMi40MS03LjQxLTEzLjQ3IDEuNDctMS4xOSAyLjQxLTMgMi40MS01LjAzIDAtMi40MS0xLjMzLTQuNS0zLjI4LTUuNjIuNDktLjY3Ljc4LTEuNDkuNzgtMi4zOCAwLTIuMjEtMS43OS00LTQtNHoiIHN0cm9rZT0iIzAwMCIgc3Ryb2tlLXdpZHRoPSIxLjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjwvc3ZnPg==')}
+.bb{background-image:url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NSIgaGVpZ2h0PSI0NSI+PGcgZmlsbD0ibm9uZSIgZmlsbC1ydWxlPSJldmVub2RkIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxnIGZpbGw9IiMwMDAiIHN0cm9rZS1saW5lY2FwPSJidXR0Ij48cGF0aCBkPSJNOSAzNmMzLjM5LS45NyAxMC4xMS40MyAxMy41LTIgMy4zOSAyLjQzIDEwLjExIDEuMDMgMTMuNSAyIDAgMCAxLjY1LjU0IDMgMi0uNjguOTctMS42NS45OS0zIC41LTMuMzktLjk3LTEwLjExLjQ2LTEzLjUtMS0zLjM5IDEuNDYtMTAuMTEuMDMtMTMuNSAxLTEuMzU0LjQ5LTIuMzIzLjQ3LTMtLjUgMS4zNTQtMS45NCAzLTIgMy0yeiIvPjxwYXRoIGQ9Ik0xNSAzMmMyLjUgMi41IDEyLjUgMi41IDE1IDAgLjUtMS41IDAtMiAwLTIgMC0yLjUtMi41LTQtMi41LTQgNS41LTEuNSA2LTExLjUtNS0xNS41LTExIDQtMTAuNSAxNC01IDE1LjUgMCAwLTIuNSAxLjUtMi41IDQgMCAwLS41LjUgMCAyeiIvPjxwYXRoIGQ9Ik0yNSA4YTIuNSAyLjUgMCAxIDEtNSAwIDIuNSAyLjUgMCAxIDEgNSAweiIvPjwvZz48cGF0aCBkPSJNMTcuNSAyNmgxME0xNSAzMGgxNW0tNy41LTE0LjV2NU0yMCAxOGg1IiBzdHJva2U9IiNlY2VjZWMiIHN0cm9rZS1saW5lam9pbj0ibWl0ZXIiLz48L2c+PC9zdmc+')}
+.bn{background-image:url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NSIgaGVpZ2h0PSI0NSI+PGcgZmlsbD0ibm9uZSIgZmlsbC1ydWxlPSJldmVub2RkIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0yMiAxMGMxMC41IDEgMTYuNSA4IDE2IDI5SDE1YzAtOSAxMC02LjUgOC0yMSIgZmlsbD0iIzAwMCIvPjxwYXRoIGQ9Ik0yNCAxOGMuMzggMi45MS01LjU1IDcuMzctOCA5LTMgMi0yLjgyIDQuMzQtNSA0LTEuMDQyLS45NCAxLjQxLTMuMDQgMC0zLTEgMCAuMTkgMS4yMy0xIDItMSAwLTQuMDAzIDEtNC00IDAtMiA2LTEyIDYtMTJzMS44OS0xLjkgMi0zLjVjLS43My0uOTk0LS41LTItLjUtMyAxLTEgMyAyLjUgMyAyLjVoMnMuNzgtMS45OTIgMi41LTNjMSAwIDEgMyAxIDMiIGZpbGw9IiMwMDAiLz48cGF0aCBkPSJNOS41IDI1LjVhLjUuNSAwIDEgMS0xIDAgLjUuNSAwIDEgMSAxIDB6bTUuNDMzLTkuNzVhLjUgMS41IDMwIDEgMS0uODY2LS41LjUgMS41IDMwIDEgMSAuODY2LjV6IiBmaWxsPSIjZWNlY2VjIiBzdHJva2U9IiNlY2VjZWMiLz48cGF0aCBkPSJNMjQuNTUgMTAuNGwtLjQ1IDEuNDUuNS4xNWMzLjE1IDEgNS42NSAyLjQ5IDcuOSA2Ljc1UzM1Ljc1IDI5LjA2IDM1LjI1IDM5bC0uMDUuNWgyLjI1bC4wNS0uNWMuNS0xMC4wNi0uODgtMTYuODUtMy4yNS0yMS4zNC0yLjM3LTQuNDktNS43OS02LjY0LTkuMTktNy4xNmwtLjUxLS4xeiIgZmlsbD0iI2VjZWNlYyIgc3Ryb2tlPSJub25lIi8+PC9nPjwvc3ZnPg==')}
+.br{background-image:url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NSIgaGVpZ2h0PSI0NSI+PGcgZmlsbC1ydWxlPSJldmVub2RkIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik05IDM5aDI3di0zSDl2M3ptMy41LTdsMS41LTIuNWgxN2wxLjUgMi41aC0yMHptLS41IDR2LTRoMjF2NEgxMnoiIHN0cm9rZS1saW5lY2FwPSJidXR0Ii8+PHBhdGggZD0iTTE0IDI5LjV2LTEzaDE3djEzSDE0eiIgc3Ryb2tlLWxpbmVjYXA9ImJ1dHQiIHN0cm9rZS1saW5lam9pbj0ibWl0ZXIiLz48cGF0aCBkPSJNMTQgMTYuNUwxMSAxNGgyM2wtMyAyLjVIMTR6TTExIDE0VjloNHYyaDVWOWg1djJoNVY5aDR2NUgxMXoiIHN0cm9rZS1saW5lY2FwPSJidXR0Ii8+PHBhdGggZD0iTTEyIDM1LjVoMjFtLTIwLTRoMTltLTE4LTJoMTdtLTE3LTEzaDE3TTExIDE0aDIzIiBmaWxsPSJub25lIiBzdHJva2U9IiNlY2VjZWMiIHN0cm9rZS13aWR0aD0iMSIgc3Ryb2tlLWxpbmVqb2luPSJtaXRlciIvPjwvZz48L3N2Zz4=')}
+.bq{background-image:url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NSIgaGVpZ2h0PSI0NSI+PGcgZmlsbC1ydWxlPSJldmVub2RkIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxnIHN0cm9rZT0ibm9uZSI+PGNpcmNsZSBjeD0iNiIgY3k9IjEyIiByPSIyLjc1Ii8+PGNpcmNsZSBjeD0iMTQiIGN5PSI5IiByPSIyLjc1Ii8+PGNpcmNsZSBjeD0iMjIuNSIgY3k9IjgiIHI9IjIuNzUiLz48Y2lyY2xlIGN4PSIzMSIgY3k9IjkiIHI9IjIuNzUiLz48Y2lyY2xlIGN4PSIzOSIgY3k9IjEyIiByPSIyLjc1Ii8+PC9nPjxwYXRoIGQ9Ik05IDI2YzguNS0xLjUgMjEtMS41IDI3IDBsMi41LTEyLjVMMzEgMjVsLS4zLTE0LjEtNS4yIDEzLjYtMy0xNC41LTMgMTQuNS01LjItMTMuNkwxNCAyNSA2LjUgMTMuNSA5IDI2eiIgc3Ryb2tlLWxpbmVjYXA9ImJ1dHQiLz48cGF0aCBkPSJNOSAyNmMwIDIgMS41IDIgMi41IDQgMSAxLjUgMSAxIC41IDMuNS0xLjUgMS0xLjUgMi41LTEuNSAyLjUtMS41IDEuNS41IDIuNS41IDIuNSA2LjUgMSAxNi41IDEgMjMgMCAwIDAgMS41LTEgMC0yLjUgMCAwIC41LTEuNS0xLTIuNS0uNS0yLjUtLjUtMiAuNS0zLjUgMS0yIDIuNS0yIDIuNS00LTguNS0xLjUtMTguNS0xLjUtMjcgMHoiIHN0cm9rZS1saW5lY2FwPSJidXR0Ii8+PHBhdGggZD0iTTExIDM4LjVhMzUgMzUgMSAwIDAgMjMgMCIgZmlsbD0ibm9uZSIgc3Ryb2tlLWxpbmVjYXA9ImJ1dHQiLz48cGF0aCBkPSJNMTEgMjlhMzUgMzUgMSAwIDEgMjMgMG0tMjEuNSAyLjVoMjBtLTIxIDNhMzUgMzUgMSAwIDAgMjIgMG0tMjMgM2EzNSAzNSAxIDAgMCAyNCAwIiBmaWxsPSJub25lIiBzdHJva2U9IiNlY2VjZWMiLz48L2c+PC9zdmc+')}
+.bk{background-image:url('data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0NSIgaGVpZ2h0PSI0NSI+PGcgZmlsbD0ibm9uZSIgZmlsbC1ydWxlPSJldmVub2RkIiBzdHJva2U9IiMwMDAiIHN0cm9rZS13aWR0aD0iMS41IiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0yMi41IDExLjYzVjYiIHN0cm9rZS1saW5lam9pbj0ibWl0ZXIiLz48cGF0aCBkPSJNMjIuNSAyNXM0LjUtNy41IDMtMTAuNWMwIDAtMS0yLjUtMy0yLjVzLTMgMi41LTMgMi41Yy0xLjUgMyAzIDEwLjUgMyAxMC41IiBmaWxsPSIjMDAwIiBzdHJva2UtbGluZWNhcD0iYnV0dCIgc3Ryb2tlLWxpbmVqb2luPSJtaXRlciIvPjxwYXRoIGQ9Ik0xMS41IDM3YzUuNSAzLjUgMTUuNSAzLjUgMjEgMHYtN3M5LTQuNSA2LTEwLjVjLTQtNi41LTEzLjUtMy41LTE2IDRWMjd2LTMuNWMtMy41LTcuNS0xMy0xMC41LTE2LTQtMyA2IDUgMTAgNSAxMFYzN3oiIGZpbGw9IiMwMDAiLz48cGF0aCBkPSJNMjAgOGg1IiBzdHJva2UtbGluZWpvaW49Im1pdGVyIi8+PHBhdGggZD0iTTMyIDI5LjVzOC41LTQgNi4wMy05LjY1QzM0LjE1IDE0IDI1IDE4IDIyLjUgMjQuNWwuMDEgMi4xLS4wMS0yLjFDMjAgMTggOS45MDYgMTQgNi45OTcgMTkuODVjLTIuNDk3IDUuNjUgNC44NTMgOSA0Ljg1MyA5IiBzdHJva2U9IiNlY2VjZWMiLz48cGF0aCBkPSJNMTEuNSAzMGM1LjUtMyAxNS41LTMgMjEgMG0tMjEgMy41YzUuNS0zIDE1LjUtMyAyMSAwbS0yMSAzLjVjNS41LTMgMTUuNS0zIDIxIDAiIHN0cm9rZT0iI2VjZWNlYyIvPjwvZz48L3N2Zz4=')}
+
+</style>
+<style id="cj-theme">
+/* Chess Journey design system, style A "Sala de análisis".
+   Source of truth: /mnt/project-files/shared/theme.css. shared/restyle.py inlines it into every tool
+   between the cj-theme markers and recolours each tool's own CSS to these tokens. */
+:root{color-scheme:dark;
+--cj-bg:#141815;--cj-panel:#1d221d;--cj-panel2:#29302a;--cj-line:#39413a;--cj-line2:#4a544b;
+--cj-ink:#e6dfd0;--cj-soft:#c9c4b6;--cj-mute:#aaaa9e;
+--cj-acc:#6eb4a4;--cj-acc-ink:#251b05;--cj-acc-soft:#6eb4a433;
+--cj-good:#6eb4a4;--cj-warn:#dacc87;--cj-bad:#d26f55;--cj-info:#6496ca;
+--cj-sq-l:#dfe4e8;--cj-sq-d:#7b8e9b;
+--cj-sans:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',sans-serif;
+--cj-mono:'IBM Plex Mono',ui-monospace,'Cascadia Mono',Consolas,monospace;
+--cj-r:6px;--cj-ease:cubic-bezier(.2,.7,.2,1)}
+[hidden]{display:none!important}
+html{-webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;text-rendering:optimizeLegibility;-webkit-tap-highlight-color:transparent}
+body{font-family:var(--cj-sans);font-feature-settings:"ss02"}
+:where(button,input,select,textarea){font-family:inherit}
+:where(h1,h2,h3){letter-spacing:-.015em}
+:where(code,kbd,samp,.mono,.san,.moves,.pgn,.fen){font-family:var(--cj-mono)}
+:where(button,a,input,select,textarea,summary,label){transition:background-color .16s var(--cj-ease),border-color .16s var(--cj-ease),color .16s var(--cj-ease),box-shadow .16s var(--cj-ease),opacity .16s var(--cj-ease),transform .09s var(--cj-ease),filter .16s var(--cj-ease)}
+:where(button:not(:disabled)):active{transform:translateY(1px)}
+:where(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),select,textarea){background-color:var(--cj-panel2);color:var(--cj-ink);border:1px solid var(--cj-line);border-radius:var(--cj-r)}
+:where(input,select,textarea):focus{border-color:var(--cj-acc);outline:none;box-shadow:0 0 0 3px var(--cj-acc-soft)}
+:focus-visible{outline:2px solid var(--cj-acc)!important;outline-offset:2px}
+input[type=checkbox],input[type=radio],input[type=range],progress{accent-color:var(--cj-acc)}
+::placeholder{color:var(--cj-mute);opacity:1}
+::selection{background:#6eb4a455;color:#fff}
+*{scrollbar-color:var(--cj-line2) transparent;scrollbar-width:thin}
+.cb-toast{font-family:var(--cj-sans)!important;background:#141815ee!important;color:var(--cj-ink)!important;border:1px solid var(--cj-line2)!important;border-radius:var(--cj-r)!important}
+.cb-hover{box-shadow:inset 0 0 0 3px #6eb4a4cc!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:0s!important;animation-duration:0s!important}}
+</style>
+<link rel="stylesheet" href="/local/v2.css?v=680ea463d6"><script defer src="/local/ink.js?v=a32ca9f3f0"></script><script defer src="/local/directory.js?v=91430d3653"></script><script defer src="/local/v2.js?v=155a98b2cc"></script><link rel="stylesheet" href="/local/desktop.css?v=0a48c56ae1">
+</head>
+<body data-studio="blunder">
+<header><div class="wrap"><h1 id="h1">Corregir jugadas</h1><span class="goal" id="goal"></span>
+<nav id="nav"><button data-v="drill" aria-current="true">Practicar</button><button data-v="prog">Progreso</button></nav></div></header>
+<main class="wrap">
+<section class="view" id="v-drill">
+ <div class="play">
+  <div><div class="bwrap" id="bwrap"><div id="board"></div><svg id="arrows" viewBox="0 0 8 8"></svg><div class="timer" id="timer" hidden></div></div></div>
+  <div class="side">
+   <div class="modes" id="modes" role="group" aria-label="Modo de práctica">
+    <button data-m="rep" aria-pressed="false">Errores repetidos</button>
+    <button data-m="find" aria-pressed="true">Mejor jugada</button>
+    <button data-m="safe" aria-pressed="false">¿Es segura?</button>
+    <button data-m="threat" aria-pressed="false">Amenaza</button>
+    <button data-m="c20" aria-pressed="false">20 sin errores</button>
+   </div>
+   <div class="card">
+    <p class="kicker" id="kick">Cargando tus posiciones…</p>
+    <h2 id="title">Encontrá la jugada que se te pasó</h2>
+    <div class="msg" id="msg"></div>
+    <ul class="facts" id="facts"></ul>
+    <p class="line" id="ctx"></p>
+    <div class="sess" id="sess" hidden></div>
+    <p class="line" id="solo" hidden></p>
+   </div>
+   <div class="big" id="safeBtns" hidden><button class="btn safe" id="bSafe">Segura</button><button class="btn unsafe" id="bUnsafe">Peligrosa</button></div>
+   <div class="card reveal" id="reveal" hidden></div>
+   <div class="row">
+    <button class="btn" id="bHint">Pista</button>
+    <button class="btn" id="bShow">Ver solución</button>
+    <button class="btn" id="bLine" hidden>Ver variante</button>
+    <button class="btn" id="bSkip" title="No volver a mostrar esta posición">Excluir posición</button>
+    <button class="btn pri" id="bNext">Otra posición</button>
+   </div>
+   <div class="card">
+    <details class="filt" id="filt"><summary>Filtros <span class="small" id="pool"></span></summary>
+    <div class="filters" style="margin-top:10px">
+     <label>Errores<select id="fJ"><option value="b">Errores graves</option><option value="bm" selected>Errores y errores graves</option><option value="bmi">Todos, con imprecisiones</option></select></label>
+     <label>Jugadas<select id="fMv"><option value="">Cualquier jugada</option><option value="1-10">Jugadas 1–10</option><option value="11-20">Jugadas 11–20</option><option value="1-20">Jugadas 1–20</option><option value="21-999">Después de la 20</option></select></label>
+     <label>Fase<select id="fPh"><option value="">Cualquiera</option><option value="opening">Apertura</option><option value="middlegame">Medio juego</option><option value="endgame">Final</option></select></label>
+     <label>Tipo de error<select id="fK"><option value="">Cualquiera</option><option value="allowed">Permitiste una táctica</option><option value="missed">Se te pasó una táctica</option><option value="quiet">Error posicional</option></select></label>
+     <label>Tema<select id="fT"><option value="">Cualquier tema</option></select></label>
+     <label>Tu color<select id="fSide"><option value="">Ambos colores</option><option value="white">Blancas</option><option value="black">Negras</option></select></label>
+     <label>Ritmo<select id="fSp"><option value="">Cualquiera</option><option value="rapid">Rápida</option><option value="classical">Clásica</option><option value="blitz">Blitz</option><option value="bullet">Bullet</option><option value="correspondence">Correspondencia</option></select></label>
+     <label>Evaluación previa<select id="fSit"><option value="">Cualquiera</option><option value="win">Ventaja (+1 o más)</option><option value="eq">Igualada</option><option value="lose">Desventaja (−1 o menos)</option></select></label>
+     <label>Origen<select id="fSrc"><option value="">Todos los orígenes</option><option value="local">Mis análisis · Maia y PGN</option><option value="lichess">Lichess</option><option value="chess.com">Chess.com</option></select></label>
+     <label>Etapa<select id="fEra"><option value="">Todas las partidas</option><option value="VIEJA">Antes de usar la app</option><option value="NEW">Desde que usás la app</option></select></label>
+     <label>Orden<select id="fOrd"><option value="mix">Primero falladas, luego nuevas</option><option value="rand">Al azar</option><option value="miss">Solo falladas</option></select></label>
+     <label>Reloj<select id="fClk"><option value="0">Sin reloj</option><option value="60">60 segundos</option><option value="30">30 segundos</option><option value="15">15 segundos</option></select></label>
+     <label>Meta diaria<select id="fGoal"><option>10</option><option selected>15</option><option>20</option><option>30</option></select></label>
+    </div></details>
+   </div>
+  </div>
+ </div>
+</section>
+<section class="view" id="v-prog" hidden><div id="progBox"></div></section>
+<details class="small"><summary>Cómo se corrige</summary><p class="small" id="foot">Posiciones de Lichess y Chess.com revisadas con Stockfish 16 y de los análisis locales de Maia y PGN. En el archivo se aceptan jugadas a unos 0,4 peones de la mejor o que mantienen una ventaja ganadora. En tus análisis locales se usan las alternativas guardadas por el motor. Las partidas analizadas en Lichess se revisan completas. En las demás se cubren las primeras 20 jugadas. Piezas de cburnett (CC BY-SA 3.0). Reglas de movimiento con chess.js (BSD).</p></details>
+</main>
+<script>/*
+ * Copyright (c) 2020, Jeff Hlywa (jhlywa@gmail.com)
+ * All rights reserved.
+ *
+ * Redistribution and use in source and binary forms, with or without
+ * modification, are permitted provided that the following conditions are met:
+ *
+ * 1. Redistributions of source code must retain the above copyright notice,
+ *    this list of conditions and the following disclaimer.
+ * 2. Redistributions in binary form must reproduce the above copyright notice,
+ *    this list of conditions and the following disclaimer in the documentation
+ *    and/or other materials provided with the distribution.
+ *
+ * THIS SOFTWARE IS PROVIDED BY THE COPYRIGHT HOLDERS AND CONTRIBUTORS "AS IS"
+ * AND ANY EXPRESS OR IMPLIED WARRANTIES, INCLUDING, BUT NOT LIMITED TO, THE
+ * IMPLIED WARRANTIES OF MERCHANTABILITY AND FITNESS FOR A PARTICULAR PURPOSE
+ * ARE DISCLAIMED. IN NO EVENT SHALL THE COPYRIGHT OWNER OR CONTRIBUTORS BE
+ * LIABLE FOR ANY DIRECT, INDIRECT, INCIDENTAL, SPECIAL, EXEMPLARY, OR
+ * CONSEQUENTIAL DAMAGES (INCLUDING, BUT NOT LIMITED TO, PROCUREMENT OF
+ * SUBSTITUTE GOODS OR SERVICES; LOSS OF USE, DATA, OR PROFITS; OR BUSINESS
+ * INTERRUPTION) HOWEVER CAUSED AND ON ANY THEORY OF LIABILITY, WHETHER IN
+ * CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE)
+ * ARISING IN ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE
+ * POSSIBILITY OF SUCH DAMAGE.
+ *
+ *----------------------------------------------------------------------------*/
+
+/* minified license below  */
+
+/* @license
+ * Copyright (c) 2018, Jeff Hlywa (jhlywa@gmail.com)
+ * Released under the BSD license
+ * https://github.com/jhlywa/chess.js/blob/master/LICENSE
+ */
+
+var Chess = function(fen) {
+  var BLACK = 'b'
+  var WHITE = 'w'
+
+  var EMPTY = -1
+
+  var PAWN = 'p'
+  var KNIGHT = 'n'
+  var BISHOP = 'b'
+  var ROOK = 'r'
+  var QUEEN = 'q'
+  var KING = 'k'
+
+  var SYMBOLS = 'pnbrqkPNBRQK'
+
+  var DEFAULT_POSITION =
+    'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1'
+
+  var POSSIBLE_RESULTS = ['1-0', '0-1', '1/2-1/2', '*']
+
+  var PAWN_OFFSETS = {
+    b: [16, 32, 17, 15],
+    w: [-16, -32, -17, -15]
+  }
+
+  var PIECE_OFFSETS = {
+    n: [-18, -33, -31, -14, 18, 33, 31, 14],
+    b: [-17, -15, 17, 15],
+    r: [-16, 1, 16, -1],
+    q: [-17, -16, -15, 1, 17, 16, 15, -1],
+    k: [-17, -16, -15, 1, 17, 16, 15, -1]
+  }
+
+  // prettier-ignore
+  var ATTACKS = [
+    20, 0, 0, 0, 0, 0, 0, 24,  0, 0, 0, 0, 0, 0,20, 0,
+     0,20, 0, 0, 0, 0, 0, 24,  0, 0, 0, 0, 0,20, 0, 0,
+     0, 0,20, 0, 0, 0, 0, 24,  0, 0, 0, 0,20, 0, 0, 0,
+     0, 0, 0,20, 0, 0, 0, 24,  0, 0, 0,20, 0, 0, 0, 0,
+     0, 0, 0, 0,20, 0, 0, 24,  0, 0,20, 0, 0, 0, 0, 0,
+     0, 0, 0, 0, 0,20, 2, 24,  2,20, 0, 0, 0, 0, 0, 0,
+     0, 0, 0, 0, 0, 2,53, 56, 53, 2, 0, 0, 0, 0, 0, 0,
+    24,24,24,24,24,24,56,  0, 56,24,24,24,24,24,24, 0,
+     0, 0, 0, 0, 0, 2,53, 56, 53, 2, 0, 0, 0, 0, 0, 0,
+     0, 0, 0, 0, 0,20, 2, 24,  2,20, 0, 0, 0, 0, 0, 0,
+     0, 0, 0, 0,20, 0, 0, 24,  0, 0,20, 0, 0, 0, 0, 0,
+     0, 0, 0,20, 0, 0, 0, 24,  0, 0, 0,20, 0, 0, 0, 0,
+     0, 0,20, 0, 0, 0, 0, 24,  0, 0, 0, 0,20, 0, 0, 0,
+     0,20, 0, 0, 0, 0, 0, 24,  0, 0, 0, 0, 0,20, 0, 0,
+    20, 0, 0, 0, 0, 0, 0, 24,  0, 0, 0, 0, 0, 0,20
+  ];
+
+  // prettier-ignore
+  var RAYS = [
+     17,  0,  0,  0,  0,  0,  0, 16,  0,  0,  0,  0,  0,  0, 15, 0,
+      0, 17,  0,  0,  0,  0,  0, 16,  0,  0,  0,  0,  0, 15,  0, 0,
+      0,  0, 17,  0,  0,  0,  0, 16,  0,  0,  0,  0, 15,  0,  0, 0,
+      0,  0,  0, 17,  0,  0,  0, 16,  0,  0,  0, 15,  0,  0,  0, 0,
+      0,  0,  0,  0, 17,  0,  0, 16,  0,  0, 15,  0,  0,  0,  0, 0,
+      0,  0,  0,  0,  0, 17,  0, 16,  0, 15,  0,  0,  0,  0,  0, 0,
+      0,  0,  0,  0,  0,  0, 17, 16, 15,  0,  0,  0,  0,  0,  0, 0,
+      1,  1,  1,  1,  1,  1,  1,  0, -1, -1,  -1,-1, -1, -1, -1, 0,
+      0,  0,  0,  0,  0,  0,-15,-16,-17,  0,  0,  0,  0,  0,  0, 0,
+      0,  0,  0,  0,  0,-15,  0,-16,  0,-17,  0,  0,  0,  0,  0, 0,
+      0,  0,  0,  0,-15,  0,  0,-16,  0,  0,-17,  0,  0,  0,  0, 0,
+      0,  0,  0,-15,  0,  0,  0,-16,  0,  0,  0,-17,  0,  0,  0, 0,
+      0,  0,-15,  0,  0,  0,  0,-16,  0,  0,  0,  0,-17,  0,  0, 0,
+      0,-15,  0,  0,  0,  0,  0,-16,  0,  0,  0,  0,  0,-17,  0, 0,
+    -15,  0,  0,  0,  0,  0,  0,-16,  0,  0,  0,  0,  0,  0,-17
+  ];
+
+  var SHIFTS = { p: 0, n: 1, b: 2, r: 3, q: 4, k: 5 }
+
+  var FLAGS = {
+    NORMAL: 'n',
+    CAPTURE: 'c',
+    BIG_PAWN: 'b',
+    EP_CAPTURE: 'e',
+    PROMOTION: 'p',
+    KSIDE_CASTLE: 'k',
+    QSIDE_CASTLE: 'q'
+  }
+
+  var BITS = {
+    NORMAL: 1,
+    CAPTURE: 2,
+    BIG_PAWN: 4,
+    EP_CAPTURE: 8,
+    PROMOTION: 16,
+    KSIDE_CASTLE: 32,
+    QSIDE_CASTLE: 64
+  }
+
+  var RANK_1 = 7
+  var RANK_2 = 6
+  var RANK_3 = 5
+  var RANK_4 = 4
+  var RANK_5 = 3
+  var RANK_6 = 2
+  var RANK_7 = 1
+  var RANK_8 = 0
+
+  // prettier-ignore
+  var SQUARES = {
+    a8:   0, b8:   1, c8:   2, d8:   3, e8:   4, f8:   5, g8:   6, h8:   7,
+    a7:  16, b7:  17, c7:  18, d7:  19, e7:  20, f7:  21, g7:  22, h7:  23,
+    a6:  32, b6:  33, c6:  34, d6:  35, e6:  36, f6:  37, g6:  38, h6:  39,
+    a5:  48, b5:  49, c5:  50, d5:  51, e5:  52, f5:  53, g5:  54, h5:  55,
+    a4:  64, b4:  65, c4:  66, d4:  67, e4:  68, f4:  69, g4:  70, h4:  71,
+    a3:  80, b3:  81, c3:  82, d3:  83, e3:  84, f3:  85, g3:  86, h3:  87,
+    a2:  96, b2:  97, c2:  98, d2:  99, e2: 100, f2: 101, g2: 102, h2: 103,
+    a1: 112, b1: 113, c1: 114, d1: 115, e1: 116, f1: 117, g1: 118, h1: 119
+  };
+
+  var ROOKS = {
+    w: [
+      { square: SQUARES.a1, flag: BITS.QSIDE_CASTLE },
+      { square: SQUARES.h1, flag: BITS.KSIDE_CASTLE }
+    ],
+    b: [
+      { square: SQUARES.a8, flag: BITS.QSIDE_CASTLE },
+      { square: SQUARES.h8, flag: BITS.KSIDE_CASTLE }
+    ]
+  }
+
+  var board = new Array(128)
+  var kings = { w: EMPTY, b: EMPTY }
+  var turn = WHITE
+  var castling = { w: 0, b: 0 }
+  var ep_square = EMPTY
+  var half_moves = 0
+  var move_number = 1
+  var history = []
+  var header = {}
+
+  /* if the user passes in a fen string, load it, else default to
+   * starting position
+   */
+  if (typeof fen === 'undefined') {
+    load(DEFAULT_POSITION)
+  } else {
+    load(fen)
+  }
+
+  function clear(keep_headers) {
+    if (typeof keep_headers === 'undefined') {
+      keep_headers = false
+    }
+
+    board = new Array(128)
+    kings = { w: EMPTY, b: EMPTY }
+    turn = WHITE
+    castling = { w: 0, b: 0 }
+    ep_square = EMPTY
+    half_moves = 0
+    move_number = 1
+    history = []
+    if (!keep_headers) header = {}
+    update_setup(generate_fen())
+  }
+
+  function reset() {
+    load(DEFAULT_POSITION)
+  }
+
+  function load(fen, keep_headers) {
+    if (typeof keep_headers === 'undefined') {
+      keep_headers = false
+    }
+
+    var tokens = fen.split(/\s+/)
+    var position = tokens[0]
+    var square = 0
+
+    if (!validate_fen(fen).valid) {
+      return false
+    }
+
+    clear(keep_headers)
+
+    for (var i = 0; i < position.length; i++) {
+      var piece = position.charAt(i)
+
+      if (piece === '/') {
+        square += 8
+      } else if (is_digit(piece)) {
+        square += parseInt(piece, 10)
+      } else {
+        var color = piece < 'a' ? WHITE : BLACK
+        put({ type: piece.toLowerCase(), color: color }, algebraic(square))
+        square++
+      }
+    }
+
+    turn = tokens[1]
+
+    if (tokens[2].indexOf('K') > -1) {
+      castling.w |= BITS.KSIDE_CASTLE
+    }
+    if (tokens[2].indexOf('Q') > -1) {
+      castling.w |= BITS.QSIDE_CASTLE
+    }
+    if (tokens[2].indexOf('k') > -1) {
+      castling.b |= BITS.KSIDE_CASTLE
+    }
+    if (tokens[2].indexOf('q') > -1) {
+      castling.b |= BITS.QSIDE_CASTLE
+    }
+
+    ep_square = tokens[3] === '-' ? EMPTY : SQUARES[tokens[3]]
+    half_moves = parseInt(tokens[4], 10)
+    move_number = parseInt(tokens[5], 10)
+
+    update_setup(generate_fen())
+
+    return true
+  }
+
+  /* TODO: this function is pretty much crap - it validates structure but
+   * completely ignores content (e.g. doesn't verify that each side has a king)
+   * ... we should rewrite this, and ditch the silly error_number field while
+   * we're at it
+   */
+  function validate_fen(fen) {
+    var errors = {
+      0: 'No errors.',
+      1: 'FEN string must contain six space-delimited fields.',
+      2: '6th field (move number) must be a positive integer.',
+      3: '5th field (half move counter) must be a non-negative integer.',
+      4: '4th field (en-passant square) is invalid.',
+      5: '3rd field (castling availability) is invalid.',
+      6: '2nd field (side to move) is invalid.',
+      7: "1st field (piece positions) does not contain 8 '/'-delimited rows.",
+      8: '1st field (piece positions) is invalid [consecutive numbers].',
+      9: '1st field (piece positions) is invalid [invalid piece].',
+      10: '1st field (piece positions) is invalid [row too large].',
+      11: 'Illegal en-passant square'
+    }
+
+    /* 1st criterion: 6 space-seperated fields? */
+    var tokens = fen.split(/\s+/)
+    if (tokens.length !== 6) {
+      return { valid: false, error_number: 1, error: errors[1] }
+    }
+
+    /* 2nd criterion: move number field is a integer value > 0? */
+    if (isNaN(tokens[5]) || parseInt(tokens[5], 10) <= 0) {
+      return { valid: false, error_number: 2, error: errors[2] }
+    }
+
+    /* 3rd criterion: half move counter is an integer >= 0? */
+    if (isNaN(tokens[4]) || parseInt(tokens[4], 10) < 0) {
+      return { valid: false, error_number: 3, error: errors[3] }
+    }
+
+    /* 4th criterion: 4th field is a valid e.p.-string? */
+    if (!/^(-|[abcdefgh][36])$/.test(tokens[3])) {
+      return { valid: false, error_number: 4, error: errors[4] }
+    }
+
+    /* 5th criterion: 3th field is a valid castle-string? */
+    if (!/^(KQ?k?q?|Qk?q?|kq?|q|-)$/.test(tokens[2])) {
+      return { valid: false, error_number: 5, error: errors[5] }
+    }
+
+    /* 6th criterion: 2nd field is "w" (white) or "b" (black)? */
+    if (!/^(w|b)$/.test(tokens[1])) {
+      return { valid: false, error_number: 6, error: errors[6] }
+    }
+
+    /* 7th criterion: 1st field contains 8 rows? */
+    var rows = tokens[0].split('/')
+    if (rows.length !== 8) {
+      return { valid: false, error_number: 7, error: errors[7] }
+    }
+
+    /* 8th criterion: every row is valid? */
+    for (var i = 0; i < rows.length; i++) {
+      /* check for right sum of fields AND not two numbers in succession */
+      var sum_fields = 0
+      var previous_was_number = false
+
+      for (var k = 0; k < rows[i].length; k++) {
+        if (!isNaN(rows[i][k])) {
+          if (previous_was_number) {
+            return { valid: false, error_number: 8, error: errors[8] }
+          }
+          sum_fields += parseInt(rows[i][k], 10)
+          previous_was_number = true
+        } else {
+          if (!/^[prnbqkPRNBQK]$/.test(rows[i][k])) {
+            return { valid: false, error_number: 9, error: errors[9] }
+          }
+          sum_fields += 1
+          previous_was_number = false
+        }
+      }
+      if (sum_fields !== 8) {
+        return { valid: false, error_number: 10, error: errors[10] }
+      }
+    }
+
+    if (
+      (tokens[3][1] == '3' && tokens[1] == 'w') ||
+      (tokens[3][1] == '6' && tokens[1] == 'b')
+    ) {
+      return { valid: false, error_number: 11, error: errors[11] }
+    }
+
+    /* everything's okay! */
+    return { valid: true, error_number: 0, error: errors[0] }
+  }
+
+  function generate_fen() {
+    var empty = 0
+    var fen = ''
+
+    for (var i = SQUARES.a8; i <= SQUARES.h1; i++) {
+      if (board[i] == null) {
+        empty++
+      } else {
+        if (empty > 0) {
+          fen += empty
+          empty = 0
+        }
+        var color = board[i].color
+        var piece = board[i].type
+
+        fen += color === WHITE ? piece.toUpperCase() : piece.toLowerCase()
+      }
+
+      if ((i + 1) & 0x88) {
+        if (empty > 0) {
+          fen += empty
+        }
+
+        if (i !== SQUARES.h1) {
+          fen += '/'
+        }
+
+        empty = 0
+        i += 8
+      }
+    }
+
+    var cflags = ''
+    if (castling[WHITE] & BITS.KSIDE_CASTLE) {
+      cflags += 'K'
+    }
+    if (castling[WHITE] & BITS.QSIDE_CASTLE) {
+      cflags += 'Q'
+    }
+    if (castling[BLACK] & BITS.KSIDE_CASTLE) {
+      cflags += 'k'
+    }
+    if (castling[BLACK] & BITS.QSIDE_CASTLE) {
+      cflags += 'q'
+    }
+
+    /* do we have an empty castling flag? */
+    cflags = cflags || '-'
+    var epflags = ep_square === EMPTY ? '-' : algebraic(ep_square)
+
+    return [fen, turn, cflags, epflags, half_moves, move_number].join(' ')
+  }
+
+  function set_header(args) {
+    for (var i = 0; i < args.length; i += 2) {
+      if (typeof args[i] === 'string' && typeof args[i + 1] === 'string') {
+        header[args[i]] = args[i + 1]
+      }
+    }
+    return header
+  }
+
+  /* called when the initial board setup is changed with put() or remove().
+   * modifies the SetUp and FEN properties of the header object.  if the FEN is
+   * equal to the default position, the SetUp and FEN are deleted
+   * the setup is only updated if history.length is zero, ie moves haven't been
+   * made.
+   */
+  function update_setup(fen) {
+    if (history.length > 0) return
+
+    if (fen !== DEFAULT_POSITION) {
+      header['SetUp'] = '1'
+      header['FEN'] = fen
+    } else {
+      delete header['SetUp']
+      delete header['FEN']
+    }
+  }
+
+  function get(square) {
+    var piece = board[SQUARES[square]]
+    return piece ? { type: piece.type, color: piece.color } : null
+  }
+
+  function put(piece, square) {
+    /* check for valid piece object */
+    if (!('type' in piece && 'color' in piece)) {
+      return false
+    }
+
+    /* check for piece */
+    if (SYMBOLS.indexOf(piece.type.toLowerCase()) === -1) {
+      return false
+    }
+
+    /* check for valid square */
+    if (!(square in SQUARES)) {
+      return false
+    }
+
+    var sq = SQUARES[square]
+
+    /* don't let the user place more than one king */
+    if (
+      piece.type == KING &&
+      !(kings[piece.color] == EMPTY || kings[piece.color] == sq)
+    ) {
+      return false
+    }
+
+    board[sq] = { type: piece.type, color: piece.color }
+    if (piece.type === KING) {
+      kings[piece.color] = sq
+    }
+
+    update_setup(generate_fen())
+
+    return true
+  }
+
+  function remove(square) {
+    var piece = get(square)
+    board[SQUARES[square]] = null
+    if (piece && piece.type === KING) {
+      kings[piece.color] = EMPTY
+    }
+
+    update_setup(generate_fen())
+
+    return piece
+  }
+
+  function build_move(board, from, to, flags, promotion) {
+    var move = {
+      color: turn,
+      from: from,
+      to: to,
+      flags: flags,
+      piece: board[from].type
+    }
+
+    if (promotion) {
+      move.flags |= BITS.PROMOTION
+      move.promotion = promotion
+    }
+
+    if (board[to]) {
+      move.captured = board[to].type
+    } else if (flags & BITS.EP_CAPTURE) {
+      move.captured = PAWN
+    }
+    return move
+  }
+
+  function generate_moves(options) {
+    function add_move(board, moves, from, to, flags) {
+      /* if pawn promotion */
+      if (
+        board[from].type === PAWN &&
+        (rank(to) === RANK_8 || rank(to) === RANK_1)
+      ) {
+        var pieces = [QUEEN, ROOK, BISHOP, KNIGHT]
+        for (var i = 0, len = pieces.length; i < len; i++) {
+          moves.push(build_move(board, from, to, flags, pieces[i]))
+        }
+      } else {
+        moves.push(build_move(board, from, to, flags))
+      }
+    }
+
+    var moves = []
+    var us = turn
+    var them = swap_color(us)
+    var second_rank = { b: RANK_7, w: RANK_2 }
+
+    var first_sq = SQUARES.a8
+    var last_sq = SQUARES.h1
+    var single_square = false
+
+    /* do we want legal moves? */
+    var legal =
+      typeof options !== 'undefined' && 'legal' in options
+        ? options.legal
+        : true
+
+    /* are we generating moves for a single square? */
+    if (typeof options !== 'undefined' && 'square' in options) {
+      if (options.square in SQUARES) {
+        first_sq = last_sq = SQUARES[options.square]
+        single_square = true
+      } else {
+        /* invalid square */
+        return []
+      }
+    }
+
+    for (var i = first_sq; i <= last_sq; i++) {
+      /* did we run off the end of the board */
+      if (i & 0x88) {
+        i += 7
+        continue
+      }
+
+      var piece = board[i]
+      if (piece == null || piece.color !== us) {
+        continue
+      }
+
+      if (piece.type === PAWN) {
+        /* single square, non-capturing */
+        var square = i + PAWN_OFFSETS[us][0]
+        if (board[square] == null) {
+          add_move(board, moves, i, square, BITS.NORMAL)
+
+          /* double square */
+          var square = i + PAWN_OFFSETS[us][1]
+          if (second_rank[us] === rank(i) && board[square] == null) {
+            add_move(board, moves, i, square, BITS.BIG_PAWN)
+          }
+        }
+
+        /* pawn captures */
+        for (j = 2; j < 4; j++) {
+          var square = i + PAWN_OFFSETS[us][j]
+          if (square & 0x88) continue
+
+          if (board[square] != null && board[square].color === them) {
+            add_move(board, moves, i, square, BITS.CAPTURE)
+          } else if (square === ep_square) {
+            add_move(board, moves, i, ep_square, BITS.EP_CAPTURE)
+          }
+        }
+      } else {
+        for (var j = 0, len = PIECE_OFFSETS[piece.type].length; j < len; j++) {
+          var offset = PIECE_OFFSETS[piece.type][j]
+          var square = i
+
+          while (true) {
+            square += offset
+            if (square & 0x88) break
+
+            if (board[square] == null) {
+              add_move(board, moves, i, square, BITS.NORMAL)
+            } else {
+              if (board[square].color === us) break
+              add_move(board, moves, i, square, BITS.CAPTURE)
+              break
+            }
+
+            /* break, if knight or king */
+            if (piece.type === 'n' || piece.type === 'k') break
+          }
+        }
+      }
+    }
+
+    /* check for castling if: a) we're generating all moves, or b) we're doing
+     * single square move generation on the king's square
+     */
+    if (!single_square || last_sq === kings[us]) {
+      /* king-side castling */
+      if (castling[us] & BITS.KSIDE_CASTLE) {
+        var castling_from = kings[us]
+        var castling_to = castling_from + 2
+
+        if (
+          board[castling_from + 1] == null &&
+          board[castling_to] == null &&
+          !attacked(them, kings[us]) &&
+          !attacked(them, castling_from + 1) &&
+          !attacked(them, castling_to)
+        ) {
+          add_move(board, moves, kings[us], castling_to, BITS.KSIDE_CASTLE)
+        }
+      }
+
+      /* queen-side castling */
+      if (castling[us] & BITS.QSIDE_CASTLE) {
+        var castling_from = kings[us]
+        var castling_to = castling_from - 2
+
+        if (
+          board[castling_from - 1] == null &&
+          board[castling_from - 2] == null &&
+          board[castling_from - 3] == null &&
+          !attacked(them, kings[us]) &&
+          !attacked(them, castling_from - 1) &&
+          !attacked(them, castling_to)
+        ) {
+          add_move(board, moves, kings[us], castling_to, BITS.QSIDE_CASTLE)
+        }
+      }
+    }
+
+    /* return all pseudo-legal moves (this includes moves that allow the king
+     * to be captured)
+     */
+    if (!legal) {
+      return moves
+    }
+
+    /* filter out illegal moves */
+    var legal_moves = []
+    for (var i = 0, len = moves.length; i < len; i++) {
+      make_move(moves[i])
+      if (!king_attacked(us)) {
+        legal_moves.push(moves[i])
+      }
+      undo_move()
+    }
+
+    return legal_moves
+  }
+
+  /* convert a move from 0x88 coordinates to Standard Algebraic Notation
+   * (SAN)
+   *
+   * @param {boolean} sloppy Use the sloppy SAN generator to work around over
+   * disambiguation bugs in Fritz and Chessbase.  See below:
+   *
+   * r1bqkbnr/ppp2ppp/2n5/1B1pP3/4P3/8/PPPP2PP/RNBQK1NR b KQkq - 2 4
+   * 4. ... Nge7 is overly disambiguated because the knight on c6 is pinned
+   * 4. ... Ne7 is technically the valid SAN
+   */
+  function move_to_san(move, sloppy) {
+    var output = ''
+
+    if (move.flags & BITS.KSIDE_CASTLE) {
+      output = 'O-O'
+    } else if (move.flags & BITS.QSIDE_CASTLE) {
+      output = 'O-O-O'
+    } else {
+      var disambiguator = get_disambiguator(move, sloppy)
+
+      if (move.piece !== PAWN) {
+        output += move.piece.toUpperCase() + disambiguator
+      }
+
+      if (move.flags & (BITS.CAPTURE | BITS.EP_CAPTURE)) {
+        if (move.piece === PAWN) {
+          output += algebraic(move.from)[0]
+        }
+        output += 'x'
+      }
+
+      output += algebraic(move.to)
+
+      if (move.flags & BITS.PROMOTION) {
+        output += '=' + move.promotion.toUpperCase()
+      }
+    }
+
+    make_move(move)
+    if (in_check()) {
+      if (in_checkmate()) {
+        output += '#'
+      } else {
+        output += '+'
+      }
+    }
+    undo_move()
+
+    return output
+  }
+
+  // parses all of the decorators out of a SAN string
+  function stripped_san(move) {
+    return move.replace(/=/, '').replace(/[+#]?[?!]*$/, '')
+  }
+
+  function attacked(color, square) {
+    for (var i = SQUARES.a8; i <= SQUARES.h1; i++) {
+      /* did we run off the end of the board */
+      if (i & 0x88) {
+        i += 7
+        continue
+      }
+
+      /* if empty square or wrong color */
+      if (board[i] == null || board[i].color !== color) continue
+
+      var piece = board[i]
+      var difference = i - square
+      var index = difference + 119
+
+      if (ATTACKS[index] & (1 << SHIFTS[piece.type])) {
+        if (piece.type === PAWN) {
+          if (difference > 0) {
+            if (piece.color === WHITE) return true
+          } else {
+            if (piece.color === BLACK) return true
+          }
+          continue
+        }
+
+        /* if the piece is a knight or a king */
+        if (piece.type === 'n' || piece.type === 'k') return true
+
+        var offset = RAYS[index]
+        var j = i + offset
+
+        var blocked = false
+        while (j !== square) {
+          if (board[j] != null) {
+            blocked = true
+            break
+          }
+          j += offset
+        }
+
+        if (!blocked) return true
+      }
+    }
+
+    return false
+  }
+
+  function king_attacked(color) {
+    return attacked(swap_color(color), kings[color])
+  }
+
+  function in_check() {
+    return king_attacked(turn)
+  }
+
+  function in_checkmate() {
+    return in_check() && generate_moves().length === 0
+  }
+
+  function in_stalemate() {
+    return !in_check() && generate_moves().length === 0
+  }
+
+  function insufficient_material() {
+    var pieces = {}
+    var bishops = []
+    var num_pieces = 0
+    var sq_color = 0
+
+    for (var i = SQUARES.a8; i <= SQUARES.h1; i++) {
+      sq_color = (sq_color + 1) % 2
+      if (i & 0x88) {
+        i += 7
+        continue
+      }
+
+      var piece = board[i]
+      if (piece) {
+        pieces[piece.type] = piece.type in pieces ? pieces[piece.type] + 1 : 1
+        if (piece.type === BISHOP) {
+          bishops.push(sq_color)
+        }
+        num_pieces++
+      }
+    }
+
+    /* k vs. k */
+    if (num_pieces === 2) {
+      return true
+    } else if (
+      /* k vs. kn .... or .... k vs. kb */
+      num_pieces === 3 &&
+      (pieces[BISHOP] === 1 || pieces[KNIGHT] === 1)
+    ) {
+      return true
+    } else if (num_pieces === pieces[BISHOP] + 2) {
+      /* kb vs. kb where any number of bishops are all on the same color */
+      var sum = 0
+      var len = bishops.length
+      for (var i = 0; i < len; i++) {
+        sum += bishops[i]
+      }
+      if (sum === 0 || sum === len) {
+        return true
+      }
+    }
+
+    return false
+  }
+
+  function in_threefold_repetition() {
+    /* TODO: while this function is fine for casual use, a better
+     * implementation would use a Zobrist key (instead of FEN). the
+     * Zobrist key would be maintained in the make_move/undo_move functions,
+     * avoiding the costly that we do below.
+     */
+    var moves = []
+    var positions = {}
+    var repetition = false
+
+    while (true) {
+      var move = undo_move()
+      if (!move) break
+      moves.push(move)
+    }
+
+    while (true) {
+      /* remove the last two fields in the FEN string, they're not needed
+       * when checking for draw by rep */
+      var fen = generate_fen()
+        .split(' ')
+        .slice(0, 4)
+        .join(' ')
+
+      /* has the position occurred three or move times */
+      positions[fen] = fen in positions ? positions[fen] + 1 : 1
+      if (positions[fen] >= 3) {
+        repetition = true
+      }
+
+      if (!moves.length) {
+        break
+      }
+      make_move(moves.pop())
+    }
+
+    return repetition
+  }
+
+  function push(move) {
+    history.push({
+      move: move,
+      kings: { b: kings.b, w: kings.w },
+      turn: turn,
+      castling: { b: castling.b, w: castling.w },
+      ep_square: ep_square,
+      half_moves: half_moves,
+      move_number: move_number
+    })
+  }
+
+  function make_move(move) {
+    var us = turn
+    var them = swap_color(us)
+    push(move)
+
+    board[move.to] = board[move.from]
+    board[move.from] = null
+
+    /* if ep capture, remove the captured pawn */
+    if (move.flags & BITS.EP_CAPTURE) {
+      if (turn === BLACK) {
+        board[move.to - 16] = null
+      } else {
+        board[move.to + 16] = null
+      }
+    }
+
+    /* if pawn promotion, replace with new piece */
+    if (move.flags & BITS.PROMOTION) {
+      board[move.to] = { type: move.promotion, color: us }
+    }
+
+    /* if we moved the king */
+    if (board[move.to].type === KING) {
+      kings[board[move.to].color] = move.to
+
+      /* if we castled, move the rook next to the king */
+      if (move.flags & BITS.KSIDE_CASTLE) {
+        var castling_to = move.to - 1
+        var castling_from = move.to + 1
+        board[castling_to] = board[castling_from]
+        board[castling_from] = null
+      } else if (move.flags & BITS.QSIDE_CASTLE) {
+        var castling_to = move.to + 1
+        var castling_from = move.to - 2
+        board[castling_to] = board[castling_from]
+        board[castling_from] = null
+      }
+
+      /* turn off castling */
+      castling[us] = ''
+    }
+
+    /* turn off castling if we move a rook */
+    if (castling[us]) {
+      for (var i = 0, len = ROOKS[us].length; i < len; i++) {
+        if (
+          move.from === ROOKS[us][i].square &&
+          castling[us] & ROOKS[us][i].flag
+        ) {
+          castling[us] ^= ROOKS[us][i].flag
+          break
+        }
+      }
+    }
+
+    /* turn off castling if we capture a rook */
+    if (castling[them]) {
+      for (var i = 0, len = ROOKS[them].length; i < len; i++) {
+        if (
+          move.to === ROOKS[them][i].square &&
+          castling[them] & ROOKS[them][i].flag
+        ) {
+          castling[them] ^= ROOKS[them][i].flag
+          break
+        }
+      }
+    }
+
+    /* if big pawn move, update the en passant square */
+    if (move.flags & BITS.BIG_PAWN) {
+      if (turn === 'b') {
+        ep_square = move.to - 16
+      } else {
+        ep_square = move.to + 16
+      }
+    } else {
+      ep_square = EMPTY
+    }
+
+    /* reset the 50 move counter if a pawn is moved or a piece is captured */
+    if (move.piece === PAWN) {
+      half_moves = 0
+    } else if (move.flags & (BITS.CAPTURE | BITS.EP_CAPTURE)) {
+      half_moves = 0
+    } else {
+      half_moves++
+    }
+
+    if (turn === BLACK) {
+      move_number++
+    }
+    turn = swap_color(turn)
+  }
+
+  function undo_move() {
+    var old = history.pop()
+    if (old == null) {
+      return null
+    }
+
+    var move = old.move
+    kings = old.kings
+    turn = old.turn
+    castling = old.castling
+    ep_square = old.ep_square
+    half_moves = old.half_moves
+    move_number = old.move_number
+
+    var us = turn
+    var them = swap_color(turn)
+
+    board[move.from] = board[move.to]
+    board[move.from].type = move.piece // to undo any promotions
+    board[move.to] = null
+
+    if (move.flags & BITS.CAPTURE) {
+      board[move.to] = { type: move.captured, color: them }
+    } else if (move.flags & BITS.EP_CAPTURE) {
+      var index
+      if (us === BLACK) {
+        index = move.to - 16
+      } else {
+        index = move.to + 16
+      }
+      board[index] = { type: PAWN, color: them }
+    }
+
+    if (move.flags & (BITS.KSIDE_CASTLE | BITS.QSIDE_CASTLE)) {
+      var castling_to, castling_from
+      if (move.flags & BITS.KSIDE_CASTLE) {
+        castling_to = move.to + 1
+        castling_from = move.to - 1
+      } else if (move.flags & BITS.QSIDE_CASTLE) {
+        castling_to = move.to - 2
+        castling_from = move.to + 1
+      }
+
+      board[castling_to] = board[castling_from]
+      board[castling_from] = null
+    }
+
+    return move
+  }
+
+  /* this function is used to uniquely identify ambiguous moves */
+  function get_disambiguator(move, sloppy) {
+    var moves = generate_moves({ legal: !sloppy })
+
+    var from = move.from
+    var to = move.to
+    var piece = move.piece
+
+    var ambiguities = 0
+    var same_rank = 0
+    var same_file = 0
+
+    for (var i = 0, len = moves.length; i < len; i++) {
+      var ambig_from = moves[i].from
+      var ambig_to = moves[i].to
+      var ambig_piece = moves[i].piece
+
+      /* if a move of the same piece type ends on the same to square, we'll
+       * need to add a disambiguator to the algebraic notation
+       */
+      if (piece === ambig_piece && from !== ambig_from && to === ambig_to) {
+        ambiguities++
+
+        if (rank(from) === rank(ambig_from)) {
+          same_rank++
+        }
+
+        if (file(from) === file(ambig_from)) {
+          same_file++
+        }
+      }
+    }
+
+    if (ambiguities > 0) {
+      /* if there exists a similar moving piece on the same rank and file as
+       * the move in question, use the square as the disambiguator
+       */
+      if (same_rank > 0 && same_file > 0) {
+        return algebraic(from)
+      } else if (same_file > 0) {
+        /* if the moving piece rests on the same file, use the rank symbol as the
+         * disambiguator
+         */
+        return algebraic(from).charAt(1)
+      } else {
+        /* else use the file symbol */
+        return algebraic(from).charAt(0)
+      }
+    }
+
+    return ''
+  }
+
+  function ascii() {
+    var s = '   +------------------------+\n'
+    for (var i = SQUARES.a8; i <= SQUARES.h1; i++) {
+      /* display the rank */
+      if (file(i) === 0) {
+        s += ' ' + '87654321'[rank(i)] + ' |'
+      }
+
+      /* empty piece */
+      if (board[i] == null) {
+        s += ' . '
+      } else {
+        var piece = board[i].type
+        var color = board[i].color
+        var symbol = color === WHITE ? piece.toUpperCase() : piece.toLowerCase()
+        s += ' ' + symbol + ' '
+      }
+
+      if ((i + 1) & 0x88) {
+        s += '|\n'
+        i += 8
+      }
+    }
+    s += '   +------------------------+\n'
+    s += '     a  b  c  d  e  f  g  h\n'
+
+    return s
+  }
+
+  // convert a move from Standard Algebraic Notation (SAN) to 0x88 coordinates
+  function move_from_san(move, sloppy) {
+    // strip off any move decorations: e.g Nf3+?!
+    var clean_move = stripped_san(move)
+
+    // if we're using the sloppy parser run a regex to grab piece, to, and from
+    // this should parse invalid SAN like: Pe2-e4, Rc1c4, Qf3xf7
+    if (sloppy) {
+      var matches = clean_move.match(
+        /([pnbrqkPNBRQK])?([a-h][1-8])x?-?([a-h][1-8])([qrbnQRBN])?/
+      )
+      if (matches) {
+        var piece = matches[1]
+        var from = matches[2]
+        var to = matches[3]
+        var promotion = matches[4]
+      }
+    }
+
+    var moves = generate_moves()
+    for (var i = 0, len = moves.length; i < len; i++) {
+      // try the strict parser first, then the sloppy parser if requested
+      // by the user
+      if (
+        clean_move === stripped_san(move_to_san(moves[i])) ||
+        (sloppy && clean_move === stripped_san(move_to_san(moves[i], true)))
+      ) {
+        return moves[i]
+      } else {
+        if (
+          matches &&
+          (!piece || piece.toLowerCase() == moves[i].piece) &&
+          SQUARES[from] == moves[i].from &&
+          SQUARES[to] == moves[i].to &&
+          (!promotion || promotion.toLowerCase() == moves[i].promotion)
+        ) {
+          return moves[i]
+        }
+      }
+    }
+
+    return null
+  }
+
+  /*****************************************************************************
+   * UTILITY FUNCTIONS
+   ****************************************************************************/
+  function rank(i) {
+    return i >> 4
+  }
+
+  function file(i) {
+    return i & 15
+  }
+
+  function algebraic(i) {
+    var f = file(i),
+      r = rank(i)
+    return 'abcdefgh'.substring(f, f + 1) + '87654321'.substring(r, r + 1)
+  }
+
+  function swap_color(c) {
+    return c === WHITE ? BLACK : WHITE
+  }
+
+  function is_digit(c) {
+    return '0123456789'.indexOf(c) !== -1
+  }
+
+  /* pretty = external move object */
+  function make_pretty(ugly_move) {
+    var move = clone(ugly_move)
+    move.san = move_to_san(move, false)
+    move.to = algebraic(move.to)
+    move.from = algebraic(move.from)
+
+    var flags = ''
+
+    for (var flag in BITS) {
+      if (BITS[flag] & move.flags) {
+        flags += FLAGS[flag]
+      }
+    }
+    move.flags = flags
+
+    return move
+  }
+
+  function clone(obj) {
+    var dupe = obj instanceof Array ? [] : {}
+
+    for (var property in obj) {
+      if (typeof property === 'object') {
+        dupe[property] = clone(obj[property])
+      } else {
+        dupe[property] = obj[property]
+      }
+    }
+
+    return dupe
+  }
+
+  function trim(str) {
+    return str.replace(/^\s+|\s+$/g, '')
+  }
+
+  /*****************************************************************************
+   * DEBUGGING UTILITIES
+   ****************************************************************************/
+  function perft(depth) {
+    var moves = generate_moves({ legal: false })
+    var nodes = 0
+    var color = turn
+
+    for (var i = 0, len = moves.length; i < len; i++) {
+      make_move(moves[i])
+      if (!king_attacked(color)) {
+        if (depth - 1 > 0) {
+          var child_nodes = perft(depth - 1)
+          nodes += child_nodes
+        } else {
+          nodes++
+        }
+      }
+      undo_move()
+    }
+
+    return nodes
+  }
+
+  return {
+    /***************************************************************************
+     * PUBLIC CONSTANTS (is there a better way to do this?)
+     **************************************************************************/
+    WHITE: WHITE,
+    BLACK: BLACK,
+    PAWN: PAWN,
+    KNIGHT: KNIGHT,
+    BISHOP: BISHOP,
+    ROOK: ROOK,
+    QUEEN: QUEEN,
+    KING: KING,
+    SQUARES: (function() {
+      /* from the ECMA-262 spec (section 12.6.4):
+       * "The mechanics of enumerating the properties ... is
+       * implementation dependent"
+       * so: for (var sq in SQUARES) { keys.push(sq); } might not be
+       * ordered correctly
+       */
+      var keys = []
+      for (var i = SQUARES.a8; i <= SQUARES.h1; i++) {
+        if (i & 0x88) {
+          i += 7
+          continue
+        }
+        keys.push(algebraic(i))
+      }
+      return keys
+    })(),
+    FLAGS: FLAGS,
+
+    /***************************************************************************
+     * PUBLIC API
+     **************************************************************************/
+    load: function(fen) {
+      return load(fen)
+    },
+
+    reset: function() {
+      return reset()
+    },
+
+    moves: function(options) {
+      /* The internal representation of a chess move is in 0x88 format, and
+       * not meant to be human-readable.  The code below converts the 0x88
+       * square coordinates to algebraic coordinates.  It also prunes an
+       * unnecessary move keys resulting from a verbose call.
+       */
+
+      var ugly_moves = generate_moves(options)
+      var moves = []
+
+      for (var i = 0, len = ugly_moves.length; i < len; i++) {
+        /* does the user want a full move object (most likely not), or just
+         * SAN
+         */
+        if (
+          typeof options !== 'undefined' &&
+          'verbose' in options &&
+          options.verbose
+        ) {
+          moves.push(make_pretty(ugly_moves[i]))
+        } else {
+          moves.push(move_to_san(ugly_moves[i], false))
+        }
+      }
+
+      return moves
+    },
+
+    in_check: function() {
+      return in_check()
+    },
+
+    in_checkmate: function() {
+      return in_checkmate()
+    },
+
+    in_stalemate: function() {
+      return in_stalemate()
+    },
+
+    in_draw: function() {
+      return (
+        half_moves >= 100 ||
+        in_stalemate() ||
+        insufficient_material() ||
+        in_threefold_repetition()
+      )
+    },
+
+    insufficient_material: function() {
+      return insufficient_material()
+    },
+
+    in_threefold_repetition: function() {
+      return in_threefold_repetition()
+    },
+
+    game_over: function() {
+      return (
+        half_moves >= 100 ||
+        in_checkmate() ||
+        in_stalemate() ||
+        insufficient_material() ||
+        in_threefold_repetition()
+      )
+    },
+
+    validate_fen: function(fen) {
+      return validate_fen(fen)
+    },
+
+    fen: function() {
+      return generate_fen()
+    },
+
+    board: function() {
+      var output = [],
+        row = []
+
+      for (var i = SQUARES.a8; i <= SQUARES.h1; i++) {
+        if (board[i] == null) {
+          row.push(null)
+        } else {
+          row.push({ type: board[i].type, color: board[i].color })
+        }
+        if ((i + 1) & 0x88) {
+          output.push(row)
+          row = []
+          i += 8
+        }
+      }
+
+      return output
+    },
+
+    pgn: function(options) {
+      /* using the specification from http://www.chessclub.com/help/PGN-spec
+       * example for html usage: .pgn({ max_width: 72, newline_char: "<br />" })
+       */
+      var newline =
+        typeof options === 'object' && typeof options.newline_char === 'string'
+          ? options.newline_char
+          : '\n'
+      var max_width =
+        typeof options === 'object' && typeof options.max_width === 'number'
+          ? options.max_width
+          : 0
+      var result = []
+      var header_exists = false
+
+      /* add the PGN header headerrmation */
+      for (var i in header) {
+        /* TODO: order of enumerated properties in header object is not
+         * guaranteed, see ECMA-262 spec (section 12.6.4)
+         */
+        result.push('[' + i + ' "' + header[i] + '"]' + newline)
+        header_exists = true
+      }
+
+      if (header_exists && history.length) {
+        result.push(newline)
+      }
+
+      /* pop all of history onto reversed_history */
+      var reversed_history = []
+      while (history.length > 0) {
+        reversed_history.push(undo_move())
+      }
+
+      var moves = []
+      var move_string = ''
+
+      /* build the list of moves.  a move_string looks like: "3. e3 e6" */
+      while (reversed_history.length > 0) {
+        var move = reversed_history.pop()
+
+        /* if the position started with black to move, start PGN with 1. ... */
+        if (!history.length && move.color === 'b') {
+          move_string = move_number + '. ...'
+        } else if (move.color === 'w') {
+          /* store the previous generated move_string if we have one */
+          if (move_string.length) {
+            moves.push(move_string)
+          }
+          move_string = move_number + '.'
+        }
+
+        move_string = move_string + ' ' + move_to_san(move, false)
+        make_move(move)
+      }
+
+      /* are there any other leftover moves? */
+      if (move_string.length) {
+        moves.push(move_string)
+      }
+
+      /* is there a result? */
+      if (typeof header.Result !== 'undefined') {
+        moves.push(header.Result)
+      }
+
+      /* history should be back to what is was before we started generating PGN,
+       * so join together moves
+       */
+      if (max_width === 0) {
+        return result.join('') + moves.join(' ')
+      }
+
+      /* wrap the PGN output at max_width */
+      var current_width = 0
+      for (var i = 0; i < moves.length; i++) {
+        /* if the current move will push past max_width */
+        if (current_width + moves[i].length > max_width && i !== 0) {
+          /* don't end the line with whitespace */
+          if (result[result.length - 1] === ' ') {
+            result.pop()
+          }
+
+          result.push(newline)
+          current_width = 0
+        } else if (i !== 0) {
+          result.push(' ')
+          current_width++
+        }
+        result.push(moves[i])
+        current_width += moves[i].length
+      }
+
+      return result.join('')
+    },
+
+    load_pgn: function(pgn, options) {
+      // allow the user to specify the sloppy move parser to work around over
+      // disambiguation bugs in Fritz and Chessbase
+      var sloppy =
+        typeof options !== 'undefined' && 'sloppy' in options
+          ? options.sloppy
+          : false
+
+      function mask(str) {
+        return str.replace(/\\/g, '\\')
+      }
+
+      function has_keys(object) {
+        for (var key in object) {
+          return true
+        }
+        return false
+      }
+
+      function parse_pgn_header(header, options) {
+        var newline_char =
+          typeof options === 'object' &&
+          typeof options.newline_char === 'string'
+            ? options.newline_char
+            : '\r?\n'
+        var header_obj = {}
+        var headers = header.split(new RegExp(mask(newline_char)))
+        var key = ''
+        var value = ''
+
+        for (var i = 0; i < headers.length; i++) {
+          key = headers[i].replace(/^\[([A-Z][A-Za-z]*)\s.*\]$/, '$1')
+          value = headers[i].replace(/^\[[A-Za-z]+\s"(.*)"\]$/, '$1')
+          if (trim(key).length > 0) {
+            header_obj[key] = value
+          }
+        }
+
+        return header_obj
+      }
+
+      var newline_char =
+        typeof options === 'object' && typeof options.newline_char === 'string'
+          ? options.newline_char
+          : '\r?\n'
+
+      // RegExp to split header. Takes advantage of the fact that header and movetext
+      // will always have a blank line between them (ie, two newline_char's).
+      // With default newline_char, will equal: /^(\[((?:\r?\n)|.)*\])(?:\r?\n){2}/
+      var header_regex = new RegExp(
+        '^(\\[((?:' +
+          mask(newline_char) +
+          ')|.)*\\])' +
+          '(?:' +
+          mask(newline_char) +
+          '){2}'
+      )
+
+      // If no header given, begin with moves.
+      var header_string = header_regex.test(pgn)
+        ? header_regex.exec(pgn)[1]
+        : ''
+
+      // Put the board in the starting position
+      reset()
+
+      /* parse PGN header */
+      var headers = parse_pgn_header(header_string, options)
+      for (var key in headers) {
+        set_header([key, headers[key]])
+      }
+
+      /* load the starting position indicated by [Setup '1'] and
+       * [FEN position] */
+      if (headers['SetUp'] === '1') {
+        if (!('FEN' in headers && load(headers['FEN'], true))) {
+          // second argument to load: don't clear the headers
+          return false
+        }
+      }
+
+      /* delete header to get the moves */
+      var ms = pgn
+        .replace(header_string, '')
+        .replace(new RegExp(mask(newline_char), 'g'), ' ')
+
+      /* delete comments */
+      ms = ms.replace(/(\{[^}]+\})+?/g, '')
+
+      /* delete recursive annotation variations */
+      var rav_regex = /(\([^\(\)]+\))+?/g
+      while (rav_regex.test(ms)) {
+        ms = ms.replace(rav_regex, '')
+      }
+
+      /* delete move numbers */
+      ms = ms.replace(/\d+\.(\.\.)?/g, '')
+
+      /* delete ... indicating black to move */
+      ms = ms.replace(/\.\.\./g, '')
+
+      /* delete numeric annotation glyphs */
+      ms = ms.replace(/\$\d+/g, '')
+
+      /* trim and get array of moves */
+      var moves = trim(ms).split(new RegExp(/\s+/))
+
+      /* delete empty entries */
+      moves = moves
+        .join(',')
+        .replace(/,,+/g, ',')
+        .split(',')
+      var move = ''
+
+      for (var half_move = 0; half_move < moves.length - 1; half_move++) {
+        move = move_from_san(moves[half_move], sloppy)
+
+        /* move not possible! (don't clear the board to examine to show the
+         * latest valid position)
+         */
+        if (move == null) {
+          return false
+        } else {
+          make_move(move)
+        }
+      }
+
+      /* examine last move */
+      move = moves[moves.length - 1]
+      if (POSSIBLE_RESULTS.indexOf(move) > -1) {
+        if (has_keys(header) && typeof header.Result === 'undefined') {
+          set_header(['Result', move])
+        }
+      } else {
+        move = move_from_san(move, sloppy)
+        if (move == null) {
+          return false
+        } else {
+          make_move(move)
+        }
+      }
+      return true
+    },
+
+    header: function() {
+      return set_header(arguments)
+    },
+
+    ascii: function() {
+      return ascii()
+    },
+
+    turn: function() {
+      return turn
+    },
+
+    move: function(move, options) {
+      /* The move function can be called with in the following parameters:
+       *
+       * .move('Nxb7')      <- where 'move' is a case-sensitive SAN string
+       *
+       * .move({ from: 'h7', <- where the 'move' is a move object (additional
+       *         to :'h8',      fields are ignored)
+       *         promotion: 'q',
+       *      })
+       */
+
+      // allow the user to specify the sloppy move parser to work around over
+      // disambiguation bugs in Fritz and Chessbase
+      var sloppy =
+        typeof options !== 'undefined' && 'sloppy' in options
+          ? options.sloppy
+          : false
+
+      var move_obj = null
+
+      if (typeof move === 'string') {
+        move_obj = move_from_san(move, sloppy)
+      } else if (typeof move === 'object') {
+        var moves = generate_moves()
+
+        /* convert the pretty move object to an ugly move object */
+        for (var i = 0, len = moves.length; i < len; i++) {
+          if (
+            move.from === algebraic(moves[i].from) &&
+            move.to === algebraic(moves[i].to) &&
+            (!('promotion' in moves[i]) ||
+              move.promotion === moves[i].promotion)
+          ) {
+            move_obj = moves[i]
+            break
+          }
+        }
+      }
+
+      /* failed to find move */
+      if (!move_obj) {
+        return null
+      }
+
+      /* need to make a copy of move because we can't generate SAN after the
+       * move is made
+       */
+      var pretty_move = make_pretty(move_obj)
+
+      make_move(move_obj)
+
+      return pretty_move
+    },
+
+    undo: function() {
+      var move = undo_move()
+      return move ? make_pretty(move) : null
+    },
+
+    clear: function() {
+      return clear()
+    },
+
+    put: function(piece, square) {
+      return put(piece, square)
+    },
+
+    get: function(square) {
+      return get(square)
+    },
+
+    remove: function(square) {
+      return remove(square)
+    },
+
+    perft: function(depth) {
+      return perft(depth)
+    },
+
+    square_color: function(square) {
+      if (square in SQUARES) {
+        var sq_0x88 = SQUARES[square]
+        return (rank(sq_0x88) + file(sq_0x88)) % 2 === 0 ? 'light' : 'dark'
+      }
+
+      return null
+    },
+
+    history: function(options) {
+      var reversed_history = []
+      var move_history = []
+      var verbose =
+        typeof options !== 'undefined' &&
+        'verbose' in options &&
+        options.verbose
+
+      while (history.length > 0) {
+        reversed_history.push(undo_move())
+      }
+
+      while (reversed_history.length > 0) {
+        var move = reversed_history.pop()
+        if (verbose) {
+          move_history.push(make_pretty(move))
+        } else {
+          move_history.push(move_to_san(move))
+        }
+        make_move(move)
+      }
+
+      return move_history
+    }
+  }
+}
+
+/* export Chess object if using node or any other CommonJS compatible
+ * environment */
+if (typeof exports !== 'undefined') exports.Chess = Chess
+/* export Chess object for any RequireJS compatible environment */
+if (typeof define !== 'undefined')
+  define(function() {
+    return Chess
+  })
+</script>
+<script data-tool="blunder-replay">/*cj-restyled*/
+/* Chess Journey sound effects. One shared module for every tool with a board.
+   Every sound is synthesized in the browser (Web Audio buffers built from sine partials): no audio files,
+   nothing copied from any site. Three sets to choose from in the speaker menu: Wood, Clean, Soft.
+   Use: <script src="sound.js?v=es4" data-tool="my-tool"><\/script>, then
+     ChessSound.move(m)      chess.js move object (or a SAN string): move, capture, check, castle or promotion
+     ChessSound.play(name)   'move' 'tap' 'capture' 'check' 'castle' 'promote' 'correct' 'wrong' 'lowtime' 'notify'
+                             'end' 'win' 'loss' 'draw' 'start'
+     ChessSound.end(result)  'win' | 'loss' | 'draw' (anything else plays a neutral game-end sound)
+   Volume and mute are saved per tool in localStorage (key snd:<tool>). A small speaker button sits in the
+   bottom-right corner; pass data-slot="#someId" to put it inside an element instead.
+   Source of truth: /mnt/project-files/shared/sound.js (copied into each tool folder by shared/sync_sound.sh). */
+(function () {
+  'use strict';
+  if (window.ChessSound) return;
+  const me = document.currentScript || {};
+  const ds = me.dataset || {};
+  const TOOL = ds.tool || (location.pathname.split('/').filter(Boolean).pop() || 'tool');
+  const KEY = 'snd:' + TOOL, SHARED = window.ChessJourney && window.ChessJourney.ajustes;
+  let cfg = { vol: 0.8, mute: false, set: 'wood' };
+  try { Object.assign(cfg, (SHARED && SHARED.get('sonido')) || JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { }
+  if (!/^(wood|clean|soft)$/.test(cfg.set)) cfg.set = 'wood';
+  const save = () => { if (SHARED) return SHARED.set('sonido', Object.assign({}, cfg)); try { localStorage.setItem(KEY, JSON.stringify(cfg)); } catch (e) { } };
+
+  let ctx = null, master = null;
+  function init() {
+    if (ctx) return ctx;
+    const AC = window.AudioContext || window.webkitAudioContext;
+    if (!AC) return null;
+    try { ctx = new AC(); } catch (e) { return null; }
+    master = ctx.createGain(); master.gain.value = cfg.vol;
+    master.connect(ctx.destination);
+    return ctx;
+  }
+  function unlock() { if (init() && ctx.state === 'suspended') ctx.resume().catch(() => { }); }
+  // The device takes a moment to open. The first sound waits for it, up to 1.2 s; later than that it is dropped, not played late.
+  function whenReady(fn) {
+    if (ctx.state === 'running') return fn();
+    const asked = performance.now();
+    ctx.resume().then(() => { if (performance.now() - asked < 1200) fn(); }).catch(() => { });
+  }
+  // Opened with the page, so it is ready for the first move if the browser allows sound here.
+  if (!cfg.mute) addEventListener('load', unlock);
+  ['pointerdown', 'keydown', 'touchstart'].forEach(ev => window.addEventListener(ev, unlock, { capture: true, passive: true }));
+
+  // ---- sound design: every sound is a short buffer, computed once, from decaying sine partials ----
+  // A partial is [frequency Hz, amplitude, decay seconds]; a hit is a set of partials plus a tiny click.
+  // No noise is used, so the sounds stay clean (no hiss), and each buffer is normalised to a set peak.
+  const SR = () => ctx.sampleRate;
+  function render(events, peak) {
+    // events: [{t, parts:[[f,a,d]], click, glide}] ; t in seconds
+    let len = 0; events.forEach(e => e.parts.forEach(p => { len = Math.max(len, e.t + p[2] * 7); }));
+    const n = Math.ceil((len + 0.01) * SR()), buf = ctx.createBuffer(1, n, SR()), d = buf.getChannelData(0);
+    for (const e of events) {
+      const i0 = Math.floor(e.t * SR());
+      for (const [f, a, dec] of e.parts) {
+        const m = Math.min(n - i0, Math.ceil(dec * 7 * SR())), w = 2 * Math.PI * f / SR(), g = e.glide || 0;
+        let ph = 0;
+        for (let i = 0; i < m; i++) {
+          const t = i / SR(), att = Math.min(1, i / (0.0012 * SR()));
+          ph += w * (1 + g * Math.exp(-t / 0.02));
+          d[i0 + i] += a * att * Math.exp(-t / dec) * Math.sin(ph);
+        }
+      }
+      if (e.click) { // a 2 ms raised-cosine tick for the contact
+        const m = Math.floor(0.002 * SR());
+        for (let i = 0; i < m && i0 + i < n; i++) d[i0 + i] += e.click * Math.sin(Math.PI * i / m) * Math.sin(2 * Math.PI * 3200 * i / SR());
+      }
+    }
+    let pk = 0; for (let i = 0; i < n; i++) pk = Math.max(pk, Math.abs(d[i]));
+    if (pk > 0) for (let i = 0; i < n; i++) d[i] *= peak / pk;
+    return buf;
+  }
+  const hit = (t, parts, click, k) => ({ t, parts: parts.map(([f, a, dd]) => [f * (k || 1), a, dd]), click });
+  const tone = (t, f, dec, a) => ({ t, parts: [[f, a || 1, dec], [f * 2, (a || 1) * 0.08, dec * 0.5]] });
+  const SETS = {
+    wood: { name: 'Madera', move: [[1180, 1, 0.016], [2060, 0.5, 0.011], [3300, 0.25, 0.007], [560, 0.45, 0.026]], click: 0.5 },
+    clean: { name: 'Nítido', move: [[1650, 1, 0.011], [3300, 0.12, 0.005]], click: 0.15 },
+    soft: { name: 'Suave', move: [[480, 1, 0.035], [910, 0.45, 0.022], [1520, 0.15, 0.012]], click: 0 }
+  };
+  function designs(set) {
+    const S = SETS[set] || SETS.wood, mv = S.move, c = S.click;
+    return {
+      move: [[hit(0, mv, c)], 0.55],
+      tap: [[hit(0, mv.slice(0, 2), c * 0.5, 1.15)], 0.28],
+      capture: [[hit(0, mv, c * 1.4, 1.12), hit(0.022, mv, c, 0.94)], 0.7],
+      castle: [[hit(0, mv, c), hit(0.1, mv, c, 0.9)], 0.55],
+      check: [[hit(0, mv, c), tone(0.03, 1568, 0.09, 0.5)], 0.55],
+      promote: [[hit(0, mv, c), tone(0.05, 1319, 0.06, 0.4), tone(0.12, 1760, 0.09, 0.4)], 0.55],
+      correct: [[tone(0, 1047, 0.07), tone(0.085, 1568, 0.12)], 0.4],
+      wrong: [[tone(0, 392, 0.06), tone(0.1, 311, 0.09)], 0.42],
+      lowtime: [[tone(0, 2093, 0.012), tone(0.14, 2093, 0.012)], 0.35],
+      notify: [[tone(0, 1319, 0.1)], 0.3],
+      start: [[tone(0, 784, 0.07), tone(0.08, 1175, 0.1)], 0.35],
+      win: [[tone(0, 784, 0.07), tone(0.09, 988, 0.07), tone(0.18, 1175, 0.07), tone(0.27, 1568, 0.18)], 0.42],
+      loss: [[tone(0, 587, 0.09), tone(0.13, 494, 0.09), tone(0.26, 392, 0.2)], 0.42],
+      draw: [[tone(0, 880, 0.1), tone(0.14, 880, 0.16)], 0.38],
+      end: [[tone(0, 784, 0.1), tone(0.12, 1175, 0.18)], 0.38]
+    };
+  }
+  let bufs = null, bufSet = null;
+  function getBuf(name) {
+    if (bufSet !== cfg.set) { bufs = {}; bufSet = cfg.set; }
+    if (!bufs[name]) { const D = designs(cfg.set)[name]; if (!D) return null; bufs[name] = render(D[0], D[1]); }
+    return bufs[name];
+  }
+  const MOVES = { move: 1, tap: 1, capture: 1, castle: 1, check: 1, promote: 1 };
+  const SOUNDS = Object.fromEntries(Object.keys(designs('wood')).map(k => [k, t => {
+    const b = getBuf(k); if (!b) return;
+    const src = ctx.createBufferSource(); src.buffer = b;
+    if (MOVES[k]) src.playbackRate.value = 0.97 + Math.random() * 0.06; // no two moves sound identical
+    src.connect(master); src.start(t);
+  }]));
+
+  const last = {};
+  function play(name) {
+    if (cfg.mute || cfg.vol <= 0 || !SOUNDS[name]) return;
+    if (!init()) return;
+    const now = performance.now();
+    if (last[name] && now - last[name] < 40) return; // no double hits
+    last[name] = now;
+    if (window.__chessSoundLog) window.__chessSoundLog.push(name); // test hook
+    whenReady(() => { try { SOUNDS[name](ctx.currentTime + 0.01); } catch (e) { } });
+  }
+  // chess.js move object (old or new API) or SAN string -> sound name
+  function kind(m) {
+    if (!m) return null;
+    const san = typeof m === 'string' ? m : (m.san || '');
+    const fl = typeof m === 'string' ? '' : (m.flags || '');
+    if (san.indexOf('#') >= 0 || san.indexOf('+') >= 0) return 'check';
+    if (/[kq]/.test(fl) || /^O-O/.test(san) || /^0-0/.test(san)) return 'castle';
+    if (fl.indexOf('p') >= 0 || (m && m.promotion) || /=[QRBN]/.test(san)) return 'promote';
+    if (/[ce]/.test(fl) || san.indexOf('x') >= 0 || (m && m.captured)) return 'capture';
+    return 'move';
+  }
+  function move(m) { const k = kind(m); if (k) play(k); return k; }
+  function end(result) { play(result === 'win' || result === 'loss' || result === 'draw' ? result : 'end'); }
+
+  // ---- settings control ----
+  const ICON_ON = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+  const ICON_OFF = '<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path fill="currentColor" d="M4 9h4l5-4v14l-5-4H4z"/><path d="M16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+  let btn, pop, rng, muteB;
+  function paint() {
+    if (!btn) return;
+    const off = cfg.mute || cfg.vol <= 0;
+    btn.innerHTML = off ? ICON_OFF : ICON_ON;
+    btn.setAttribute('aria-label', off ? 'Sonido apagado. Abrir ajustes' : 'Ajustes de sonido');
+    btn.title = off ? 'Sonido apagado' : 'Sonido ' + Math.round(cfg.vol * 100) + '%';
+    if (muteB) { muteB.textContent = cfg.mute ? 'Activar sonido' : 'Silenciar'; muteB.setAttribute('aria-pressed', String(cfg.mute)); }
+    if (rng) rng.value = Math.round(cfg.vol * 100);
+    if (pop) pop.querySelectorAll('[data-set]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.set === cfg.set)));
+    if (master) master.gain.value = cfg.vol;
+  }
+  function mount() {
+    if (btn || !document.body || document.querySelector('script[src*="/local/v2.js"]')) return;
+    const css = document.createElement('style');
+    css.textContent = '.cs-snd{position:fixed;right:12px;bottom:12px;z-index:9000;font:13px/1.3 system-ui,sans-serif}' +
+      '.cs-snd.in{position:relative;right:auto;bottom:auto;display:inline-block}' +
+      '.cs-snd>button{width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.18);background:rgba(15,18,21,.82);color:#e6dfd0;cursor:pointer;display:grid;place-items:center;padding:0;opacity:.75}' +
+      '.cs-snd>button:hover,.cs-snd>button:focus-visible{opacity:1;outline:2px solid #6eb4a4;outline-offset:1px}' +
+      '.cs-pop{position:absolute;right:0;bottom:42px;background:#141815;color:#e6dfd0;border:1px solid rgba(255,255,255,.15);border-radius:6px;padding:10px 12px;width:220px;box-shadow:0 8px 24px rgba(0,0,0,.45)}' +
+      '.cs-snd.in .cs-pop{bottom:auto;top:40px}' +
+      '.cs-pop b{display:block;margin-bottom:6px}.cs-pop input{width:100%;accent-color:#6eb4a4}' +
+      '.cs-pop .r{display:flex;gap:6px;margin-top:8px}.cs-pop .r button{flex:1;border-radius:6px;border:1px solid rgba(255,255,255,.2);background:#29302a;color:#e6dfd0;padding:5px 6px;cursor:pointer;font:inherit}' +
+      '.cs-pop .r button:hover{border-color:#6eb4a4}.cs-pop .st{margin:0 0 8px}.cs-pop .st button[aria-pressed=true]{background:#6eb4a4;border-color:#6eb4a4;color:#141815;font-weight:600}.cs-pop small{display:block;opacity:.65;margin-top:6px}';
+    document.head.appendChild(css);
+    const wrap = document.createElement('div'); wrap.className = 'cs-snd';
+    btn = document.createElement('button'); btn.type = 'button'; btn.setAttribute('aria-haspopup', 'true'); btn.setAttribute('aria-expanded', 'false');
+    pop = document.createElement('div'); pop.className = 'cs-pop'; pop.hidden = true;
+    pop.innerHTML = '<b>Sonido</b><div class="r st">' + Object.entries(SETS).map(([k, v]) => '<button type="button" data-set="' + k + '">' + v.name + '</button>').join('') + '</div>' +
+      '<label>Volume <input type="range" min="0" max="100" step="5"></label>' +
+      '<div class="r"><button type="button" data-a="mute"></button><button type="button" data-a="test">Probar</button></div>';
+    rng = pop.querySelector('input'); muteB = pop.querySelector('[data-a=mute]');
+    pop.querySelectorAll('[data-set]').forEach(b => b.addEventListener('click', () => { cfg.set = b.dataset.set; cfg.mute = false; save(); paint(); ['move', 'capture', 'check'].forEach((n, i) => setTimeout(() => play(n), i * 380)); }));
+    rng.addEventListener('input', () => { cfg.vol = rng.value / 100; if (cfg.vol > 0) cfg.mute = false; save(); paint(); });
+    rng.addEventListener('change', () => play('move'));
+    muteB.addEventListener('click', () => { cfg.mute = !cfg.mute; if (!cfg.mute && cfg.vol <= 0) cfg.vol = 0.5; save(); paint(); if (!cfg.mute) play('notify'); });
+    pop.querySelector('[data-a=test]').addEventListener('click', () => {
+      ['move', 'capture', 'check', 'castle', 'correct', 'wrong'].forEach((n, i) => setTimeout(() => play(n), i * 420));
+    });
+    btn.addEventListener('click', e => { e.stopPropagation(); pop.hidden = !pop.hidden; btn.setAttribute('aria-expanded', String(!pop.hidden)); });
+    document.addEventListener('click', e => { if (!pop.hidden && !wrap.contains(e.target)) { pop.hidden = true; btn.setAttribute('aria-expanded', 'false'); } });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && !pop.hidden) { pop.hidden = true; btn.setAttribute('aria-expanded', 'false'); btn.focus(); } });
+    wrap.appendChild(pop); wrap.appendChild(btn);
+    const slot = ds.slot && document.querySelector(ds.slot);
+    if (slot) { wrap.classList.add('in'); slot.appendChild(wrap); } else document.body.appendChild(wrap);
+    paint();
+  }
+  if (ds.ui !== 'off') { if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', mount); else mount(); }
+
+  window.ChessSound = {
+    play, move, end, kind, mount,
+    get volume() { return cfg.vol; }, set volume(v) { cfg.vol = Math.max(0, Math.min(1, +v || 0)); save(); paint(); },
+    get muted() { return cfg.mute; }, set muted(v) { cfg.mute = !!v; save(); paint(); },
+    names: Object.keys(SOUNDS), sets: Object.keys(SETS), setNames: Object.values(SETS).map(s => s.name),
+    get set() { return cfg.set; }, set set(v) { if (SETS[v]) { cfg.set = v; save(); paint(); } }
+  };
+})();
+</script>
+<script>/* Chess Journey shared board layer (board.js). One approach for every board tool.
+ *
+ * CB.patch(boardEl, html)
+ *   Use instead of `boardEl.innerHTML = html`. The tool keeps building its 64 squares as HTML; patch updates
+ *   the squares that already exist (classes, labels, dots, coordinates) and keeps piece elements that did
+ *   not change, so a click or drag that is in progress is never thrown away by a redraw. Pieces that moved
+ *   slide from their old square, captured pieces fade out. A piece the user just dropped does not slide.
+ *
+ * CB.input(boardEl, {tap, canDrag, drop, blocked, isSel})
+ *   Pointer input for mouse, pen and touch, attached once to the board element (which is never replaced).
+ *   tap(square)        called on pointer down (instant, no waiting for the click event), and for keyboard.
+ *   canDrag(square)    true if the piece on that square may be picked up now.
+ *   drop(from, to)     called when a dragged piece is released on another square. Default: tap(to).
+ *   blocked()          null, or a short message saying why the board does not take moves right now.
+ *                      The message is shown at once over the board, so a click never feels lost.
+ *   isSel(square)      true if that square is currently selected. Default: the square has class "sel".
+ *
+ * CB.history(boardEl, {line, show, keys, after})
+ *   Step back through the moves that led to the position: Left / Right arrow keys, Home / End, and on-screen
+ *   buttons (for touch). line() returns (or resolves to) {start: fen, sans: [...]}: the moves from `start` up to
+ *   the live position, or null. show(fen, last) draws that position (fen null = back to the live position).
+ *   While an earlier position is shown the board takes no moves: a tap returns to the live position.
+ *   keys(cmd) (optional; cmd is back|fwd|first|live) returns false when the tool wants that key for something else now.
+ *   after (optional) is the element the button bar goes after (default: the board's parent).
+ *
+ * CB.toast(boardEl, text)  shows a short message over the board.
+ * window.__cbLog (array) collects input-to-paint latencies in ms when set by a test.
+ */
+(function () {
+  if (window.CB) return;
+  const reduce = () => window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const MOVE_MS = 170, FADE_MS = 160;
+  const css = `
+.cb-anim{will-change:transform;z-index:20!important;transition:transform ${MOVE_MS}ms cubic-bezier(.25,.8,.35,1)!important}
+.cb-drag{z-index:60!important;transition:none!important;cursor:grabbing!important;filter:drop-shadow(0 8px 6px rgba(0,0,0,.45))!important;pointer-events:none!important}
+.cb-lift{opacity:.3!important;transition:none!important}
+.cb-ghost{position:fixed!important;margin:0!important;pointer-events:none!important;z-index:2147483000!important;will-change:transform;cursor:grabbing}
+.cb-ghost.cb-back{transition:transform ${MOVE_MS}ms cubic-bezier(.25,.8,.35,1)!important}
+.cb-fade{position:absolute!important;pointer-events:none!important;z-index:15!important;transition:opacity ${FADE_MS}ms ease-out,transform ${FADE_MS}ms ease-out!important}
+.cb-board{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+.cb-board [data-s]{-webkit-tap-highlight-color:transparent}
+.cb-hover{box-shadow:inset 0 0 0 4px rgba(255,255,255,.55)!important}
+.cb-toast{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.96);z-index:80;max-width:82%;padding:10px 16px;border-radius:10px;
+ background:rgba(20,14,10,.92);color:#fff;font:600 15px/1.35 system-ui,sans-serif;text-align:center;pointer-events:none;opacity:0;
+ transition:opacity .12s ease-out,transform .12s ease-out;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.cb-past{filter:saturate(.55) brightness(.92)}
+.cb-hbar{display:flex;align-items:center;gap:6px;margin:8px 0 0;flex-wrap:wrap}
+.cb-hbar button{min-width:44px;min-height:38px;padding:4px 10px;border-radius:8px;border:1px solid rgba(127,127,127,.45);background:rgba(127,127,127,.12);color:inherit;font:600 15px/1 system-ui,sans-serif;cursor:pointer}
+.cb-hbar button:disabled{opacity:.35;cursor:default}
+.cb-hbar button.cb-live{min-width:0}
+.cb-hbar .cb-hlab{font:500 13px/1.3 system-ui,sans-serif;opacity:.8;margin-left:4px}
+.cb-hbar.on .cb-hlab{opacity:1;font-weight:700}
+.cb-toast.on{opacity:1;transform:translate(-50%,-50%) scale(1)}
+@keyframes cb-shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.cb-shake{animation:cb-shake .18s ease-in-out}
+@media (prefers-reduced-motion: reduce){.cb-anim,.cb-fade{transition:none!important}.cb-shake{animation:none}}`;
+  const st = document.createElement('style'); st.textContent = css; (document.head || document.documentElement).appendChild(st);
+
+  const PIECE = '.pc:not(.cb-fade), svg:not(.cb-fade), .piece:not(.cb-fade)';
+  const pieceOf = sq => { for (const c of sq.children) if (c.matches(PIECE)) return c; return null; };
+  // a piece's identity is fixed when it first appears, before animation classes or styles are added
+  const rawKey = el => el.outerHTML.replace(/\s*cb-[a-z]+/g, '');
+  const keyOf = el => el ? (el.__cbk || (el.__cbk = rawKey(el))) : '';
+  const stamp = root => root.querySelectorAll('[data-s]').forEach(q => { const p = pieceOf(q); if (p) keyOf(p); });
+  const squares = b => b.querySelectorAll('[data-s]');
+  const state = new WeakMap(); // board -> {skip:{from,to}, drag}
+  const S = b => { let s = state.get(b); if (!s) { s = {}; state.set(b, s); } return s; };
+
+  function syncAttrs(o, n) {
+    for (const a of [...o.attributes]) if (!n.hasAttribute(a.name)) o.removeAttribute(a.name);
+    for (const a of n.attributes) if (o.getAttribute(a.name) !== a.value) o.setAttribute(a.name, a.value);
+  }
+
+  function patch(board, html) {
+    const t0 = performance.now();
+    const tpl = document.createElement('template'); tpl.innerHTML = html; stamp(tpl.content);
+    const nsq = [...tpl.content.querySelectorAll('[data-s]')];
+    let osq = [...squares(board)];
+    // first draw, or the structure changed: plain replace
+    if (osq.length !== nsq.length || !osq.length || [...board.children].length !== tpl.content.children.length) {
+      stamp(tpl.content); board.replaceChildren(tpl.content); board.classList.add('cb-board'); return;
+    }
+    const flipped = osq[0].dataset.s !== nsq[0].getAttribute('data-s');
+    const before = {}, rects = {};
+    if (!flipped) osq.forEach(o => { const p = pieceOf(o); if (p) before[o.dataset.s] = { el: p, key: keyOf(p) }; });
+    const sk = S(board).skip; S(board).skip = null;
+    const added = [], removed = [];
+    osq.forEach((o, i) => {
+      const n = nsq[i], s = n.getAttribute('data-s');
+      if (!flipped) rects[s] = o.getBoundingClientRect();
+      syncAttrs(o, n);
+      const op = pieceOf(o), np = pieceOf(n);
+      // non-piece children (coordinates, dots, marks): replace when different
+      const oRest = [...o.childNodes].filter(c => c !== op && !(c.classList && c.classList.contains('cb-fade')));
+      const nRest = [...n.childNodes].filter(c => c !== np);
+      const oh = oRest.map(c => c.outerHTML || c.textContent).join(''), nh = nRest.map(c => c.outerHTML || c.textContent).join('');
+      if (oh !== nh) { oRest.forEach(c => c.remove()); nRest.forEach(c => o.insertBefore(c, op && op.parentNode === o ? op : null)); }
+      if (keyOf(op) !== keyOf(np)) {
+        if (op) { removed.push({ s, el: op, key: keyOf(op) }); op.remove(); }
+        if (np) { o.appendChild(np); added.push({ s, el: np, key: keyOf(np) }); }
+      } else if (op && op.classList.contains('cb-drag')) { // refused drop: slide back home
+        op.classList.remove('cb-drag'); op.classList.add('cb-anim'); op.getBoundingClientRect(); op.style.removeProperty('transform');
+        setTimeout(() => op.classList.remove('cb-anim'), MOVE_MS + 80);
+      }
+    });
+    if (flipped || reduce() || added.length > 4 || removed.length > 5) { log(t0); return; }
+    // match each new piece to a removed piece of the same kind (nearest), then slide it
+    const pairs = [];
+    for (const a of added) {
+      let best = null, bd = 1e9;
+      for (const r of removed) if (!r.used && r.key === a.key) {
+        const ra = rects[a.s], rr = rects[r.s]; const d = Math.hypot(ra.left - rr.left, ra.top - rr.top);
+        if (d < bd) { bd = d; best = r; }
+      }
+      if (best) { best.used = true; pairs.push([best, a]); }
+    }
+    for (const [r, a] of pairs) {
+      if (sk && sk.from === r.s && sk.to === a.s) continue; // dropped by hand: already there
+      const ra = rects[a.s], rr = rects[r.s];
+      const dx = rr.left - ra.left, dy = rr.top - ra.top;
+      a.el.style.transition = 'none'; a.el.style.transform = `translate(${dx}px,${dy}px)`;
+      a.el.getBoundingClientRect();
+      a.el.style.removeProperty('transition'); a.el.classList.add('cb-anim'); a.el.style.removeProperty('transform');
+      const done = () => { a.el.classList.remove('cb-anim'); a.el.removeEventListener('transitionend', done); };
+      a.el.addEventListener('transitionend', done); setTimeout(done, MOVE_MS + 80);
+    }
+    // captured pieces (removed and not matched) fade out where they stood
+    for (const r of removed) if (!r.used) {
+      const sqEl = board.querySelector(`[data-s="${r.s}"]`); if (!sqEl) continue;
+      const g = r.el; g.classList.remove('cb-drag', 'cb-anim', 'cb-lift'); g.style.transform = ''; g.classList.add('cb-fade');
+      sqEl.insertBefore(g, sqEl.firstChild);
+      requestAnimationFrame(() => { g.style.opacity = '0'; g.style.transform = 'scale(.85)'; });
+      setTimeout(() => g.remove(), FADE_MS + 60);
+    }
+    log(t0);
+  }
+  function log(t0) {
+    if (!window.__cbLog) return;
+    const p = window.__cbPending; window.__cbPending = null;
+    if (p) requestAnimationFrame(() => setTimeout(() => window.__cbLog.push({ input: Math.round(performance.now() - p), patch: Math.round(performance.now() - t0) }), 0));
+  }
+
+  function toast(board, text) {
+    let host = board.parentElement || board;
+    if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
+    let el = host.querySelector(':scope > .cb-toast');
+    if (!el) { el = document.createElement('div'); el.className = 'cb-toast'; el.setAttribute('role', 'status'); el.setAttribute('aria-live', 'polite'); host.appendChild(el); }
+    el.textContent = text; el.classList.add('on');
+    board.classList.remove('cb-shake'); void board.offsetWidth; board.classList.add('cb-shake');
+    clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('on'), 1600);
+  }
+
+  // The dragged piece is drawn as a copy fixed to the window, outside the board, so it is never clipped
+  // by overflow, hidden under later squares, or lost when the tool redraws the board during the drag.
+  const SKIP = /^(transform|transition|animation|opacity|visibility|will-change|position|inset|top|left|right|bottom|margin|z-index|pointer-events|cursor|filter|translate|scale|rotate|contain|content-visibility)/;
+  function makeGhost(pc) {
+    const r = pc.getBoundingClientRect(), cs = getComputedStyle(pc), g = pc.cloneNode(true);
+    for (let i = 0; i < cs.length; i++) { const k = cs[i]; if (!SKIP.test(k)) g.style.setProperty(k, cs.getPropertyValue(k)); }
+    g.classList.remove('cb-anim', 'cb-drag', 'cb-lift', 'cb-fade'); g.classList.add('cb-ghost');
+    g.removeAttribute('id'); g.setAttribute('aria-hidden', 'true');
+    Object.assign(g.style, { left: r.left + 'px', top: r.top + 'px', right: 'auto', bottom: 'auto', width: r.width + 'px', height: r.height + 'px',
+      boxSizing: 'border-box', opacity: '1', visibility: 'visible', transition: 'none', filter: 'drop-shadow(0 10px 8px rgba(0,0,0,.45))' });
+    document.body.appendChild(g);
+    return { el: g, cx: r.left + r.width / 2, cy: r.top + r.height / 2 };
+  }
+  function input(board, o) {
+    board.classList.add('cb-board');
+    const isSel = o.isSel || (s => { const e = board.querySelector(`[data-s="${s}"]`); return !!(e && e.classList.contains('sel')); });
+    const drop = o.drop || ((f, t) => o.tap(t));
+    const at = (x, y) => {
+      const els = document.elementsFromPoint ? document.elementsFromPoint(x, y) : [document.elementFromPoint(x, y)];
+      for (const e of els) { if (!e || !board.contains(e)) continue; const q = e.closest('[data-s]'); if (q && board.contains(q)) return q.dataset.s; }
+      return null;
+    };
+    let d = null, hover = null;
+    const setHover = s => { if (hover === s) return; if (hover) { const e = board.querySelector(`[data-s="${hover}"]`); if (e) e.classList.remove('cb-hover'); } hover = s; if (s) { const e = board.querySelector(`[data-s="${s}"]`); if (e) e.classList.add('cb-hover'); } };
+    board.addEventListener('pointerdown', e => {
+      if (e.button > 0) return;
+      const sqEl = e.target.closest('[data-s]'); if (!sqEl || !board.contains(sqEl)) return;
+      const s = sqEl.dataset.s;
+      if (window.__cbLog) window.__cbPending = performance.now();
+      const H = S(board).hist;
+      if (H && H.idx !== null) { e.preventDefault(); H.exit(); toast(board, 'Volver a la posición actual.'); return; }
+      const why = o.blocked && o.blocked();
+      if (why) { toast(board, why); return; }
+      e.preventDefault();
+      const wasSel = isSel(s);
+      const can = o.canDrag ? o.canDrag(s) : false;
+      if (!(can && wasSel)) o.tap(s);
+      // the tap may have redrawn the board, find the piece again
+      const now = board.querySelector(`[data-s="${s}"]`), pc = now && pieceOf(now);
+      if (can && pc && (o.canDrag ? o.canDrag(s) : false)) {
+        const r = now.getBoundingClientRect();
+        d = { s, pc, x: e.clientX, y: e.clientY, cx: r.left + r.width / 2, cy: r.top + r.height / 2, moved: false, wasSel, id: e.pointerId };
+        try { board.setPointerCapture(e.pointerId); } catch (_) { }
+      }
+    });
+    board.addEventListener('pointermove', e => {
+      if (!d || e.pointerId !== d.id) return;
+      if (!d.moved && Math.hypot(e.clientX - d.x, e.clientY - d.y) < 5) return;
+      if (!d.pc.isConnected) { const q = board.querySelector(`[data-s="${d.s}"]`), p = q && pieceOf(q); if (p) d.pc = p; else if (!d.gh) { d = null; return; } }
+      if (!d.gh) { d.pc.classList.remove('cb-anim'); d.pc.style.removeProperty('transform'); d.gh = makeGhost(d.pc); }
+      d.moved = true; if (d.pc.isConnected) d.pc.classList.add('cb-lift');
+      d.gh.el.style.transform = `translate(${e.clientX - d.gh.cx}px,${e.clientY - d.gh.cy}px) scale(1.08)`;
+      setHover(at(e.clientX, e.clientY));
+    });
+    const end = (e, cancel) => {
+      if (!d || (e && e.pointerId !== d.id)) return;
+      const g = d; d = null; setHover(null);
+      if (window.__cbLog) window.__cbPending = performance.now();
+      if (!g.moved) { if (g.wasSel && !cancel) o.tap(g.s); return; }
+      const to = cancel ? null : at(e.clientX, e.clientY);
+      if (to && to !== g.s) { S(board).skip = { from: g.s, to }; if (!g.wasSel || isSel(g.s) || true) drop(g.s, to); }
+      // not moved by the tool (illegal, refused, or still waiting): slide back home
+      const home = board.querySelector(`[data-s="${g.s}"]`), pc = home && pieceOf(home);
+      const stayed = pc && keyOf(pc) === keyOf(g.pc) && (pc === g.pc || !to);
+      board.querySelectorAll('.cb-lift').forEach(x => { if (x !== pc || !stayed) x.classList.remove('cb-lift'); });
+      const gh = g.gh;
+      if (!stayed) { if (gh) gh.el.remove(); return; }
+      S(board).skip = null;
+      if (!gh || reduce()) { if (gh) gh.el.remove(); pc.classList.remove('cb-lift'); return; }
+      // not moved by the tool (illegal, refused, or still waiting): the copy slides back home
+      const r = pc.getBoundingClientRect();
+      gh.el.classList.add('cb-back'); gh.el.getBoundingClientRect();
+      gh.el.style.transform = `translate(${r.left + r.width / 2 - gh.cx}px,${r.top + r.height / 2 - gh.cy}px)`;
+      let fin = false; const done = () => { if (fin) return; fin = true; gh.el.remove(); pc.classList.remove('cb-lift'); };
+      gh.el.addEventListener('transitionend', done); setTimeout(done, MOVE_MS + 60);
+    };
+    board.addEventListener('pointerup', e => end(e, false));
+    board.addEventListener('pointercancel', e => end(e, true));
+    board.addEventListener('lostpointercapture', e => { if (d && d.moved) end(e, false); else if (d) d = null; });
+    // keyboard: Enter / Space on a focused square fires click with detail 0
+    board.addEventListener('click', e => {
+      if (e.detail !== 0) return;
+      const q = e.target.closest('[data-s]'); if (!q) return;
+      const H = S(board).hist; if (H && H.idx !== null) { H.exit(); toast(board, 'Volver a la posición actual.'); return; }
+      const why = o.blocked && o.blocked(); if (why) { toast(board, why); return; }
+      o.tap(q.dataset.s);
+    });
+    board.addEventListener('contextmenu', e => { if (d) e.preventDefault(); });
+  }
+
+  // ---------- history: step back through the jugadas anteriores ----------
+  const boards = [];
+  function history(board, o) {
+    const H = { idx: null, fens: [], lasts: [], sans: [], busy: false };
+    S(board).hist = H; boards.push(board);
+    const bar = document.createElement('div'); bar.className = 'cb-hbar'; bar.setAttribute('role', 'group'); bar.setAttribute('aria-label', 'Jugadas anteriores');
+    bar.innerHTML = '<button type="button" data-h="first" aria-label="Posición inicial" title="Posición inicial (Home)">\u23EE</button>' +
+      '<button type="button" data-h="back" aria-label="Jugada anterior" title="Jugada anterior (\u2190)">\u25C0</button>' +
+      '<button type="button" data-h="fwd" aria-label="Jugada siguiente" title="Jugada siguiente (\u2192)">\u25B6</button>' +
+      '<button type="button" data-h="live" class="cb-live" aria-label="Volver a la posición actual" title="Posición actual (Fin)">Ahora</button>' +
+      '<span class="cb-hlab" aria-live="polite"></span>';
+    const anchor = o.after || board.parentElement;
+    anchor.insertAdjacentElement('afterend', bar);
+    const lab = bar.querySelector('.cb-hlab');
+    async function load() {
+      let L = o.line ? o.line() : null; if (L && typeof L.then === 'function') L = await L;
+      if (!L || !L.start || !window.Chess) return false;
+      const c = new window.Chess(L.start); const fens = [c.fen()], lasts = [null], sans = [];
+      for (const san of L.sans || []) { const m = c.move(san, { sloppy: true }); if (!m) break; fens.push(c.fen()); lasts.push({ from: m.from, to: m.to }); sans.push(m.san); }
+      H.fens = fens; H.lasts = lasts; H.sans = sans; return fens.length > 1;
+    }
+    function label() {
+      const on = H.idx !== null; bar.classList.toggle('on', on); board.classList.toggle('cb-past', on);
+      const n = H.fens.length - 1;
+      bar.querySelector('[data-h="fwd"]').disabled = !on;
+      bar.querySelector('[data-h="live"]').disabled = !on;
+      bar.querySelector('[data-h="back"]').disabled = on && H.idx === 0;
+      bar.querySelector('[data-h="first"]').disabled = on && H.idx === 0;
+      if (!on) { lab.textContent = ''; return; }
+      const back = n - H.idx;
+      const san = H.idx > 0 ? H.sans[H.idx - 1] : '';
+      const no = H.idx > 0 ? (() => { const pf = H.fens[H.idx - 1].split(' '); return pf[5] + (pf[1] === 'w' ? '.' : '...'); })() : '';
+      lab.textContent = (H.idx === 0 ? 'Inicio' : no+' '+san)+' · '+back+' atrás';
+    }
+    function go(i) {
+      const n = H.fens.length - 1;
+      if (i === null || i >= n) { H.idx = null; o.show(null, null); label(); return; }
+      i = Math.max(0, i);
+      const prev = H.idx === null ? n : H.idx; H.idx = i;
+      o.show(H.fens[i], H.lasts[i]); label();
+      if (window.ChessSound && i !== prev) { try { const san = i > prev ? H.sans[i - 1] : H.sans[prev - 1]; if (san) window.ChessSound.move(san); } catch (_) { } }
+    }
+    // key presses that arrive while the moves are still loading are queued, never dropped
+    H.q = [];
+    function step(cmd) { H.q.push(cmd); if (!H.busy) run(); }
+    async function run() {
+      H.busy = true;
+      try { while (H.q.length) await step1(H.q.shift()); } finally { H.busy = false; }
+    }
+    async function step1(cmd) {
+      {
+        if (H.idx === null) { if (cmd === 'fwd' || cmd === 'live') return; if (!(await load())) { toast(board, 'Esta posición no tiene jugadas anteriores.'); return; } }
+        const n = H.fens.length - 1, cur = H.idx === null ? n : H.idx;
+        if (cmd === 'back') go(cur - 1); else if (cmd === 'fwd') go(cur + 1); else if (cmd === 'first') go(0); else go(null);
+      }
+    }
+    H.exit = () => { if (H.idx !== null) go(null); };
+    H.step = step; H.o = o;
+    bar.addEventListener('click', e => { const b = e.target.closest('[data-h]'); if (b) step(b.dataset.h); });
+    label();
+    return { exit: H.exit, step, viewing: () => H.idx !== null, bar };
+  }
+  document.addEventListener('keydown', e => {
+    if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+    const k = { ArrowLeft: 'back', ArrowRight: 'fwd', Home: 'first', End: 'live' }[e.key]; if (!k) return;
+    const t = e.target; if (t && (t.isContentEditable || /^(input|textarea|select)$/i.test(t.tagName))) return;
+    const b = boards.find(x => x.isConnected && x.offsetParent !== null && S(x).hist && (!S(x).hist.o.keys || S(x).hist.o.keys(k)));
+    if (!b) return;
+    e.preventDefault(); S(b).hist.step(k);
+  });
+
+  // moves.json (built by shared/build_gamemoves.py): {game key: "san san ...", alias: key}
+  const movesCache = {};
+  function gameKey(url) {
+    if (!url) return null;
+    let m = /lichess\.org\/(?:game\/)?([A-Za-z0-9]{8})/.exec(url); if (m) return m[1];
+    m = /chess\.com\/game\/(?:live|daily)\/([^/#?]+)/.exec(url); return m ? m[1] : null;
+  }
+  // the game moves that lead to `fen`, from the start of the game: {start, sans}, or null
+  async function gameLine(keyOrUrl, fen, file) {
+    file = file || 'moves.json';
+    if (!movesCache[file]) movesCache[file] = fetch(file).then(r => r.ok ? r.json() : {}).catch(() => ({}));
+    const M = await movesCache[file];
+    const k = M[keyOrUrl] !== undefined ? keyOrUrl : gameKey(keyOrUrl);
+    let mv = k ? M[k] : null;
+    if (mv && !mv.includes(' ') && M[mv] !== undefined) mv = M[mv]; // alias -> game key
+    if (!mv) return null;
+    const p = fen.split(' '), n = (+p[5] - 1) * 2 + (p[1] === 'b' ? 1 : 0);
+    const sans = mv.split(' ').slice(0, n);
+    if (sans.length !== n) return null;
+    const start = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+    if (window.Chess) { // the moves must really lead to this position
+      const c = new window.Chess(start); for (const x of sans) if (!c.move(x, { sloppy: true })) return null;
+      if (c.fen().split(' ')[0] !== p[0]) return null;
+    }
+    return { start, sans };
+  }
+
+  window.CB = { patch, input, toast, history, gameKey, gameLine };
+})();
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const DAY=864e5, now=()=>Date.now(), FILES="abcdefgh";
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store={pos:{},log:[],sessions:[],settings:{j:"bm",mv:"",ph:"",k:"",t:"",side:"",sp:"",sit:"",src:"",era:"",ord:"mix",clk:"0",goal:"15",mode:"find"}};
+let db=null,saveTimer=null,saving=false,pending=false,P=[],byId={};
+
+// ---------- persistence ----------
+function loadLocal(){try{const s=JSON.parse(localStorage.getItem("blunder-replay")||"null");if(s){Object.assign(store,s);store.settings=Object.assign({mv:"",k:"",t:"",src:"",era:"",goal:"15",mode:"find"},s.settings||{});store.sessions=s.sessions||[]}}catch(e){}}
+function saveLocal(){try{localStorage.setItem("blunder-replay",JSON.stringify(store))}catch(e){}}
+function save(){store.updated=now();saveLocal();if(!db)return;clearTimeout(saveTimer);saveTimer=setTimeout(flush,800)}
+async function flush(){if(saving){pending=true;return}saving=true;try{await db.doc("progress/main").set(JSON.parse(JSON.stringify(store)))}catch(e){}saving=false;if(pending){pending=false;flush()}}
+async function connectDb(){
+ try{
+  const d=await window.claude?.use?.("db");if(!d)return;
+  const snap=await Promise.race([d.doc("progress/main").get(),new Promise((_,r)=>setTimeout(()=>r("t"),10000))]);
+  if(snap.exists){const r=snap.data();if((r.updated||0)>(store.updated||0)){const st=JSON.parse(JSON.stringify(r));Object.assign(store,st);store.settings=Object.assign({mv:"",k:"",t:"",src:"",era:"",goal:"15",mode:"find"},st.settings||{});store.sessions=st.sessions||[];saveLocal();applySettings();renderPool();renderProg();renderGoal()}}
+  await loadUsage(d);db=d;if(!snap.exists&&store.updated)flush();
+ }catch(e){}
+}
+
+
+// ---------- usage log (shared convention: usage/<YYYY-MM-DD>) ----------
+const ymd=t=>journeyDay.key(t);
+function logUsage(m,ok,sec){
+ const t=now(),date=ymd(t);
+ if(!usageDoc||usageDoc.date!==date)usageDoc={date,tool:"blunder-replay",sessions:[],last:t};
+ let s=usageDoc.sessions[usageDoc.sessions.length-1];
+ if(!s||s.mode!==m||t-s.end>10*60e3){s={start:t-sec*1000,end:t,secs:0,mode:m,items:0,correct:0};usageDoc.sessions.push(s)}
+ s.end=t;s.secs+=sec;s.items++;s.correct+=ok;usageDoc.last=t;
+ if(!db)return;clearTimeout(usageTimer);usageTimer=setTimeout(()=>{db.doc("usage/"+date).set(JSON.parse(JSON.stringify(usageDoc))).catch(()=>{})},1500);
+}
+async function loadUsage(d){try{const date=ymd(now()),snap=await d.doc("usage/"+date).get();if(snap.exists){const r=JSON.parse(JSON.stringify(snap.data()));
+ if(usageDoc&&usageDoc.date===date){r.sessions=(r.sessions||[]).concat(usageDoc.sessions);r.last=Math.max(r.last||0,usageDoc.last)}usageDoc=r}}catch(e){}}
+
+// ---------- helpers ----------
+const sit=p=>p.eb>=100?"win":p.eb<=-100?"lose":"eq";
+const sitTxt=p=>p.eb>=300?"Ganabas":p.eb>=100?"Ventaja":p.eb>-100?"Igualada":p.eb>-300?"Desventaja":"Perdías";
+const fmtEv=v=>v>=9000?"mate a favor":v<=-9000?"mate en contra":(v>0?"+":"")+(v/100).toFixed(1).replace(".",",");
+const fmtClk=s=>{if(s==null)return"";s=Math.round(s);const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;return(h?h+":"+String(m).padStart(2,"0"):m)+":"+String(x).padStart(2,"0")};
+const JN={b:"Error grave",m:"Error",i:"Imprecisión"};
+const SIT={win:"Ibas ganando",eq:"Igualada",lose:"Ibas perdiendo"};
+// Nombres de los temas del etiquetador de puzzles de Lichess (dev/temas/etiquetar.py) + winsMaterial (propio).
+const TN=window.journeyThemes.names;
+const KN={allowed:"Permitiste una táctica",missed:"Se te pasó una táctica",quiet:"Error posicional"};
+const cap=s=>s?s[0].toUpperCase()+s.slice(1):"";
+const dayKey=t=>journeyDay.key(t);
+const ageW=p=>{const y=(now()-Date.parse(p.d))/(365*DAY);return Math.max(1,3-y)}; // recent games up to 3x likelier
+function wrand(a){let tot=0;for(const p of a)tot+=ageW(p);let x=Math.random()*tot;for(const p of a){x-=ageW(p);if(x<=0)return p}return a[a.length-1]}
+function inFilter(p){const s=store.settings;
+ if(store.pos[p.id]?.skip)return false;
+ if(soloMo)return p.mo===soloMo;
+ if(s.mv){const[a,b]=s.mv.split("-").map(Number);if(p.mv<a||p.mv>b)return false}
+ return s.j.includes(p.j)&&(!s.ph||p.ph===s.ph)&&(!s.side||p.side===s.side)&&(!s.sp||p.sp===s.sp)&&(!s.sit||sit(p)===s.sit)
+  &&(!s.k||p.k===s.k)&&(!s.t||p.ta.includes(s.t)||p.tm.includes(s.t))&&(!s.src||p.src===s.src)&&(!s.era||p.era===s.era)}
+// which positions each mode can use
+const okFor={find:p=>true,safe:p=>(p.k==="allowed"||p.ea<=0)&&p.eb-p.ea>=200,threat:p=>!!p.thr&&!!p.lm&&/[x+#]/.test(p.thr[1]),c20:p=>true,rep:p=>true};
+const key=(p,m)=>m==="find"||m==="c20"||m==="rep"?p.id:p.id+":"+m;
+const rec=(p,m)=>store.pos[key(p,m||mode)];
+// ?motivo=<id>: solo tus errores de ese tipo, sin tocar los filtros guardados.
+let soloMo=new URLSearchParams(location.search).get("motivo");if(!window.journeyErrores.NAMES[soloMo])soloMo=null;
+let requeue=[]; // in-session repeats: [{id,at}]
+function pick(m){
+ m=m||mode;
+ const pool=P.filter(p=>inFilter(p)&&okFor[m](p));if(!pool.length)return null;
+ const t=now(),recent=new Set(store.log.slice(-25).map(l=>l.id));
+ const rq=requeue.find(r=>r.at<=served&&r.m===m);if(rq){requeue=requeue.filter(r=>r!==rq);if(byId[rq.id])return byId[rq.id]}
+ const ord=store.settings.ord;
+ const due=pool.filter(p=>{const r=rec(p,m);return r&&r.due&&r.due<=t&&!recent.has(p.id)});
+ if(ord==="miss"){const all=pool.filter(p=>rec(p,m)?.miss&&!recent.has(p.id));return due.length?wrand(due):all.length?wrand(all):null}
+ if(ord==="mix"&&due.length&&Math.random()<.5)return wrand(due);
+ const fresh=pool.filter(p=>!rec(p,m)&&!recent.has(p.id));
+ if(ord==="mix"&&fresh.length)return wrand(fresh);
+ const nr=pool.filter(p=>!recent.has(p.id));return wrand(nr.length?nr:pool);
+}
+
+// ---------- board ----------
+let game=new Chess(), orient="w", sel=null, lastMv=null, wrongSq=null, goodSq=null, arrowsList=[], hintSq=null;
+const board=$("board");
+function sqName(i){const r=Math.floor(i/8),c=i%8;return orient==="w"?FILES[c]+(8-r):FILES[7-c]+(r+1)}
+let histView=null; // {c, last}: an earlier position shown by the history buttons
+function draw(){
+ if(!histView)return draw0();
+ const g0=game,s0=sel,l0=lastMv,a0=arrowsList,h0=hintSq,w0=wrongSq,o0=goodSq;
+ game=histView.c;sel=null;lastMv=histView.last;arrowsList=[];hintSq=null;wrongSq=null;goodSq=null;
+ try{draw0()}finally{game=g0;sel=s0;lastMv=l0;arrowsList=a0;hintSq=h0;wrongSq=w0;goodSq=o0}
+}
+function draw0(){
+ const legal=sel?game.moves({square:sel,verbose:true}):[];
+ let h="";
+ for(let i=0;i<64;i++){
+  const s=sqName(i),f=s.charCodeAt(0)-97,rk=+s[1],dark=(f+rk)%2===0,p=game.get(s);
+  const cls=["sq"];if(dark)cls.push("d");if(step==="threat"&&!done)cls.push("tap");
+  if(lastMv&&(lastMv.from===s||lastMv.to===s))cls.push("last");
+  if(sel===s||hintSq===s)cls.push("sel");if(wrongSq===s)cls.push("wrong");if(goodSq===s)cls.push("good");
+  if(legal.find(m=>m.to===s))cls.push(p?"cap":"dot");
+  let co="";if(i%8===0)co+=`<span class="co r">${s[1]}</span>`;if(i>=56)co+=`<span class="co f">${s[0]}</span>`;
+  h+=`<div class="${cls.join(" ")}" data-s="${s}">${co}${p?`<div class="pc ${p.color}${p.type}"></div>`:""}</div>`;
+ }
+ CB.patch(board,h);drawArrows();
+}
+function xy(s){const f=s.charCodeAt(0)-97,r=+s[1]-1;return orient==="w"?[f+.5,7-r+.5]:[7-f+.5,r+.5]}
+function drawArrows(){
+ $("arrows").innerHTML=arrowsList.map(([a,b,c])=>{const[x1,y1]=xy(a),[x2,y2]=xy(b),dx=x2-x1,dy=y2-y1,L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,ex=x2-ux*.32,ey=y2-uy*.32;
+  return `<g fill="${c}" stroke="${c}" opacity=".85"><line x1="${x1}" y1="${y1}" x2="${ex}" y2="${ey}" stroke-width=".18" stroke-linecap="round"/><polygon points="${x2},${y2} ${ex-uy*.28},${ey+ux*.28} ${ex+uy*.28},${ey-ux*.28}" stroke="none"/></g>`}).join("");
+}
+var HIST=CB.history(board,{
+ line:async()=>{if(!cur)return null;const L=await CB.gameLine(cur.url,cur.fen);if(!L)return null;
+  const h=game.history(),t=new Chess(cur.fen);for(const m of h)t.move(m);if(h.length&&t.fen()===game.fen())L.sans=L.sans.concat(h);return L},
+ show:(fen,last)=>{histView=fen?{c:new Chess(fen),last}:null;draw()},
+ keys:k=>!(done&&k==="fwd"&&!HIST.viewing()),
+ after:$("bwrap")
+});
+let pendingUndo=null; // a wrong try stays on the board briefly; any new tap takes it back at once
+CB.input(board,{
+ blocked:()=>cur&&!done&&busy?"One moment: checking…":null,
+ canDrag:s=>{if(pendingUndo)pendingUndo();if(step==="threat"||!canMove())return false;const p=game.get(s);return !!(p&&p.color===game.turn())},
+ isSel:s=>sel===s,
+ drop:(f,t)=>{if(canMove())tryMove(f,t)},
+ tap:s=>{
+  if(pendingUndo)pendingUndo();
+  if(step==="threat"&&cur&&!done&&!busy){tapThreat(s);return}
+  if(!canMove())return;const p=game.get(s);
+  if(sel&&s!==sel&&(!p||p.color!==game.turn())){tryMove(sel,s);return}
+  if(p&&p.color===game.turn()){sel=sel===s?null:s;draw()}else{sel=null;draw()}}
+});
+
+// ---------- drill ----------
+let mode="find", step="find", cur=null, tries=0, done=false, busy=false, usedHint=false, tmr=null, tEnd=0, lineIdx=0, lineMoves=[], lineFen="", served=0;
+let safeCand=null, posStart=0, usageDoc=null, usageTimer=null; // {uci,san,safe}
+let sess=null; // Clean-20 session {items:[id], res:[], i}
+function canMove(){return cur&&step==="find"&&!done&&!busy&&game.turn()===cur.side[0]}
+function setMsg(t,c){const m=$("msg");m.textContent=t;m.className="msg"+(c?" "+c:"")}
+function uciMove(u){return u?{from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]||undefined}:null}
+function showButtons(){
+ $("safeBtns").hidden=!(step==="safe"&&!done);
+ $("bHint").hidden=step!=="find";$("bHint").disabled=done;$("bShow").disabled=done;
+ $("bLine").hidden=!done||step==="threat";
+ $("bNext").textContent=sess&&sess.i<sess.items.length-1?"Siguiente":sess?"Otra sesión":"Otra posición";
+ $("bSkip").hidden=!!sess;
+}
+function startPos(p,m){
+ if(typeof HIST!=='undefined'&&HIST)HIST.exit();cur=p;posStart=now();step=m==="c20"||m==="rep"?"find":m;tries=0;done=false;usedHint=false;sel=null;hintSq=null;wrongSq=null;goodSq=null;arrowsList=[];served++;
+ orient=p.side[0];$("reveal").hidden=true;
+ const r=rec(p,step);
+ $("kick").textContent=`${JN[p.j]} · ${p.d.split("-").reverse().join("/")} · ${p.src==="local"?"Mis análisis":p.src==="chess.com"?"Chess.com":"Lichess"} · ${({rapid:"rápida",classical:"clásica",correspondence:"correspondencia"})[p.sp]||p.sp||""}${r?` · vista ${r.n} veces`:""}`;
+ const f=[`Jugada ${p.mv}`,({opening:"Apertura",middlegame:"Medio juego",endgame:"Final"})[p.ph],sitTxt(p)+` (${fmtEv(p.eb)})`];
+ if(p.clk!=null)f.push(`Reloj ${fmtClk(p.clk)}`);
+ $("facts").innerHTML=f.map((x,i)=>`<li${i===2?' class="hot"':""}>${esc(x)}</li>`).join("");
+ $("ctx").innerHTML=`${esc(p.src==="local"&&p.op===p.opp?"Partida local":openingEs(p.op)||"Apertura sin identificar")} · vs ${esc(p.opp)}${p.or?` (${esc(p.or)})`:""} · ${esc(p.res==="win"?"victoria":p.res==="loss"?"derrota":"tablas")}`;
+ setMsg("");
+ if(step==="find")$("title").textContent=`Juegan ${p.side==="white"?"blancas":"negras"}.`;
+ if(step==="threat")$("title").textContent="Tocá la casilla que amenaza el rival.";
+ if(step==="safe"){
+  const unsafe=Math.random()<.55;
+  safeCand=unsafe?{uci:p.plu,san:p.pl,safe:false}:{uci:p.good[0][0],san:p.good[0][1],safe:true};
+  $("title").textContent=`¿Es seguro jugar ${safeCand.san}?`;
+ }
+ renderSess();showButtons();
+ const go=()=>{game=new Chess(p.fen);lastMv=uciMove(p.lm);busy=false;if(step==="safe")arrowsList=[[safeCand.uci.slice(0,2),safeCand.uci.slice(2,4),"#6496ca"]];draw();startClock()};
+ if(p.pf&&p.lm){game=new Chess(p.pf);lastMv=null;busy=true;draw();setTimeout(()=>{go();try{window.ChessSound&&ChessSound.move(new Chess(p.pf).move(uciMove(p.lm)))}catch(e){}},550)}else go();
+}
+function startClock(){clearInterval(tmr);const s=+store.settings.clk;const t=$("timer");
+ if(!s||step==="threat"){t.hidden=true;return}t.hidden=false;tEnd=now()+s*1000;t.style.width="100%";
+ let lowT=s<10;tmr=setInterval(()=>{const left=tEnd-now();t.style.width=Math.max(0,left/(s*10))+"%";if(!lowT&&left<=5000&&left>0&&!done){lowT=true;window.ChessSound&&ChessSound.play("lowtime")}if(left<=0){clearInterval(tmr);if(!done){setMsg("Se acabó el tiempo.","bad");finish(false,"time")}}},250)}
+function tryMove(from,to){
+ const t=new Chess(game.fen()),pc=t.get(from);
+ if(pc&&pc.type==="p"&&(to[1]==="8"||to[1]==="1")&&t.moves({square:from,verbose:true}).some(m=>m.to===to)){askPromo(from,to);return}
+ commit(from,to);
+}
+function askPromo(from,to){const w=$("bwrap"),c=game.turn();const d=document.createElement("div");d.className="promo";
+ d.innerHTML=["q","r","b","n"].map(x=>`<button class="${c}${x}" data-p="${x}" aria-label="Coronar ${({q:"dama",r:"torre",b:"alfil",n:"caballo"})[x]}"></button>`).join("");
+ d.onclick=e=>{const b=e.target.closest("button");if(!b)return;d.remove();commit(from,to,b.dataset.p)};w.appendChild(d)}
+function shake(){$("bwrap").classList.add("shake");setTimeout(()=>$("bwrap").classList.remove("shake"),320)}
+function commit(from,to,promo){
+ const u=from+to+(promo||"");const t=new Chess(game.fen());const m=t.move({from,to,promotion:promo||"q"});
+ sel=null;if(!m){draw();return}
+ window.ChessJourney?.moved();
+ const g=cur.good.find(x=>x[0]===u||(x[0].length===5&&!promo&&x[0].slice(0,4)===u));
+ if(g){game=t;lastMv={from,to};goodSq=to;wrongSq=null;draw();if(window.ChessSound){ChessSound.move(m);setTimeout(()=>ChessSound.play("correct"),140)}
+  const best=g===cur.good[0]||cur.good[0][2]-g[2]<=15;
+  setMsg(best?`${g[1]}, ¡bien!`:`${g[1]} también sirve.`,"ok");finish(tries===0&&!usedHint,"ok",g);return}
+ tries++;const g0=game;game=t;lastMv={from,to};wrongSq=to;draw();shake();if(window.ChessSound){ChessSound.move(m);setTimeout(()=>ChessSound.play("wrong"),130)}
+ const undoWrong=()=>{pendingUndo=null;if(game===t){game=g0;lastMv=null}};pendingUndo=()=>{undoWrong();wrongSq=null;draw()};
+ if(u.slice(0,4)===cur.plu.slice(0,4))setMsg(`${m.san} es lo que jugaste en la partida. Volvé a mirar.`,"bad");
+ else setMsg(`${m.san} no es la solución.${tries<2?" Probá de nuevo.":""}`,"bad");
+ setTimeout(()=>{undoWrong();wrongSq=null;draw()},700);
+ if(tries>=2){undoWrong();finish(false,"wrong")}
+}
+function tapThreat(s){
+ const th=cur.thr,to=th[0].slice(2,4),from=th[0].slice(0,2);
+ if(s===to){if(window.ChessSound){ChessSound.play("tap");setTimeout(()=>ChessSound.play("correct"),110)}goodSq=s;arrowsList=[[from,to,"#d26f55"]];draw();setMsg(`Sí, amenazan ${th[1]}.`,"ok");finish(tries===0,"ok");return}
+ tries++;wrongSq=s;draw();shake();if(window.ChessSound){ChessSound.play("tap");setTimeout(()=>ChessSound.play("wrong"),110)}setMsg(tries<2?"Revisá qué atacan ahora las piezas rivales.":"Esta es la amenaza.","bad");
+ setTimeout(()=>{wrongSq=null;draw()},700);
+ if(tries>=2){arrowsList=[[from,to,"#d26f55"]];goodSq=to;draw();finish(false,"wrong")}
+}
+function answerSafe(saidSafe){
+ if(!cur||done||step!=="safe")return;
+ const ok=saidSafe===safeCand.safe;window.ChessSound&&ChessSound.play(ok?"correct":"wrong");
+ if(safeCand.safe)setMsg(ok?`Bien, ${safeCand.san} es segura y es la mejor del motor.`:`Era segura. El motor recomienda ${safeCand.san}.`,ok?"ok":"bad");
+ else setMsg(ok?`Bien, ${safeCand.san} pierde. Es lo que pasó en tu partida.`:`${safeCand.san} no es segura. El rival puede aprovecharla.`,ok?"ok":"bad");
+ finish(ok,ok?"ok":"wrong");
+}
+function hint(){if(!cur||done||step!=="find")return;usedHint=true;hintSq=cur.good[0][0].slice(0,2);draw();setMsg("Pista: mové la pieza marcada.","")}
+function finish(ok,why,g){
+ done=true;hintSq=null;clearInterval(tmr);
+ const k=key(cur,step),r=store.pos[k]||(store.pos[k]={n:0,ok:0,miss:0,iv:0});
+ r.n++;r.last=now();
+ if(ok){r.ok++;r.iv=r.iv?Math.min(r.iv*2.5,120):3;r.due=now()+r.iv*DAY;if(r.miss&&r.ok>=2)r.miss=0}
+ else{r.miss=(r.miss||0)+1;r.iv=1;r.due=now()+DAY;if(!sess)requeue.push({id:cur.id,at:served+5,m:mode})}
+ const sec=Math.min(600,Math.round((now()-posStart)/1000));posStart=now();
+ store.log.push({id:cur.id,t:now(),ok:ok?1:0,why,tries,hint:usedHint?1:0,m:step,s:sess?1:0,sec});logUsage(sess?(mode==="rep"?"rep":"clean20"):step,ok?1:0,sec);if(store.log.length>4000)store.log=store.log.slice(-4000);
+ if(sess){sess.res[sess.i]=ok?1:0}
+ save();reveal(g);showButtons();renderPool();renderProg();renderGoal();renderSess();
+ if(sess&&sess.i===sess.items.length-1)endSession();
+}
+function practiceTag(t,cls=""){
+ const href=window.journeyThemes.link(t), name=esc(TN[t]||t);
+ const label=href?`<a href="${href}" target="_blank" rel="noopener" title="Practicar en Puzzles de táctica (otra pestaña)">${name} ↗</a>`:name;
+ return `<span class="${cls}">${label}</span>`;
+}
+function themeTags(p){
+ const a=p.ta.map(t=>practiceTag(t)).join(""),m=p.tm.map(t=>practiceTag(t,"m")).join("");
+ return (a?`<p class="small" style="margin-bottom:0">Lo que permitió tu jugada</p><div class="tags">${a}</div>`:"")+(m?`<p class="small" style="margin-bottom:0">Lo que podías jugar</p><div class="tags">${m}</div>`:"");
+}
+function reveal(g){
+ const p=cur,b=p.good[0],alt=p.good.slice(1).map(x=>x[1]);
+ if(step!=="threat")arrowsList=[[b[0].slice(0,2),b[0].slice(2,4),"#6eb4a4"],[p.plu.slice(0,2),p.plu.slice(2,4),"#d26f55"]];
+ if(!g&&step==="find"){game=new Chess(p.fen);lastMv=uciMove(p.lm);goodSq=null}
+ draw();
+ const drop=p.eb-p.ea,why=p.mo&&step!=="threat"?RE.read(p,Chess,ChessExplain.explain):null;
+ let h="";
+ if(step==="threat")h+=`<p><span class="bad">Amenaza rival: ${esc(p.thr[1])}</span>. Si la ignorás, la evaluación queda cerca de ${fmtEv(p.thr[2])}.</p>${sess?"":`<p class="small">Ahora buscá tu jugada. Pulsá \"Buscar la jugada en esta posición\".</p>`}`;
+ if(step==="threat"&&!sess){$("reveal").innerHTML=h+`<button class="btn" id="bThenFind">Buscar la jugada en esta posición</button>`;$("reveal").hidden=false;bindThen(p);setLine(p);return}
+ h+=`<p><span class="ok">Mejor jugada: ${esc(b[1])}</span> (${fmtEv(b[2])})${alt.length?` · también sirve: ${esc(alt.join(", "))}`:""}</p>
+ <p class="small">Variante del motor: ${esc(p.bl)}</p>
+ <p><span class="bad">En la partida jugaste ${esc(p.pl)}</span> (${fmtEv(p.ea)}${drop<9000&&drop>0?`, pérdida aproximada de ${(drop/100).toFixed(1).replace(".",",")} peones`:""})</p>
+ ${why?`<p><b>${RE.NAMES[why.motive]}.</b> ${esc(why.phrase)}</p><p class="small">${esc(why.rule)}</p>`:""}
+ <p class="small">Cómo lo aprovecha tu rival: ${esc(p.rf)}</p>${themeTags(p)}
+ <p class="small"><a href="${esc(p.url)}" target="_blank" rel="noopener">Abrir la partida en ${p.src==="local"?"Mis análisis":p.src==="chess.com"?"Chess.com":"Lichess"}</a></p>`;
+ $("reveal").innerHTML=h;$("reveal").hidden=false;setLine(p);
+}
+function bindThen(p){ const tb=$("bThenFind");if(tb)tb.onclick=()=>{step="find";tries=0;done=false;usedHint=false;arrowsList=[];goodSq=null;game=new Chess(p.fen);lastMv=uciMove(p.lm);$("reveal").hidden=true;$("title").textContent=`Juegan ${p.side==="white"?"blancas":"negras"}.`;setMsg("");showButtons();draw();startClock()};
+}
+function setLine(p){
+ const useRef=step==="safe"&&!safeCand.safe;
+ lineFen=p.fen;lineMoves=(useRef?p.rf:p.bl).replace(/\d+\.(\.\.)?\s*/g,"").trim().split(/\s+/);lineIdx=0;$("bLine").textContent=useRef?"Ver respuesta ▶":"Ver variante ▶";
+}
+function playLine(){
+ if(!cur)return;if(lineIdx===0){game=new Chess(lineFen);arrowsList=[];goodSq=null}
+ if(lineIdx>=lineMoves.length){lineIdx=0;game=new Chess(lineFen);lastMv=null;draw();$("bLine").textContent="Ver variante ▶";return}
+ const m=game.move(lineMoves[lineIdx]);if(!m){lineIdx=lineMoves.length;return}
+ lastMv={from:m.from,to:m.to};lineIdx++;draw();window.ChessSound&&ChessSound.move(m);
+ $("bLine").textContent=lineIdx>=lineMoves.length?"Volver al inicio":`Jugada ${lineIdx+1} de ${lineMoves.length} ▶`;
+}
+function empty(){cur=null;game=new Chess();lastMv=null;arrowsList=[];draw();$("kick").textContent="Sin posiciones para estos filtros";$("title").textContent="Probá ampliar los filtros";setMsg("");$("facts").innerHTML="";$("ctx").textContent="";$("reveal").hidden=true;$("safeBtns").hidden=true}
+function next(){
+ if(sess){if(sess.i<sess.items.length-1&&done){sess.i++;const it=sess.items[sess.i];startPos(byId[it.id],it.m)}else if(!done)return;else sessionFor[mode]();return}
+ if(mode==="rep"){startRepeat();return}
+ const p=pick();if(!p){empty();return}startPos(p,mode)}
+// ---------- errores repetidos: vuelven a los 1, 3, 7, 16 y 30 días ----------
+const RE=window.journeyErrores, seenAt={};
+let ranking=[], repReady=null;
+async function readMotives(times){
+ let t=performance.now();
+ for(const p of P)if(p.src==="local"&&p.mo===undefined){
+  p.mo=RE.motive(p,Chess,ChessExplain.explain);if(p.mo)seenAt[p.mo]=Math.max(seenAt[p.mo]||0,times[p.id]||0);
+  if(performance.now()-t>40){await new Promise(r=>setTimeout(r));t=performance.now()}
+ }
+ const count={};P.filter(p=>p.mo).sort((a,b)=>b.d.localeCompare(a.d)).slice(0,300).forEach(p=>count[p.mo]=(count[p.mo]||0)+1);
+ ranking=Object.keys(count).filter(m=>P.filter(p=>p.mo===m).length>=30).sort((a,b)=>count[b]-count[a]);
+ renderProg();
+}
+async function startRepeat(){
+ sess=null;await repReady;if(mode!=="rep")return;
+ const rep=RE.fill(store.rep||(store.rep={}),ranking),t=now(),motives=RE.pending(rep,seenAt,t).slice(0,2);
+ if(!motives.length){
+  empty();const next=Object.keys(rep).filter(m=>!rep[m].done).sort((a,b)=>RE.due(rep[a],seenAt[a])-RE.due(rep[b],seenAt[b]))[0];
+  $("kick").textContent="Errores repetidos";$("title").textContent="Por hoy está";
+  setMsg(next?`${RE.NAMES[next]}: vuelve ${inDays(RE.due(rep[next],seenAt[next]))}.`:"");return;
+ }
+ const items=[];
+ for(const mo of motives){
+  const all=P.filter(p=>p.mo===mo&&p.eb>=-300&&!store.pos[p.id]?.skip),age=p=>t-(store.pos[p.id]?.last||0);
+  // Primero las de tus análisis nuevos y las que fallaste; después, posiciones que no viste.
+  const due=all.filter(p=>{const r=store.pos[p.id];return r&&r.miss&&r.due<=t}),fresh=all.filter(p=>!store.pos[p.id]);
+  const mine=fresh.filter(p=>p.src==="local"),got=new Set();
+  for(const [list,max] of [[due,1],[mine,2],[fresh,RE.PER],[all.filter(p=>age(p)>3*DAY),RE.PER],[all,RE.PER]])
+   for(let i=0,left=list.filter(p=>!got.has(p));i<max&&got.size<RE.PER&&left.length;i++){const p=wrand(left);got.add(p);left=left.filter(x=>x!==p)}
+  got.forEach(p=>items.push({id:p.id,m:"rep",mo}));
+ }
+ items.sort(()=>Math.random()-.5);
+ sess={items,res:[],i:0,t};startPos(byId[items[0].id],"rep");
+}
+function titulo(){const t=mode==="rep"?"Error repetido":"Corregir jugadas";$("h1").textContent=t;document.title=t+" · Chess Journey"}
+const inDays=t=>{const n=journeyDay.number(t)-journeyDay.number();return n<=0?"hoy":n===1?"mañana":`en ${n} días`};
+function endRepeat(){
+ let h="";
+ for(const mo of new Set(sess.items.map(x=>x.mo))){
+  const res=sess.res.filter((_,i)=>sess.items[i].mo===mo),ok=res.filter(Boolean).length,s=store.rep[mo];
+  RE.record(s,ok,res.length,now(),seenAt[mo]);
+  h+=`<p><b>${RE.NAMES[mo]}</b><br>${ok} de ${res.length} · ${s.done?"superado, vuelve solo si lo repetís en una partida":"vuelve "+inDays(RE.due(s,0))}</p>`;
+ }
+ RE.fill(store.rep,ranking);save();window.ChessSound&&setTimeout(()=>ChessSound.end("end"),500);
+ $("reveal").insertAdjacentHTML("afterbegin",`<h3>Sesión completa</h3>${h}<h3 style="margin-top:16px">La última posición</h3>`);renderProg();
+}
+function repeatRows(){
+ const rep=store.rep||{},keys=Object.keys(rep);if(!keys.length)return "";
+ return `<div class="card"><h3>Errores repetidos</h3>${keys.sort((a,b)=>RE.due(rep[a],seenAt[a])-RE.due(rep[b],seenAt[b])).map(m=>{const s=rep[m],d=RE.due(s,seenAt[m]);
+  return `<div class="brow"><span>${RE.NAMES[m]}</span><div class="tr"><i style="width:${s.stage/RE.STEPS*100}%"></i></div><span class="n">${d===Infinity?"superado":d<=now()?"toca hoy":inDays(d)}</span></div>`}).join("")}
+ <p class="small">Cada sesión con 3 de 4 al primer intento aleja el próximo repaso. Si el error aparece en una partida nueva, vuelve antes.</p></div>`;
+}
+const sessionFor={c20:()=>startSession(),rep:()=>startRepeat()};
+// ---------- Clean-20 session ----------
+function startSession(){
+ const base=P.filter(p=>!store.pos[p.id]?.skip&&p.mv>=6&&p.mv<=20&&(p.j==="b"||p.j==="m")&&(!store.settings.side||p.side===store.settings.side));
+ if(base.length<10){empty();return}
+ const t=now(),items=[],used=new Set();
+ const due=base.filter(p=>{const r=store.pos[p.id];return r&&r.due<=t});
+ const take=(arr,m)=>{const a=arr.filter(p=>!used.has(p.id)&&okFor[m](p));if(!a.length)return false;const p=wrand(a);used.add(p.id);items.push({id:p.id,m});return true};
+ for(let i=0;i<3;i++)take(due.length?due:base,"find");
+ for(let i=0;i<3;i++)take(base,"safe");
+ for(let i=0;i<2;i++)take(base,"threat");
+ while(items.length<10)take(base,"find");
+ items.sort(()=>Math.random()-.5);
+ sess={items,res:[],i:0,t:now()};startPos(byId[items[0].id],items[0].m);
+}
+function endSession(){
+ if(mode==="rep"){endRepeat();return}
+ const score=sess.res.filter(Boolean).length;
+ store.sessions.push({t:sess.t,score,n:sess.items.length});save();window.ChessSound&&setTimeout(()=>ChessSound.end(score>=8?"win":"end"),500);
+ const prev=store.sessions.slice(-6,-1).map(s=>s.score);
+ $("reveal").insertAdjacentHTML("afterbegin",`<h3>Sesión: ${score} de ${sess.items.length} sin errores</h3><p class="small">${prev.length?"Tus últimas sesiones: "+prev.join(", ")+".":"Tu primera sesión."}</p>`);
+ renderProg();
+}
+function renderSess(){const el=$("sess");if(!sess){el.hidden=true;return}el.hidden=false;
+ el.innerHTML=sess.items.map((_,i)=>`<i class="${sess.res[i]===1?"ok":sess.res[i]===0?"bad":""}${i===sess.i?" cur":""}"></i>`).join("")}
+function setMode(m){mode=m;store.settings.mode=m;save();document.querySelectorAll("#modes button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===m));
+ requeue=[];if(sessionFor[m])sessionFor[m]();else{sess=null;next()}}
+$("modes").onclick=e=>{const b=e.target.closest("button");if(b){setMode(b.dataset.m);titulo()}};
+$("bNext").onclick=()=>{if(sess&&!done){finish(false,"skipped")}next()};$("bHint").onclick=hint;$("bLine").onclick=playLine;
+$("bSafe").onclick=()=>answerSafe(true);$("bUnsafe").onclick=()=>answerSafe(false);
+$("bShow").onclick=()=>{if(!cur||done)return;if(step==="safe"){answerSafe(!safeCand.safe);return}if(step==="threat"){tries=2;tapThreat("--");return}setMsg("Esto es lo que se te escapó.","");finish(false,"shown")};
+$("bSkip").onclick=()=>{if(!cur)return;const r=store.pos[cur.id]||(store.pos[cur.id]={n:0,ok:0,miss:0,iv:0});r.skip=1;save();if(sess){if(!done)finish(false,"skipped");next()}else next()};
+addEventListener("keydown",e=>{if(e.defaultPrevented||e.target.closest("select,summary"))return;if(e.key==="n"||(e.key==="Enter"&&done))$("bNext").click();if(e.key==="ArrowRight"&&done)playLine();
+ if(step==="safe"&&!done){if(e.key==="s")answerSafe(true);if(e.key==="u")answerSafe(false)}});
+
+// ---------- settings ----------
+const FS={fJ:"j",fMv:"mv",fPh:"ph",fK:"k",fT:"t",fSide:"side",fSp:"sp",fSit:"sit",fSrc:"src",fEra:"era",fOrd:"ord",fClk:"clk",fGoal:"goal"};
+function applySettings(){for(const[k,v]of Object.entries(FS))$(k).value=store.settings[v]??""}
+for(const[k,v]of Object.entries(FS))$(k).onchange=()=>{store.settings[v]=$(k).value;save();renderPool();renderGoal();
+ if(!["clk","ord","goal"].includes(v)&&!sess&&(!cur||!inFilter(cur)||done))next()};
+function renderPool(){const pool=P.filter(inFilter),t=now();
+ const seen=pool.filter(p=>store.pos[p.id]).length,due=pool.filter(p=>{const r=store.pos[p.id];return r&&r.due<=t}).length;
+ $("pool").textContent=`· ${pool.length.toLocaleString("es-AR")} posiciones · ${seen} vistas · ${due} para repasar`}
+function streak(){const days=new Set(store.log.map(l=>dayKey(l.t)));let n=0,d=new Date();if(!days.has(dayKey(d)))d=new Date(now()-DAY);
+ while(days.has(dayKey(d))){n++;d=new Date(d.getTime()-DAY)}return n}
+function renderGoal(){const today=store.log.filter(l=>dayKey(l.t)===dayKey(now())).length,g=+store.settings.goal||15,s=streak();
+ $("goal").innerHTML=`Hoy <b>${today}/${g}</b>${today>=g?" ✓":""} · racha <b>${s}</b> día${s===1?"":"s"}`}
+
+// ---------- progress ----------
+function renderProg(){
+ const L=store.log,t=now(),wk=L.filter(l=>l.t>t-7*DAY),d=L.filter(l=>l.t>t-DAY);
+ const pct=a=>a.length?Math.round(a.filter(l=>l.ok).length/a.length*100)+"%":"–";
+ const seen=new Set(L.map(l=>l.id)).size;
+ const row=(name,a,theme)=>{const n=a.length,ok=a.filter(l=>l.ok).length;return `<div class="brow"><span>${theme?practiceTag(theme):esc(name)}</span><div class="tr"><i style="width:${n?ok/n*100:0}%"></i></div><span class="n">${n?Math.round(ok/n*100)+"% de "+n:"sin intentos"}</span></div>`};
+ const grp=(fn,keys,names)=>keys.map(k=>row(names?names[k]:cap(k),L.filter(l=>byId[l.id]&&fn(byId[l.id])===k))).join("");
+ const themes={};L.forEach(l=>{const p=byId[l.id];if(!p)return;for(const x of new Set([...p.ta,...p.tm])){(themes[x]=themes[x]||[]).push(l)}});
+ const thl=Object.entries(themes).filter(([,a])=>a.length>=3).sort((a,b)=>a[1].filter(l=>l.ok).length/a[1].length-b[1].filter(l=>l.ok).length/b[1].length).slice(0,8);
+ const worst=Object.entries(store.pos).filter(([k,r])=>byId[k]&&r.miss&&!r.skip).sort((a,b)=>b[1].miss-a[1].miss||b[1].last-a[1].last).slice(0,8);
+ const ss=store.sessions.slice(-12);
+ // what the errors are made of (whole data set, not attempts)
+ const allT={};P.forEach(p=>p.ta.forEach(x=>allT[x]=(allT[x]||0)+1));const topT=Object.entries(allT).sort((a,b)=>b[1]-a[1]).slice(0,6);const maxT=topT.length?topT[0][1]:1;
+ $("progBox").innerHTML=repeatRows()+`<div class="card"><h2>${L.length?pct(L)+" al primer intento":"Todavía no hay intentos"}</h2><p class="small">Solo cuentan los aciertos al primer intento. Pedir una pista, equivocarte, agotar el tiempo o ver la solución cuenta como fallo.</p>
+ <div class="stats" style="margin-top:12px"><div class="stat"><b>${d.length}</b><span>posiciones hoy</span></div><div class="stat"><b>${streak()}</b><span>días seguidos</span></div><div class="stat"><b>${pct(wk)}</b><span>aciertos en los últimos 7 días</span></div><div class="stat"><b>${seen}</b><span>de ${P.length.toLocaleString("es-AR")} posiciones practicadas</span></div></div></div>
+ <div class="grid2"><div class="card"><h3>Sesiones de 20 sin errores</h3>${ss.length?ss.map(s=>row(new Date(s.t).toLocaleDateString(),Array.from({length:s.n},(_,i)=>({ok:i<s.score?1:0})))).join(""):'<p class="small">Todavía no hay sesiones. Cada sesión combina los tres ejercicios en 10 posiciones de las jugadas 6 a 20.</p>'}
+ <h3 style="margin-top:14px">Por ejercicio</h3>${["find","safe","threat"].map(m=>row({find:"Mejor jugada",safe:"¿Es segura?",threat:"Detectá la amenaza"}[m],L.filter(l=>(l.m||"find")===m))).join("")}
+ <h3 style="margin-top:14px">Por fase</h3>${grp(p=>p.ph,["opening","middlegame","endgame"],TN)}
+ <h3 style="margin-top:14px">Por tipo de error</h3>${grp(p=>p.k,["allowed","missed","quiet"],KN)}
+ <h3 style="margin-top:14px">Por época</h3>${grp(p=>p.era,["VIEJA","NEW"],{VIEJA:"Partidas anteriores",NEW:"Partidas recientes"})}</div>
+ <div class="card"><h3>Temas que menos resolvés</h3>${thl.length?thl.map(([x,a])=>row(TN[x]||x,a,x)).join(""):'<p class="small">Aparece después de unos intentos por tema.</p>'}
+ <h3 style="margin-top:14px">Lo que más permitís en tus partidas</h3>${topT.map(([x,n])=>`<div class="brow"><span>${practiceTag(x)}</span><div class="tr"><i style="width:${n/maxT*100}%;background:var(--bad)"></i></div><span class="n">${n} veces</span></div>`).join("")}
+ <h3 style="margin-top:14px">Posiciones que te siguen costando</h3>${worst.length?worst.map(([id,r])=>{const p=byId[id];return `<div class="ln"><div>${esc(TN[p.ph]||p.ph)}, jugada ${p.mv} con ${p.side==="white"?"blancas":"negras"}<div class="sub">${esc((p.op||"").split(":")[0])} · errores: ${r.miss} · intentos: ${r.n}</div></div><button class="btn" data-id="${esc(id)}">Reintentar</button></div>`}).join(""):'<p class="small">Sin pendientes. Las posiciones falladas vuelven después de unos ejercicios y al día siguiente.</p>'}</div></div>`;
+}
+$("progBox").onclick=e=>{const b=e.target.closest("button[data-id]");if(!b)return;show("drill");if(sessionFor[mode])setMode("find");startPos(byId[b.dataset.id],"find")};
+function show(v){document.querySelectorAll("#nav button").forEach(b=>b.setAttribute("aria-current",b.dataset.v===v));
+ document.querySelectorAll(".view").forEach(s=>s.hidden=s.id!=="v-"+v)}
+$("nav").onclick=e=>{const b=e.target.closest("button");if(b)show(b.dataset.v)};
+addEventListener("claude:export",e=>e.detail.setRows("#progBox",Object.entries(store.pos).filter(([id])=>byId[id]).map(([id,r])=>{const p=byId[id];return{Game:p.url,Move:p.mv,Side:p.side,Phase:p.ph,Error:JN[p.j],"Your move":p.pl,Best:p.good[0][1],Tries:r.n,Solved:r.ok,Missed:r.miss}})));
+
+// ---------- boot ----------
+loadLocal();applySettings();draw();renderGoal();
+async function boot(){
+ try{
+  const res=await fetch("positions.json");const reader=res.body.getReader();let got=0,chunks=[];
+  for(;;){const{done:d,value}=await reader.read();if(d)break;chunks.push(value);got+=value.length;$("kick").textContent=`Cargando tus posiciones… ${Math.round(got/1024)} KB`}
+  P=JSON.parse(new TextDecoder().decode(await new Blob(chunks).arrayBuffer()));byId=Object.fromEntries(P.map(p=>[p.id,p]));
+ }catch(e){$("kick").textContent="No se pudieron cargar las posiciones. Volvé a abrir la página.";return}
+ const localGames=await journeyHistory.analyses(),times={};
+ const existing=new Set(P.map(p=>p.id));
+ for(const g of localGames){
+  try{for(const position of journeyHistory.positions(g,Chess)){
+   if(existing.has(position.id))continue;
+   times[position.id]=g.t;P.push(position);byId[position.id]=position;existing.add(position.id);
+  }}catch(err){console.warn('Análisis incompleto',g.id,err)}
+ }
+ const count=P.filter(p=>p.src==='local').length;
+ $('fSrc').querySelector('[value="local"]').textContent='Mis análisis · '+count+' posiciones';
+ if(location.hash==='#local'){store.settings.src='local';$('fSrc').value='local'}
+ const tc={};P.forEach(p=>new Set([...p.ta,...p.tm]).forEach(x=>tc[x]=(tc[x]||0)+1));
+ $("fT").insertAdjacentHTML("beforeend",Object.entries(tc).sort((a,b)=>b[1]-a[1]).map(([x,n])=>`<option value="${esc(x)}">${esc(TN[x]||x)} (${n})</option>`).join(""));
+ $("fT").value=store.settings.t||"";
+ renderPool();renderProg();renderGoal();
+ const m=new URLSearchParams(location.search).get("modo")==="repetidos"?"rep":store.settings.mode||"find";mode=soloMo||m==="c20"||m==="rep"&&!location.search?"find":m;document.querySelectorAll("#modes button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===mode));
+ await connectDb();repReady=readMotives(times);titulo();
+ if(soloMo){await repReady;renderPool();$("solo").hidden=false;$("solo").innerHTML=`Solo tus errores de este tipo: <b>${RE.NAMES[soloMo]}</b> · <button class="lk" id="soloNo">Ver todos</button>`;
+  $("soloNo").onclick=()=>{soloMo=null;$("solo").hidden=true;history.replaceState(null,"",location.pathname);renderPool();next()}}
+ next();
+}
+boot();
+}
+</script>
+</body>
+</html>
