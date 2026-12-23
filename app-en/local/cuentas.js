@@ -8,7 +8,7 @@ window.journeyCuentas = (() => {
     Lichess: u => 'https://lichess.org/api/user/' + u,
     'Chess.com': u => 'https://api.chess.com/pub/player/' + u.toLowerCase(),
   };
-  const PRIVADO = 'No password needed: your games are public. Everything stays saved in this browser.';
+  const PRIVADO = 'No password needed: your games are public.';
   const lim = s => String(s ?? '').replace(/[&<>"]/g, c => '&#' + c.charCodeAt(0) + ';');
   async function guardar(lista) {
     const r = await fetch(RUTA + '?p=cuentas/main', { method: 'PUT', body: JSON.stringify({ d: { lista }, t: Date.now() }) });
