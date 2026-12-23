@@ -38,9 +38,9 @@ w.stdout.on('data', x => (registro += x)); w.stderr.on('data', x => (registro +=
   const get = (p, ns) => p.evaluate(ns => fetch('/api/db/' + ns).then(r => r.json()).then(x => x['progress/main']?.d), ns);
   const entrar = async p => { await p.click('#cuenta .entrar'); await listo(p); };
   const listo = async p => {
-    await p.waitForFunction(() => /Todo sincronizado/.test(document.querySelector('#cuenta [role=status]')?.textContent));
+    await p.waitForFunction(() => /Sincronización completa/.test(document.querySelector('#cuenta [role=status]')?.textContent));
     await p.waitForTimeout(700); // puede recargar para mostrar lo que llegó
-    await p.waitForFunction(() => /Todo sincronizado/.test(document.querySelector('#cuenta [role=status]')?.textContent));
+    await p.waitForFunction(() => /Sincronización completa/.test(document.querySelector('#cuenta [role=status]')?.textContent));
   };
   const sinc = async p => { await p.click('#cnYa'); await listo(p); };
   const dos = async (p, id) => { await p.click(id); await p.click(id); };
@@ -119,7 +119,7 @@ w.stdout.on('data', x => (registro += x)); w.stderr.on('data', x => (registro +=
   // Borrar la cuenta deja el progreso en el navegador y la sesión deja de valer.
   if (process.env.FOTO) await pc.screenshot({ path: process.env.FOTO });
   const antes = (await pc.context().cookies()).find(c => c.name === '__Host-blundertopia').value;
-  await dos(pc, '#cnBorrar'); await pc.waitForFunction(() => /Cuenta borrada/.test(document.querySelector('#cuenta [role=status]').textContent));
+  await dos(pc, '#cnBorrar'); await pc.waitForFunction(() => /Cuenta eliminada/.test(document.querySelector('#cuenta [role=status]').textContent));
   assert.equal((await get(pc, 'puzzles')).log.length, 7);
   assert.equal(await post({ Origin: S, Cookie: '__Host-blundertopia=' + antes }, '{"nac":"x","desde":0,"cambios":[]}'), 401);
   persona = 'ana'; await pc.reload(); await pc.waitForSelector('#cuenta .entrar'); await entrar(pc);
