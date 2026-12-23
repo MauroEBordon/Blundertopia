@@ -18,9 +18,12 @@
   var U = { tool: TOOL, start: now(), active: 0, clicks: 0, keys: 0, writes: 0, moves: 0, hashes: [], last: now(), visible: !document.hidden };
   var sentOpen = false;
   function postUsage(evs, beacon) {
+    // En internet, al irse de la página no se toca la base: Safari congela la página con lo que estaba escribiendo a medias,
+    // y las que se abren después esperan para siempre. Queda anotado y lo guarda la próxima página, al abrir.
+    if (beacon && WEB) return queueUsage(evs);
     var body = JSON.stringify(evs);
     try {
-      if (beacon && !WEB && navigator.sendBeacon && navigator.sendBeacon('/api/usage', body)) return;
+      if (beacon && navigator.sendBeacon && navigator.sendBeacon('/api/usage', body)) return;
       fetch('/api/usage', { method: 'POST', body: body, keepalive: true }).catch(function () { queueUsage(evs); });
     } catch (e) { queueUsage(evs); }
   }
@@ -30,6 +33,7 @@
   function flushQueue() {
     try { var q = JSON.parse(localStorage.getItem('cj-usage-q') || '[]'); if (q.length) { localStorage.removeItem('cj-usage-q'); postUsage(q); } } catch (e) {}
   }
+  if (WEB) flushQueue(); // antes de que la página lea el uso
   var dev = (function () { var ua = navigator.userAgent; return /Android|iPhone|iPad|Mobile/i.test(ua) ? 'phone' : 'pc'; })();
   function tick() {
     var t = now();
@@ -42,7 +46,7 @@
     addEventListener(ev, function () { tick(); U.lastAct = now(); if (ev === 'pointerdown') U.clicks++; if (ev === 'keydown') U.keys++; }, { passive: true, capture: true });
   });
   setInterval(tick, 5000);
-  document.addEventListener('visibilitychange', function () { tick(); if (document.hidden) sendSession(false); });
+  document.addEventListener('visibilitychange', function () { tick(); if (document.hidden) sendSession(false); else if (WEB) flushQueue(); });
   addEventListener('hashchange', function () { if (U.hashes.length < 30) U.hashes.push(location.hash); });
   var sentAt = 0, sentMoves = 0;
   function sendSession(final, at) {

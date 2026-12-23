@@ -8,6 +8,9 @@ function idioma(req) {
   const a = (req.headers.get('Accept-Language') || '').trim().toLowerCase();
   return a && !a.startsWith('es') ? 'en' : 'es';
 }
+// Safari (y todo navegador de iPhone) guarda congelada la página de la que te vas, con lo que tenía a medio guardar en la base,
+// y las siguientes quedan esperando. Con no-store no la guarda: la cierra. Los demás navegadores lo resuelven solos.
+const esSafari = req => /AppleWebKit/.test(req.headers.get('User-Agent') || '') && !/Chrome\//.test(req.headers.get('User-Agent'));
 export default {
   async fetch(req, env) {
     const url = new URL(req.url);
@@ -15,7 +18,10 @@ export default {
     if (req.method !== 'GET' && req.method !== 'HEAD') return new Response('No', { status: 405 });
     if (url.hostname.startsWith('www.')) return Response.redirect(url.href.replace('//www.', '//'), 301);
     const ruta = url.pathname.replace(/\/index\.html$/, '/');
-    const buscar = p => env.ASSETS.fetch(new Request(new URL(p, url.origin), { method: req.method, headers: req.headers }));
+    const pagina = ruta.endsWith('/'), safari = pagina && esSafari(req), headers = new Headers(req.headers);
+    // Sin esto, «no cambió» le haría usar la copia que ya tenía.
+    if (safari) for (const h of ['If-None-Match', 'If-Modified-Since']) headers.delete(h);
+    const buscar = p => env.ASSETS.fetch(new Request(new URL(p, url.origin), { method: req.method, headers }));
     let r;
     if (idioma(req) === 'en' && !ruta.startsWith('/_en/')) {
       r = await buscar('/_en' + ruta);
@@ -30,7 +36,8 @@ export default {
     r.headers.set('Vary', 'Cookie, Accept-Language');
     // Los buscadores muestran solo blundertopia.com, no la dirección provisoria.
     if (url.hostname.endsWith('.workers.dev')) r.headers.set('X-Robots-Tag', 'noindex');
-    if (ruta.endsWith('/') || /\.(json|gz)$/.test(ruta) || ruta === '/sound.js') r.headers.set('Cache-Control', 'private, no-cache');
+    if (safari) r.headers.set('Cache-Control', 'no-store');
+    else if (pagina || /\.(json|gz)$/.test(ruta) || ruta === '/sound.js') r.headers.set('Cache-Control', 'private, no-cache');
     return r;
   },
 };

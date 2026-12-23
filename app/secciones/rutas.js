@@ -34,6 +34,11 @@ addEventListener('hashchange', ruta);
 document.addEventListener('keydown', e => {
   if (e.key === 'Enter' && e.target.matches('tr[data-k]')) e.target.click();
 });
+// Que nunca quede esperando sin decir nada. Si después abre, el cartel se va solo.
+setTimeout(() => {
+  const c = $('#carga');
+  if (c) c.textContent = 'Está tardando más de lo normal. Si sigue así, cerrá esta pestaña y abrí Blundertopia en una nueva.';
+}, 12000);
 Promise.all([abrir(), abrirProgreso()])
   .then(() => {
     elegirRitmo();
