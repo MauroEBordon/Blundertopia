@@ -6,6 +6,7 @@ const inicioPanel = (() => {
     sesion = { done: 0, total: 0 };
   const reloj = () => {
     const o = opciones();
+    if (CELULAR.matches) return `${botonesJugar(o)}<a class="lk" href="/secciones/#jugar">Cambiar reloj, color o nivel</a>`;
     return `${seg(
       'inicioTc',
       o.time,

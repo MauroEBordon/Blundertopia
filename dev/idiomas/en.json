@@ -3062,7 +3062,23 @@
     "...d5 frena e4.": "...d5 stops e4.",
     "5 a 12 h": "5 to 12 h",
     "12 a 18 h": "12 to 18 h",
-    "18 a 24 h": "18 to 24 h"
+    "18 a 24 h": "18 to 24 h",
+    "Cambiar reloj, color o nivel": "Change clock, color or level",
+    "Jugada {0} · {1}{2}": "Move {0} · {1}{2}",
+    "· te quedan {0}:{1}": "· {0}:{1} left",
+    "Seguir la partida": "Resume game",
+    "Empezar otra": "Start another",
+    "Cambiar": "Change",
+    "Desafíos": "Challenges",
+    "Automático": "Automatic",
+    "Sube cuando ganás y baja cuando perdés.": "Goes up when you win and down when you lose.",
+    "Elegirlo yo": "Pick it myself",
+    "De 600 a 2230.": "From 600 to 2230.",
+    "{0} · fijo": "{0} · fixed",
+    "{0} · automático": "{0} · automatic",
+    "Preparando a Maia…": "Getting Maia ready…",
+    "Preparando a Maia": "Getting Maia ready",
+    "Volver a Jugar": "Back to Play"
   },
   "archivos": {
     "inicio/inicio.js": {
