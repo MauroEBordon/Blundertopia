@@ -8,6 +8,8 @@ fs.rmSync(sitio, { recursive: true, force: true });
 fs.cpSync(app, sitio, { recursive: true });
 fs.cpSync(ingles, path.join(sitio, '_en'), { recursive: true });
 const lista = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => (e.isDirectory() ? lista(path.join(d, e.name)) : [path.join(d, e.name)]));
+// Cambiarla hace que todos los navegadores vuelvan a bajar los js y css.
+const SERIE = 'b';
 const huella = f => crypto.createHash('sha1').update(fs.readFileSync(f)).digest('hex').slice(0, 10);
 
 // Los archivos grandes compartidos están una sola vez en app/shared (igual que en dev/servidor/main.go).
@@ -18,7 +20,8 @@ function compartido(rel) {
 }
 for (const f of lista(sitio).filter(f => f.endsWith('.html'))) {
   const en = f.startsWith(path.join(sitio, '_en') + path.sep), dir = path.posix.dirname(path.relative(en ? path.join(sitio, '_en') : sitio, f).split(path.sep).join('/'));
-  let html = fs.readFileSync(f, 'utf8').replace(/((?:<script\b[^>]*\bsrc|<link\b[^>]*\bhref)=["'])([^"'?:]+\.(?:js|css))(\?v=[^"']*)?(["'])/g, (_, a, url, v = '', z) => {
+  let html = fs.readFileSync(f, 'utf8').replace(/((?:<script\b[^>]*\bsrc|<link\b[^>]*\bhref)=["'])([^"'?:]+\.(?:js|css))(\?v=[^"']*)?(["'])/g, (_, a, url, v0 = '', z) => {
+    const v = v0 && v0 + SERIE;
     const rel = url.startsWith('/') ? url.slice(1) : path.posix.normalize(path.posix.join(dir, url));
     // En inglés, el archivo traducido va con su propia dirección: así no pasa por el trabajador.
     if (en && fs.existsSync(path.join(ingles, rel))) return a + '/_en/' + rel + v + z;
@@ -29,7 +32,7 @@ for (const f of lista(sitio).filter(f => f.endsWith('.html'))) {
   });
   const antes = html, web = ['nube.js', 'navegador.js'].map(n => {
     const t = en && fs.existsSync(path.join(ingles, 'local', n));
-    return `<script src="${t ? '/_en' : ''}/local/${n}?v=${huella(path.join(t ? ingles : app, 'local', n))}"></script>`;
+    return `<script src="${t ? '/_en' : ''}/local/${n}?v=${huella(path.join(t ? ingles : app, 'local', n))}${SERIE}"></script>`;
   }).join('');
   html = html.replace(/<script\b[^>]*\bsrc="[^"]*\/local\/shim\.js/, m => web + m);
   if (html === antes && /\/local\//.test(html) && !/classic\.html$/.test(f)) console.log('Sin base de datos: ' + path.relative(sitio, f));
