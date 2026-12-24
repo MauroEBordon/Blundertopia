@@ -7,7 +7,7 @@
 // En cada página revisa: errores, archivos que no cargan, carteles de carga que no se van, textos rotos (undefined, NaN), textos en el
 // otro idioma, contenido que se sale de la pantalla y enlaces muertos. Después toca todos los botones y listas y vuelve a revisar.
 const fs = require('node:fs'), path = require('node:path');
-const { partidas } = require('./partidas-prueba.cjs'), { NAVEGADOR, abrirNav, conServidor, mirar, sembrar, textosMal } = require('./comun.cjs');
+const { partidas } = require('./partidas-prueba.cjs'), { NAVEGADOR, abrirNav, conServidor, mirar, sembrar, seCerro, avisarCierre, textosMal } = require('./comun.cjs');
 const { SOLO, PAGINA, FOTOS, LISTA } = process.env;
 let S = '';
 if (FOTOS) fs.mkdirSync(FOTOS, { recursive: true });
@@ -58,10 +58,10 @@ async function abrirNavegador(nav, r) {
   const p = await c.newPage();
   r.pagina = '';
   p.on('pageerror', e => !CORTADO.test(e.message) && !(r.saliendo && RED.test(e.message)) && anotar(r, r.pagina, 'ERROR ' + String(e.message).split('\n')[0] + (r.toque ? ` (al tocar ${r.toque})` : '')));
-  // Archivos que no terminaron de bajar porque ya se pasó a otra página: 2152398850 en Firefox, «access control checks» en Safari.
+  // Archivos que no terminaron de bajar porque ya se pasó a otra página: 2152398850 en Firefox, «access control checks» en Safari. «juggler» es la pieza con que Playwright maneja Firefox.
   p.on('console', m => {
     if (m.type() !== 'error') return;
-    const { pagina, toque } = r, IGNORAR = /lichess\.org|chess\.com|Failed to load resource|downloadable font.*status=2152398850|due to access control checks|wasm streaming (compile )?failed|falling back to ArrayBuffer|TypeError: Load failed/i;
+    const { pagina, toque } = r, IGNORAR = /lichess\.org|chess\.com|Failed to load resource|downloadable font.*status=2152398850|due to access control checks|wasm streaming (compile )?failed|falling back to ArrayBuffer|TypeError: Load failed|chrome:\/\/juggler/i;
     const nota = t => IGNORAR.test(t) || anotar(r, pagina, 'CONSOLA ' + t.split('\n')[0].slice(0, 200) + (toque ? ` (al tocar ${toque})` : ''));
     if (!/JSHandle@/.test(m.text())) return nota(m.text());
     // Firefox no dice qué error es: hay que pedírselo a la página. Si ya no está, es un pedido cortado al pasar a otra.
@@ -206,20 +206,33 @@ async function tocarTodo(p, r, ruta) {
 
 const enlaces = new Set();
 async function recorrer(nav, r, paginas) {
-  const p = await abrirNavegador(nav, r);
-  for (const ruta of paginas) {
-    r.pagina = ruta;
-    r.toque = '';
-    await abrir(p, r, ruta);
-    await p.waitForTimeout(500);
-    await sinCarga(p, r);
-    const x = await revisar(p, r);
-    for (const h of x?.enlaces || []) enlaces.add(h);
-    if (FOTOS) await p.screenshot({ path: `${FOTOS}/${r.nombre}${ruta.replace(/[^a-z0-9]+/gi, '_')}.png` });
-    await tocarTodo(p, r, ruta);
-    if (r.afuera) anotar(r, ruta, 'PIDE AFUERA ' + r.afuera), (r.afuera = null);
+  let p = await abrirNavegador(nav, r), repetida = '';
+  for (let i = 0; i < paginas.length; i++) {
+    const ruta = paginas[i];
+    try {
+      await recorrerPagina(p, r, ruta);
+    } catch (e) {
+      if (!seCerro(e) || repetida === ruta) throw e;
+      avisarCierre(`${r.nombre} ${ruta}`);
+      repetida = ruta;
+      await p.context().close();
+      p = await abrirNavegador(nav, r);
+      i--;
+    }
   }
   await p.context().close();
+}
+async function recorrerPagina(p, r, ruta) {
+  r.pagina = ruta;
+  r.toque = '';
+  await abrir(p, r, ruta);
+  await p.waitForTimeout(500);
+  await sinCarga(p, r);
+  const x = await revisar(p, r);
+  for (const h of x?.enlaces || []) enlaces.add(h);
+  if (FOTOS) await p.screenshot({ path: `${FOTOS}/${r.nombre}${ruta.replace(/[^a-z0-9]+/gi, '_')}.png` });
+  await tocarTodo(p, r, ruta);
+  if (r.afuera) anotar(r, ruta, 'PIDE AFUERA ' + r.afuera), (r.afuera = null);
 }
 
 conServidor(async url => {

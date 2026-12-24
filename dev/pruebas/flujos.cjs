@@ -6,7 +6,7 @@
 //   FOTOS=carpeta                                       captura al final de cada uno (y siempre de los que fallan)
 const assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path');
 const { Chess } = require('../../app/shared/chess.js');
-const { partida, partidas } = require('./partidas-prueba.cjs'), { NAVEGADOR, abrirNav, conServidor, mirar, sembrar, textosMal } = require('./comun.cjs');
+const { partida, partidas } = require('./partidas-prueba.cjs'), { NAVEGADOR, abrirNav, conServidor, mirar, sembrar, seCerro, avisarCierre, textosMal } = require('./comun.cjs');
 let S = '';
 const { SOLO, VARIANTE, FOTOS } = process.env, FALLAS = FOTOS || path.join(require('node:os').tmpdir(), 'flujos-fallas');
 fs.mkdirSync(FALLAS, { recursive: true });
@@ -445,7 +445,7 @@ conServidor(async url => {
     const cola = nombres.flatMap(n => ['es-compu', 'en-compu', 'es-celular', 'en-celular'].filter(v => (!VARIANTE || VARIANTE === v) && !(NAVEGADOR === 'firefox' && v.endsWith('celular'))).flatMap(v => Array(+process.env.REPETIR || 1).fill([n, v]))), total = cola.length;
     await Promise.all(Array.from({ length: +process.env.JUNTOS || 4 }, async () => {
       for (let t; (t = cola.shift()); ) {
-        const [n, v] = t, r = { nombre: n + '-' + v, en: v.startsWith('en'), movil: v.endsWith('celular') }, t0 = Date.now();
+        const [n, v, repetido] = t, r = { nombre: n + '-' + v, en: v.startsWith('en'), movil: v.endsWith('celular') }, t0 = Date.now();
         const c = await nav.newContext({ locale: r.en ? 'en-US' : 'es-AR', acceptDownloads: true, ...(r.movil ? { viewport: { width: 390, height: 780 }, hasTouch: true, isMobile: true } : { viewport: { width: 1366, height: 820 } }) });
         c.setDefaultTimeout(12000);
         await sembrar(c, r.nombre);
@@ -474,6 +474,12 @@ conServidor(async url => {
           if (FOTOS) await p.screenshot({ path: `${FOTOS}/${r.nombre}.png` });
           console.log(`OK ${r.nombre} ${Math.round((Date.now() - t0) / 1000)} s`);
         } catch (e) {
+          if (seCerro(e) && !repetido && !errores.length) {
+            avisarCierre(r.nombre);
+            cola.push([n, v, true]);
+            await c.close();
+            continue;
+          }
           await p.screenshot({ path: `${FALLAS}/${r.nombre}.png` }).catch(() => {});
           fallas.push(r.nombre);
           console.log(`✗ ${r.nombre}: ${e.message.split('\n').slice(0, 3).join(' ').slice(0, 260)}${errores.length ? ' · ' + errores[0] : ''}`);

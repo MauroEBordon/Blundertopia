@@ -79,4 +79,9 @@ const sembrar = (contexto, nombre) =>
       return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
     };
   }, nombre + (process.env.AZAR || ''));
-module.exports = { NAVEGADOR, sembrar, abrirNav, conServidor, OTRO, mirar, textosMal };
+// El Firefox de las pruebas a veces muere (violación de memoria del navegador) al salir de una página con el motor andando.
+// Solo en ese caso, y una vez por página o recorrido, se empieza de nuevo. Queda anotado: si pasa dos veces seguidas, es una falla.
+const seCerro = e => NAVEGADOR === 'firefox' && /^page\.goto: Page crashed/.test(e.message);
+const avisarCierre = donde => console.log(`${process.env.GITHUB_ACTIONS ? '::warning::' : '! '}Firefox se cerró solo al cambiar de página: ${donde}. Se repite una vez.`);
+
+module.exports = { seCerro, avisarCierre, NAVEGADOR, sembrar, abrirNav, conServidor, OTRO, mirar, textosMal };
