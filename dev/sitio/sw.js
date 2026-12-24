@@ -39,9 +39,16 @@ const pedir = d => fetch(d === '/puzzle/' ? '/puzzle/HQ-Z7yxUFCznmambZoZmdnZoIhA
 addEventListener('install', e => e.waitUntil((async () => {
   const c = await copias, hay = new Set((await c.keys()).map(r => new URL(r.url).pathname));
   const faltan = Object.keys(ARCHIVOS).filter(d => !pesado(d) && !hay.has(clave(d)) && (L === 'en' ? !Object.hasOwn(ARCHIVOS, '/_en' + d) : !d.startsWith('/_en/')));
-  await Promise.all([0, 1, 2, 3].map(async () => {
-    for (let d; (d = faltan.shift());) await guardar(d, await pedir(d));
-  }));
+  // Las páginas van de a una por segundo: Cloudflare frena a quien pide más de 20 en 10 segundos, y también se frenaría lo que abras mientras tanto.
+  const paginas = faltan.filter(d => d.endsWith('/')), resto = faltan.filter(d => !d.endsWith('/'));
+  await Promise.all([...[0, 1, 2, 3].map(async () => {
+    for (let d; (d = resto.shift());) await guardar(d, await pedir(d));
+  }), (async () => {
+    for (const d of paginas) {
+      await guardar(d, await pedir(d));
+      await new Promise(ok => setTimeout(ok, 1000));
+    }
+  })()]);
   await skipWaiting();
 })()));
 addEventListener('activate', e => e.waitUntil((async () => {
