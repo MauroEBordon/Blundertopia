@@ -2,6 +2,7 @@
 // Cada persona tiene su propio objeto (Durable Object) con su base. Nadie más que su sesión llega a él.
 // De Google se guarda solo el correo, para mostrar con qué cuenta entraste. Sus llaves no se guardan.
 import { DurableObject } from 'cloudflare:workers';
+import { CONTEOS, LLAVE_NUMEROS, numeros } from './numeros.js';
 
 const GOOGLE = 'https://accounts.google.com/o/oauth2/v2/auth',
   LLAVES = 'https://oauth2.googleapis.com/token';
@@ -14,7 +15,8 @@ const ANIO = 365 * 864e5,
   DOCS = 10000, // registros por persona
   CUPO = 3000, // registros por persona y por día: el límite diario del plan gratis es de todos
   MINUTO = 90, // pedidos por persona y por minuto
-  SESIONES = 20;
+  SESIONES = 20,
+  AVISOS = 5000; // del conteo de uso, por día: si alguien lo infla, no gasta el límite de todos
 
 const b64 = b => btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 const azar = () => b64(crypto.getRandomValues(new Uint8Array(32)));
@@ -76,6 +78,18 @@ export class Cuenta extends DurableObject {
     return true;
   }
 
+  // El conteo de uso va en un objeto aparte, que no es la cuenta de nadie: cuántos por día, y nada más.
+  // Usa esta misma clase porque una nueva impediría volver a una versión anterior desde Cloudflare.
+  async contar(que) {
+    this.sql.exec('CREATE TABLE IF NOT EXISTS conteo(dia TEXT, que TEXT, n INTEGER, PRIMARY KEY(dia, que)) WITHOUT ROWID');
+    const dia = new Date(Date.now() - 8 * 36e5).toISOString().slice(0, 10); // el de Argentina, desde las 5
+    if ((this.sql.exec('SELECT sum(n) AS n FROM conteo WHERE dia=?', dia).one().n || 0) >= AVISOS) return;
+    this.sql.exec('INSERT INTO conteo VALUES(?,?,1) ON CONFLICT DO UPDATE SET n=n+1', dia, que);
+  }
+  async conteo() {
+    return this.sql.exec("SELECT 1 FROM sqlite_master WHERE name='conteo'").toArray().length ? this.sql.exec('SELECT dia, que, n FROM conteo ORDER BY dia').toArray() : [];
+  }
+
   // Guarda lo que manda un navegador y le devuelve lo que cambió desde la última vez.
   // Un cambio entra solo si parte de la versión actual; si no, el navegador recibe esa versión, junta las dos y vuelve a mandar.
   async sinc(h, { nac, desde, cambios }) {
@@ -134,6 +148,8 @@ export async function cuentas(req, env, url) {
   const activo = !!(env.GOOGLE_ID && env.GOOGLE_SECRETO) && ['blundertopia.com', 'localhost'].includes(url.hostname);
   // Freno por conexión, antes de despertar la base de nadie.
   if (env.FRENO && !(await env.FRENO.limit({ key: req.headers.get('CF-Connecting-IP') || '' })).success) return json({}, 429);
+  const conteo = () => env.CUENTAS.get(env.CUENTAS.idFromName('conteo'));
+  if (ruta === 'numeros' && req.method === 'GET') return (await huella(url.searchParams.get('k') || '')) === (env.LLAVE_NUMEROS || LLAVE_NUMEROS) ? numeros(await conteo().conteo()) : json({}, 404);
   const [id, llave] = (galleta(req, SESION) || '').split('.');
   let mia = null;
   if (/^[0-9a-f]{64}$/.test(id) && llave) try { mia = env.CUENTAS.get(env.CUENTAS.idFromString(id)); } catch {}
@@ -181,6 +197,12 @@ export async function cuentas(req, env, url) {
 
   // Solo desde nuestras páginas.
   if (req.method !== 'POST' || req.headers.get('Origin') !== url.origin) return json({}, 403);
+  if (ruta === 'contar') {
+    const que = await leer(req, 20);
+    if (!CONTEOS.some(c => c[0] === que)) return json({}, 400);
+    await conteo().contar(que);
+    return json({ ok: true });
+  }
   if (!mia) return json({}, 401);
   const chau = [poner(SESION, '', 0)];
   if (ruta === 'salir') { await mia.salir(h); return json({ ok: true }, 200, chau); }

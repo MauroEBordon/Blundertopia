@@ -23,6 +23,38 @@
 
   const nube = window.journeyNube.montar({ base, pedir, cierre, real }); // tu cuenta, si tenés
 
+  // Conteo anónimo de uso: cada navegador avisa una sola vez, a lo sumo, que lo empezó a usar alguien, que trajo partidas,
+  // que terminó un ejercicio y que volvió otro día. Va solo esa palabra, sin cookies ni identificador (dev/sitio/cuentas.js suma uno).
+  // Lo que ya avisó queda en localStorage. Quien usaba el sitio desde antes no entra, y quien pide no ser rastreado tampoco.
+  const CONTEO = 'cj-conteo';
+  function contar(que) {
+    try {
+      if (navigator.globalPrivacyControl || navigator.doNotTrack === '1') return;
+      const x = JSON.parse(localStorage.getItem(CONTEO)), marcar = v => localStorage.setItem(CONTEO, JSON.stringify({ ...JSON.parse(localStorage.getItem(CONTEO)), [que]: v }));
+      if (!x || x.antes || x[que]) return;
+      marcar(1);
+      const falla = () => marcar(); // se intenta de nuevo la próxima vez
+      real('/account/contar', { method: 'POST', body: que, credentials: 'omit', keepalive: true }).then(r => r.ok || falla(), falla);
+    } catch {}
+  }
+  try {
+    if (!localStorage.getItem(CONTEO)) localStorage.setItem(CONTEO, JSON.stringify(localStorage.getItem('cj-ajustes') ? { antes: 1 } : {}));
+  } catch {}
+  // Cuenta desde el primer toque: abrir la página y nada más es una visita, y los robots no tocan.
+  for (const ev of ['pointerdown', 'keydown']) addEventListener(ev, () => {
+    try {
+      const x = JSON.parse(localStorage.getItem(CONTEO)), hoy = new Date(Date.now() - 5 * 36e5).toDateString(); // el día empieza a las 5
+      if (!x || x.antes || x.volvio) return;
+      if (!x.dia) localStorage.setItem(CONTEO, JSON.stringify({ ...x, dia: hoy }));
+      contar('empezo');
+      if (x.dia && x.dia !== hoy) contar('volvio');
+    } catch {}
+  }, { passive: true, capture: true });
+  const contarGuardado = (ns, p, d) => {
+    if ((ns === 'inbox' || ns === 'analysis') && /^games\/(?!maia)/.test(p)) contar('importo');
+    if (p.startsWith('runs/') || (p.startsWith('progress/') && (d?.log?.length || d?.hechas?.length))) contar('ejercicio');
+  };
+
   async function coleccion(ns) {
     await nube.lista;
     const s = (await base).transaction('docs').objectStore('docs'),
@@ -56,7 +88,11 @@
     if (!NOMBRE.test(ns)) return error('bad ns', 400);
     if (metodo === 'GET') return json(await coleccion(ns));
     if (!p || p.length > 300) return error('bad path', 400);
-    if (metodo === 'PUT') return json((await guardar([[ns, p, JSON.parse(cuerpo)]])) ? { ok: true } : { kept: 'newer' });
+    if (metodo === 'PUT') {
+      const x = JSON.parse(cuerpo), n = await guardar([[ns, p, x]]);
+      if (n) contarGuardado(ns, p, x?.d);
+      return json(n ? { ok: true } : { kept: 'newer' });
+    }
     if (metodo !== 'DELETE') return error('method', 405);
     const tx = (await base).transaction('docs', 'readwrite');
     const s = tx.objectStore('docs'), fin = cierre(tx);

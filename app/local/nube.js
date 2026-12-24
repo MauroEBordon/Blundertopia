@@ -286,7 +286,9 @@ window.journeyNube = (() => {
         const tx = (await base).transaction(['docs', 'uso'], 'readwrite'), fin = cierre(tx);
         tx.objectStore('docs').clear(); tx.objectStore('uso').clear();
         await fin;
+        const conteo = localStorage.getItem('cj-conteo'); // si no, este navegador se contaría de nuevo (navegador.js)
         localStorage.clear();
+        if (conteo) localStorage.setItem('cj-conteo', conteo);
       },
     };
   }

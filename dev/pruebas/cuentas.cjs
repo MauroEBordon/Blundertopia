@@ -16,7 +16,7 @@ const google = http.createServer((q, r) => {
   r.end(JSON.stringify({ id_token: [b({}), b({ iss: 'https://accounts.google.com', aud: 'prueba', sub: persona, email: persona + '@example.com', nonce: pedido.nonce, exp: Date.now() / 1000 + 60 }), 'x'].join('.') }));
 }).listen(8790);
 const datos = fs.mkdtempSync(path.join(os.tmpdir(), 'cuentas-'));
-const w = spawn('npx', ['wrangler', 'dev', '--port', '8787', '--host', 'localhost:8787', '--local-protocol', 'http', '--persist-to', datos, '--var', 'GOOGLE_ID:prueba', '--var', 'GOOGLE_SECRETO:s', '--var', 'GOOGLE_PAGINA:http://localhost:8790/pagina', '--var', 'GOOGLE_LLAVES:http://localhost:8790/llaves'], { cwd: raiz, detached: true });
+const w = spawn('npx', ['wrangler', 'dev', '--port', '8787', '--host', 'localhost:8787', '--local-protocol', 'http', '--persist-to', datos, '--var', 'GOOGLE_ID:prueba', '--var', 'LLAVE_NUMEROS:ZV54ZnTZ0-d7wF7R3je0tryJ94iCn588Z552h7QQyJs', '--var', 'GOOGLE_SECRETO:s', '--var', 'GOOGLE_PAGINA:http://localhost:8790/pagina', '--var', 'GOOGLE_LLAVES:http://localhost:8790/llaves'], { cwd: raiz, detached: true });
 let registro = '';
 w.stdout.on('data', x => (registro += x)); w.stderr.on('data', x => (registro += x));
 
@@ -130,5 +130,43 @@ w.stdout.on('data', x => (registro += x)); w.stderr.on('data', x => (registro +=
   persona = 'ana'; await pc.reload(); await pc.waitForSelector('#cuenta .entrar'); await entrar(pc);
   assert.equal((await get(pc, 'puzzles')).log.length, 7);
   console.log('OK: borrar la cuenta y volver a crearla');
+
+  // El conteo de uso: cada navegador suma una vez en cada columna, sin cookies y sin decir quién es.
+  const numeros = async () => [...(await fetch(S + '/account/numeros?k=prueba').then(r => r.text())).matchAll(/<dd>(\d+)/g)].map(m => +m[1]);
+  const visita = async inicio => {
+    const c = await nav.newContext({ locale: 'es-AR' }), p = await c.newPage(), avisos = [];
+    if (inicio) await c.addInitScript(inicio);
+    await c.route(/lichess\.org|chess\.com/, r => r.abort());
+    p.on('request', r => /contar/.test(r.url()) && avisos.push([r.postData(), r.headers().cookie]));
+    await p.clock.install();
+    await p.goto(S + '/creditos/');
+    const guardar = (ns, ruta, d) => p.evaluate(([ns, ruta, d]) => fetch(`/api/db/${ns}?p=${ruta}`, { method: 'PUT', body: JSON.stringify({ d, t: Date.now() }) }).then(() => 0), [ns, ruta, d]);
+    const todo = async () => {
+      await p.mouse.click(5, 5); await p.mouse.click(5, 5);
+      await guardar('analysis', 'games/maia1', {}); await guardar('puzzles', 'progress/main', { log: [] }); await p.waitForTimeout(400);
+    };
+    return { c, p, avisos, guardar, todo };
+  };
+  const n0 = await numeros(), v = await visita();
+  await v.p.waitForTimeout(400);
+  assert.deepEqual(v.avisos, [], 'abrir la página no cuenta');
+  await v.todo();
+  assert.deepEqual(v.avisos, [['empezo', undefined]], 'ni una partida con Maia ni un progreso vacío cuentan');
+  for (let i = 0; i < 2; i++) { await v.guardar('inbox', 'games/a' + i, {}); await v.guardar('puzzles', 'progress/main', { log: [[1]] }); }
+  await v.p.clock.setSystemTime(Date.now() + 864e5);
+  await v.todo(); await v.p.reload(); await v.todo();
+  assert.deepEqual(v.avisos.map(x => x[0]), ['empezo', 'importo', 'ejercicio', 'volvio']);
+  assert.deepEqual(await numeros(), n0.map(x => x + 1));
+  for (const inicio of ["Object.defineProperty(navigator, 'globalPrivacyControl', { get: () => true })", "localStorage.getItem('cj-conteo') || localStorage.setItem('cj-ajustes', '{}')"]) {
+    const o = await visita(inicio);
+    await o.todo(); await o.guardar('inbox', 'games/a', {});
+    await o.p.waitForTimeout(300);
+    assert.deepEqual(o.avisos, [], 'no cuenta a quien pide no ser rastreado ni a quien ya usaba el sitio');
+  }
+  const contar = (h, b) => fetch(S + '/account/contar', { method: 'POST', headers: h, body: b }).then(r => r.status);
+  assert.deepEqual([await contar({}, 'empezo'), await contar({ Origin: S }, 'otra'), await contar({ Origin: S }, 'x'.repeat(50))], [403, 400, 400]);
+  assert.equal((await fetch(S + '/account/numeros?k=otra')).status, 404);
+  if (process.env.FOTO) { await v.p.setViewportSize({ width: 390, height: 780 }); await v.p.goto(S + '/account/numeros?k=prueba'); await v.p.screenshot({ path: process.env.FOTO + '.numeros.png' }); await v.p.goto(S + '/privacy/'); await v.p.screenshot({ path: process.env.FOTO + '.priv.png', fullPage: true }); }
+  console.log('OK: el conteo de uso');
   await nav.close();
 })().catch(e => { console.error(e, '\n' + registro.slice(-1500)); process.exitCode = 1; }).finally(() => { try { process.kill(-w.pid); } catch {} google.close(); setTimeout(() => process.exit(), 500); });

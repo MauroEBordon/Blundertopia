@@ -59,6 +59,10 @@ Cada error propio se puede compartir con un enlace, `/puzzle/<código>`. El cód
 
 Entrar con Google queda apagado hasta cargar en Cloudflare los secretos `GOOGLE_ID` y `GOOGLE_SECRETO` (en tu compu, en `.dev.vars`, fuera de git). La dirección de vuelta que pide Google es `https://blundertopia.com/account/google`. Cada persona tiene su propio Durable Object con SQLite. Lo que corre en el navegador es `app/local/nube.js` (sincroniza) y `app/local/cuenta.js` (la pantalla). Prueba completa, con un Google de mentira: `node dev/pruebas/cuentas.cjs`.
 
+## Conteo de uso
+
+Cuántos navegadores empiezan a usar el sitio, traen partidas, terminan un ejercicio y vuelven otro día. `app/local/navegador.js` avisa una sola vez por cada cosa, `dev/sitio/cuentas.js` guarda solo el total por día y `dev/sitio/numeros.js` los muestra en `/account/numeros`, con un enlace privado. Si cambia lo que se cuenta, hay que cambiar también Privacidad. Prueba: `dev/pruebas/cuentas.cjs`.
+
 ## Problemas e ideas
 
 Con el botón Reportar de la app o en la sección Issues de este repositorio.
