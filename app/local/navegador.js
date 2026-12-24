@@ -54,6 +54,9 @@
   // Sale una vez por día como mucho. En las vistas previas las cuentas no están activadas: ahí se muestra igual, hacia Perfil.
   const OFRECIO = 'cj-ofrecio';
   const GOOGLE = '<svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.7 1.2 9.2 3.6l6.9-6.9C35.9 2.4 30.5 0 24 0 14.6 0 6.5 5.4 2.6 13.2l8 6.2C12.4 13.7 17.7 9.5 24 9.5Z"/><path fill="#4285F4" d="M47 24.6c0-1.6-.2-3.1-.4-4.6H24v9h12.9c-.6 3-2.3 5.5-4.8 7.2l7.7 6C44.4 38 47 32 47 24.6Z"/><path fill="#FBBC05" d="M10.5 28.6a14.5 14.5 0 0 1 0-9.2l-8-6.2a24 24 0 0 0 0 21.6l8-6.2Z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.2 1.5-4.9 2.3-8.2 2.3-6.3 0-11.6-4.2-13.5-9.9l-8 6.2C6.5 42.6 14.6 48 24 48Z"/></svg>';
+  // Tras la tercera jugada del día en cualquier tablero.
+  let jugadas = 0;
+  document.addEventListener('cj-jugada', () => ++jugadas === 3 && ofrecer());
   async function ofrecer() {
     try {
       const hoy = new Date(Date.now() - 5 * 36e5).toDateString(); // el día empieza a las 5
@@ -65,18 +68,20 @@
       e.id = 'ofrece';
       e.setAttribute('aria-label', 'Iniciar sesión');
       e.style.cssText = 'position:fixed;z-index:95;right:16px;bottom:16px;width:min(340px,calc(100vw - 32px));padding:16px 44px 16px 16px;background:#1d221d;border:1px solid #39413a;color:#e6dfd0;font-size:15px;line-height:1.45;box-shadow:0 10px 30px #0008;opacity:0;transition:opacity .25s';
-      if (matchMedia('(max-width:760px)').matches) (e.style.bottom = 'auto'), (e.style.top = '62px'); // en el teléfono, arriba: abajo están los botones
+      const compu = !matchMedia('(max-width:760px)').matches;
+      if (compu) e.style.cssText += ';bottom:auto;top:84px;right:24px;width:380px;padding:22px 48px 22px 22px;border-top:3px solid #e6be72;font-size:16px;transform:translateY(-8px);transition:opacity .35s,transform .35s';
+      else e.style.cssText += ';bottom:auto;top:0;left:0;right:0;width:auto;padding:0 44px 0 0;border-width:0 0 1px;box-shadow:none'; // en el teléfono ocupa el lugar de la barra: no tapa el tablero ni los botones
       const ir = x.activo ? '/account/login?volver=' + encodeURIComponent(location.pathname) : '/profile/';
-      e.innerHTML = `<p style="margin:0">Iniciá sesión para guardar tus partidas y tu progreso en todos tus dispositivos.</p><a href="${ir}" style="display:inline-flex;align-items:center;gap:10px;min-height:42px;margin-top:12px;padding:0 14px;border:1px solid #4a544b;color:inherit;font-weight:500;text-decoration:none">${GOOGLE}<span>Iniciar sesión con Google</span></a><button type="button" aria-label="Cerrar" style="position:absolute;top:4px;right:4px;width:40px;height:40px;border:0;background:none;color:#aaaa9e;font:inherit;font-size:22px;line-height:1;cursor:pointer">×</button>`;
+      e.innerHTML = `${compu ? '<h2 style="margin:0 0 8px;font:500 22px/1.2 News,serif;color:#e6be72">Guardá tu progreso</h2>' : ''}<p style="margin:0">Iniciá sesión para guardar tus partidas y tu progreso en todos tus dispositivos.</p><a href="${ir}" style="display:inline-flex;align-items:center;gap:10px;min-height:42px;margin-top:12px;padding:0 14px;border:1px solid #4a544b;color:inherit;font-weight:500;text-decoration:none">${GOOGLE}<span>Iniciar sesión con Google</span></a><button type="button" aria-label="Cerrar" style="position:absolute;top:4px;right:4px;width:40px;height:40px;border:0;background:none;color:#aaaa9e;font:inherit;font-size:22px;line-height:1;cursor:pointer">×</button>`;
+      if (!compu) e.innerHTML = `<a href="${ir}" style="display:flex;align-items:center;gap:12px;min-height:60px;padding:8px 8px 8px 16px;color:inherit;text-decoration:none">${GOOGLE}<span>Iniciá sesión con Google para guardar tu progreso.</span></a><button type="button" aria-label="Cerrar" style="position:absolute;top:10px;right:4px;width:40px;height:40px;border:0;background:none;color:#aaaa9e;font:inherit;font-size:22px;line-height:1;cursor:pointer">×</button>`;
       e.querySelector('button').onclick = () => e.remove();
       document.body.append(e);
-      requestAnimationFrame(() => (e.style.opacity = 1));
+      requestAnimationFrame(() => ((e.style.opacity = 1), (e.style.transform = 'none')));
     } catch {}
   }
   const contarGuardado = (ns, p, d) => {
     if ((ns === 'inbox' || ns === 'analysis') && /^games\/(?!maia)/.test(p)) contar('importo');
-    if (p.startsWith('runs/') || (p.startsWith('progress/') && (d?.log?.length || d?.hechas?.length))) contar('ejercicio'), ofrecer();
-    else if (ns.startsWith('warmup') && p.startsWith('games/')) ofrecer();
+    if (p.startsWith('runs/') || (p.startsWith('progress/') && (d?.log?.length || d?.hechas?.length))) contar('ejercicio');
   };
 
   async function coleccion(ns) {

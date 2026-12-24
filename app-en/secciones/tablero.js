@@ -80,6 +80,7 @@ class Tablero {
     if (!m) return false;
     this.sel = null;
     this.mover(m);
+    document.dispatchEvent(new Event('cj-jugada'));
     return true;
   }
   poner(p) {

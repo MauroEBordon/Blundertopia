@@ -166,6 +166,15 @@
   function input(board, o) {
     board.classList.add('cb-board');
     const isSel = o.isSel || (s => { const e = board.querySelector(`[data-s="${s}"]`); return !!(e && e.classList.contains('sel')); });
+    // avisa cuando una jugada de la persona cambió la posición (lo usa el aviso de iniciar sesión)
+    const firma = () => { let t = ''; board.querySelectorAll('[data-s]').forEach(q => { const p = pieceOf(q); t += p ? keyOf(p) : '.'; }); return t; };
+    let vista = '';
+    const avisa = fn => (...a) => {
+      vista = firma(); const r = fn(...a);
+      setTimeout(() => { const f = firma(); if (f !== vista) { vista = f; document.dispatchEvent(new Event('cj-jugada')); } }, 150);
+      return r;
+    };
+    o = Object.assign({}, o, { tap: avisa(o.tap), drop: o.drop && avisa(o.drop) });
     const drop = o.drop || ((f, t) => o.tap(t));
     const at = (x, y) => {
       const els = document.elementsFromPoint ? document.elementsFromPoint(x, y) : [document.elementFromPoint(x, y)];

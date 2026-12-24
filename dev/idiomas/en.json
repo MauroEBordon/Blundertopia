@@ -2960,6 +2960,8 @@
     "Sin conexión. La sincronización se reanudará automáticamente.": "Offline. Sync will resume automatically.",
     "Opcional. Guarda tu progreso y lo sincroniza entre tus dispositivos.": "Optional. Saves your progress and syncs it across your devices.",
     "Iniciar sesión con Google": "Sign in with Google",
+    "Iniciá sesión con Google para guardar tu progreso.": "Sign in with Google to save your progress.",
+    "Guardá tu progreso": "Save your progress",
     "No se pudo iniciar sesión. Intentá nuevamente.": "Could not sign in. Try again.",
     "Iniciá sesión nuevamente para seguir sincronizando.": "Sign in again to keep syncing.",
     "Este navegador contiene el progreso de otra cuenta. Sesión iniciada como": "This browser contains another account's progress. Signed in as",
