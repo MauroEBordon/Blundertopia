@@ -316,7 +316,7 @@ function actividad(_, el) {
   };
   if (!m.has(S.dia)) S.dia = null;
   el.innerHTML = `<div id="dd"></div><div class="g12" style="margin:44px 0">${dentro()}</div><h2 style="margin-bottom:10px">All your moves, year by year</h2><p style="max-width:900px">Your most active day was ${F(mej)}, with ${tot(m.get(mej))} moves. Your longest streak was ${rm} days in a row, up to ${F(ru)}.</p><p class="mut ch" style="margin:10px 0 24px">Includes moves from every time control. The day starts at 5 am. Select a day to see its games.</p>
- <div class="ano" style="border:0;padding:0"><span></span><div class="meses">${MES.map((x, i) => `<span style="left:${((i * 30.44 + 1) / 371) * 100}%">${x}</span>`).join('')}</div><span></span></div>
+ <div class="anos"><div class="ano" style="border:0;padding:0"><span></span><div class="meses">${MES.map((x, i) => `<span style="left:${((i * 30.44 + 1) / 371) * 100}%">${x}</span>`).join('')}</div><span></span></div>
  ${A1.map(a => {
    const p = new Date(a, 0, 1),
      o = (p.getDay() + 6) % 7,
@@ -333,7 +333,11 @@ function actividad(_, el) {
        : `<button tabindex="-1" aria-hidden="true" style="${st}"></button>`;
    }
    return `<div class="ano"><h3>${a}</h3><div class="dias">${h}</div><p class="num"><b>${miles(k0.reduce((q, k) => q + tot(m.get(k)), 0))}</b> moves<br><span class="mut">over ${k0.length} ${k0.length === 1 ? 'day' : 'days'}</span></p></div>`;
- }).join('')}`;
+ }).join('')}</div>`;
+  // En el celular el año no entra entero y se desliza: arranca en tu último día con jugadas.
+  const an1 = $('.anos'),
+    ult = [...an1.querySelectorAll('.dias')][0]?.querySelectorAll('.v');
+  if (ult?.length) an1.scrollLeft = ult[ult.length - 1].offsetLeft - an1.clientWidth + 60;
   pintaDia();
 }
 ACC.dia = v => {

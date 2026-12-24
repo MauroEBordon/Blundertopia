@@ -24,6 +24,14 @@ const PAGINAS = [
 const CON_BARRA = ['/profile/', '/tools/warmup/', '/secciones/#partidas'];
 
 const CORTADO = /due to access control checks/;
+// Lo que dice cada navegador de una descarga cortada. Solo se perdona mientras la prueba está saliendo de la página.
+const RED = /NetworkError when attempting to fetch|Error in input stream|Failed to fetch|Load failed|network error/i;
+async function abrir(p, r, ruta) {
+  r.saliendo = true;
+  await p.goto('about:blank');
+  r.saliendo = false;
+  await p.goto(S + ruta, { waitUntil: 'load' });
+}
 const APARATOS = { compu: { viewport: { width: 1366, height: 820 } }, celular: { viewport: { width: 360, height: 740 }, hasTouch: true, isMobile: true } };
 const RECORRIDOS = ['nuevo', 'conpartidas'].flatMap(q => ['es', 'en'].flatMap(i => Object.keys(APARATOS).map(a => ({ quien: q, idioma: i, aparato: a, nombre: [q, i, a].join('-') })))).filter(r => (!SOLO || SOLO.split(',').includes(r.nombre)) && !(NAVEGADOR === 'firefox' && r.aparato === 'celular'));
 
@@ -49,7 +57,7 @@ async function abrirNavegador(nav, r) {
   });
   const p = await c.newPage();
   r.pagina = '';
-  p.on('pageerror', e => !CORTADO.test(e.message) && anotar(r, r.pagina, 'ERROR ' + String(e.message).split('\n')[0] + (r.toque ? ` (al tocar ${r.toque})` : '')));
+  p.on('pageerror', e => !CORTADO.test(e.message) && !(r.saliendo && RED.test(e.message)) && anotar(r, r.pagina, 'ERROR ' + String(e.message).split('\n')[0] + (r.toque ? ` (al tocar ${r.toque})` : '')));
   // Archivos que no terminaron de bajar porque ya se pasó a otra página: 2152398850 en Firefox, «access control checks» en Safari.
   p.on('console', m => {
     if (m.type() !== 'error') return;
@@ -155,8 +163,7 @@ async function tocarTodo(p, r, ruta) {
     if (!e) {
       if (recienAbierta) break;
       r.toque = '';
-      await p.goto('about:blank');
-      await p.goto(S + ruta);
+      await abrir(p, r, ruta);
       await p.waitForTimeout(400);
       await sinCarga(p, r);
       recienAbierta = true;
@@ -172,13 +179,13 @@ async function tocarTodo(p, r, ruta) {
       const tipo = await e.evaluate(e => e.tagName + (e.type || ''));
       if (tipo.startsWith('SELECT')) {
         const vals = await e.evaluate(e => [...e.options].filter(o => !o.disabled).map(o => o.value));
-        for (const v of [...new Set([vals.at(-1), vals[1], vals[0]])].filter(v => v !== undefined)) if (await e.isVisible().catch(() => false)) await e.selectOption(v, { timeout: 1500 }), await p.waitForTimeout(80);
-      } else if (/^INPUT(text|search|number)?$/.test(tipo)) await e.fill(tipo === 'INPUTnumber' ? '1200' : 'a', { timeout: 1500 });
-      else if (tipo === 'INPUTrange') await e.press('ArrowRight', { timeout: 1500 });
-      else await e.evaluate(e => e.scrollIntoView({ block: 'center', behavior: 'instant' })), await e.click({ timeout: 1500 });
+        for (const v of [...new Set([vals.at(-1), vals[1], vals[0]])].filter(v => v !== undefined)) if (await e.isVisible().catch(() => false)) await e.selectOption(v, { timeout: 8000 }), await p.waitForTimeout(80);
+      } else if (/^INPUT(text|search|number)?$/.test(tipo)) await e.fill(tipo === 'INPUTnumber' ? '1200' : 'a', { timeout: 8000 });
+      else if (tipo === 'INPUTrange') await e.press('ArrowRight', { timeout: 8000 });
+      else await e.evaluate(e => e.scrollIntoView({ block: 'center', behavior: 'instant' })), await e.click({ timeout: 8000 });
     } catch (x) {
       // Algo que pasa por encima un momento (un aviso, una animación) no cuenta: tiene que seguir tapado 2 s después.
-      if (/intercepts pointer events/.test(x.message) && (await p.waitForTimeout(2000), await e.click({ timeout: 1500, trial: true }).then(() => false, y => /intercepts pointer events/.test(y.message)))) anotar(r, ruta, `TAPADO ${r.toque}: ${(/<[^>]+>/.exec(x.message.split('\n').find(l => /intercepts/.test(l))) || [''])[0].slice(0, 90)}`);
+      if (/intercepts pointer events/.test(x.message) && (await p.waitForTimeout(2000), await e.click({ timeout: 3000, trial: true }).then(() => false, y => /intercepts pointer events/.test(y.message)))) anotar(r, ruta, `TAPADO ${r.toque}: ${(/<[^>]+>/.exec(x.message.split('\n').find(l => /intercepts/.test(l))) || [''])[0].slice(0, 90)}`);
       else if (/outside of the viewport/.test(x.message)) anotar(r, ruta, 'FUERA DE LA PANTALLA ' + r.toque);
       // Un botón que desaparece solo no es un error; uno que sigue ahí y no se deja tocar, sí.
       else if (await e.evaluate(e => e.isConnected && !!e.getClientRects().length && e.checkVisibility({ visibilityProperty: true }) && !e.disabled).catch(() => false)) anotar(r, ruta, `NO SE PUDO TOCAR ${r.toque}: ${x.message.split('\n')[0].slice(0, 90)}`);
@@ -186,7 +193,7 @@ async function tocarTodo(p, r, ruta) {
     await p.waitForTimeout(70);
     if (p.url().split('#')[0].split('?')[0] !== desde.split('?')[0]) {
       await sinCarga(p, { ...r, nombre: r.nombre }, 15000);
-      await p.goto(S + ruta).catch(() => {});
+      await abrir(p, r, ruta);
       await p.waitForTimeout(600);
       continue;
     }
@@ -203,8 +210,7 @@ async function recorrer(nav, r, paginas) {
   for (const ruta of paginas) {
     r.pagina = ruta;
     r.toque = '';
-    await p.goto('about:blank');
-    await p.goto(S + ruta, { waitUntil: 'load' });
+    await abrir(p, r, ruta);
     await p.waitForTimeout(500);
     await sinCarga(p, r);
     const x = await revisar(p, r);

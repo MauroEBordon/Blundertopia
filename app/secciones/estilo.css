@@ -732,6 +732,31 @@ tr.on {
 .meses span {
   position: absolute;
 }
+/* Celular: días de un tamaño que se pueda tocar, y el año se desliza de costado. */
+@media (max-width: 760px) {
+  .anos {
+    position: relative;
+    overflow-x: auto;
+    padding-bottom: 6px;
+  }
+  .ano {
+    grid-template-columns: 1060px;
+    gap: 8px;
+    width: 1060px;
+  }
+  .ano > span:empty {
+    display: none;
+  }
+  .ano h3,
+  .ano p {
+    position: sticky;
+    left: 0;
+    width: max-content;
+  }
+  .ano p br {
+    display: none;
+  }
+}
 .aplista {
   overflow: auto;
   max-height: max(260px, calc(100vh - 560px));
