@@ -412,8 +412,24 @@ const FLUJOS = {
     }
     assert.ok(tocados.includes('save'), 'el repaso de errores no llega a guardar ninguno: ' + tocados);
     assert.doesNotMatch(await texto(p), /undefined|NaN/);
+    // Lo que se resuelve en Inicio cuenta en Corregir jugadas, una sola vez.
+    await p.goto(S + '/');
+    await p.locator('#solution').click();
+    await p.waitForSelector('#again:not([hidden])');
+    const hechas = () => p.evaluate(async () => {
+      const lee = async ns => (await (await fetch('/api/db/' + ns)).json())['progress/main']?.d, b = await lee('blunder'), l = (b?.log || []).filter(x => x.why === 'inicio');
+      return { inicio: (await lee('coachv2'))?.hechas?.length || 0, propia: !/Lichess/.test(document.querySelector('#sceneOrigin')?.textContent || ''), log: l.length, n: b?.pos[l[0]?.id]?.n };
+    });
+    await hasta(p, async () => (await hechas()).inicio === 1, 'Inicio no anota la posición');
+    assert.ok((await hechas()).propia, 'Inicio no muestra primero tus errores');
     await p.goto(S + '/tools/blunder/');
     await hasta(p, () => p.locator('#bShow').isEnabled(), 'Corregir jugadas no tiene posiciones después de analizar');
+    for (let i = 0; i < 2; i++) {
+      await hasta(p, async () => (await hechas()).log === 1, 'Corregir jugadas no cuenta lo resuelto en Inicio');
+      assert.deepEqual([(await hechas()).log, (await hechas()).n], [1, 1], 'lo de Inicio se cuenta más de una vez');
+      await p.reload();
+      await hasta(p, () => p.locator('#bShow').isEnabled(), 'Corregir jugadas no vuelve a abrir');
+    }
     await p.locator('#bShow').click();
     await p.waitForSelector('#reveal:not([hidden])');
     await p.goto(S + '/secciones/#est-resumen');

@@ -92,6 +92,7 @@ function markFailed(){
  if(daily&&!review){state.plan.pending=current[0];save()}
 }
 function solved(move,revealed=false){
+ anotarHecha(current[0],!failed)
  window.moveSound?.(move,dropping);if(freePlay)return finishScene(move,revealed)
  active=false;last=[move.from,move.to];selected='';draw()
  id('status').textContent=(revealed?'Solución':'Bien')+' · '+move.san
@@ -170,11 +171,16 @@ function schedule(previous,ok,day){
  const step=ok?Math.min((previous?.step??-1)+1,4):-1
  return {step,day,due:day+[1,2,4,14,30][Math.max(step,0)]}
 }
+// Cada posición terminada, también las repetidas: Corregir jugadas las suma a su progreso (deInicio, en tools/blunder).
+function anotarHecha(key,ok){
+ state.hechas=[...state.hechas||[],{t:Date.now(),key,ok}].slice(-500)
+ save()
+}
 function recordAttempt(item,ok){
  const key=item[0],previous=state.cards[key],day=today()
  if(previous&&previous.due>day)return
  state.cards[key]=schedule(previous,ok,day)
- state.attempts.push({day,key,phase:bank.get(key).p,ok,tag:0,gap:previous?day-previous.day:0})
+ state.attempts.push({day,t:Date.now(),key,phase:bank.get(key).p,ok,tag:0,gap:previous?day-previous.day:0})
  state.attempts=recent(state.attempts)
  save()
 }
