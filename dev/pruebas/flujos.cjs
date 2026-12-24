@@ -535,7 +535,7 @@ const FLUJOS = {
   // La barra lleva a cada sección y se ve entera, con sus íconos en el celular.
   // El pie está en todas las páginas, menos mientras se juega o se resuelve. Cafecito, solo desde Argentina.
   async pie(p) {
-    const pie = p.locator('#pie footer'), cafecito = p.locator('#pie a[href*="cafecito"]');
+    const version = p.locator('#pie small'), pie = p.locator('#pie footer'), cafecito = p.locator('#pie a[href*="cafecito"]');
     await p.goto(S + '/terms/');
     await p.evaluate(() => localStorage.setItem('cj-dentro', 1)); // sin la portada
     for (const [pais, n] of [['AR', 1], ['UY', 0]]) {
@@ -545,6 +545,7 @@ const FLUJOS = {
         await p.goto('about:blank');
         await p.goto(S + u);
         await hasta(p, () => pie.isVisible(), 'no está el pie en ' + u);
+        assert.match(await version.innerText(), /^v1\.\d+$/, 'versión en ' + u);
         assert.deepEqual([await cafecito.count(), await p.locator('#pie a[href*="sponsors"]').count()], [n, 1], `donaciones desde ${pais} en ${u}`);
       }
     }

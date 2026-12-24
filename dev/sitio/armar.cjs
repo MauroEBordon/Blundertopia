@@ -51,6 +51,18 @@ function juntar(html) {
   return serie(html, '<link rel="stylesheet" href="([^"?]+)\\?v=[^"]*">', 'css', d => `<link rel="stylesheet" href="${d}">`);
 }
 
+// v1.N, con N = cuántos commits hay hasta este: sube solo con cada publicación. Si el historial vino recortado, se completa.
+// Si no se puede contar, no se muestra ninguna: mejor eso que un número equivocado.
+const VERSION = (() => {
+  const git = (...a) => require('node:child_process').execFileSync('git', a, { cwd: raiz, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+  try {
+    if (git('rev-parse', '--is-shallow-repository') === 'true') git('fetch', '--unshallow', 'origin', git('rev-parse', 'HEAD'));
+    return 'v1.' + git('rev-list', '--count', 'HEAD');
+  } catch {
+    console.log('Sin número de versión: no se pudo leer el historial');
+    return '';
+  }
+})();
 const COLOR = '#141815'; // el fondo de la app
 const buscadores = require('./buscadores.json');
 
@@ -107,7 +119,8 @@ for (const [d, lang, description] of [['', 'es', buscadores[0].texto.es], ['_en'
     const d = '/' + path.relative(sitio, f).split(path.sep).join('/').replace(/(^|\/)index\.html$/, '$1'), h = huella(f);
     archivos[d] = (fs.statSync(f).size > PESADO ? '!' : '') + h;
     // La página lleva su huella: así sw.js sabe si recibió la última.
-    if (d.endsWith('/')) fs.appendFileSync(f, `<!--${h}-->`);
+    // También lleva la versión que muestra el pie (app/local/v2.js). Va después de la huella: publicar no obliga a bajar de nuevo lo que no cambió.
+    if (d.endsWith('/')) fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replace(/<html\b/i, m => m + (VERSION && ` data-version="${VERSION}"`)) + `<!--${h}-->`);
   }
   const paginas = Object.fromEntries(buscadores.map(p => [p.en, '/_en' + p.archivo]));
   fs.writeFileSync(path.join(sitio, 'sw.js'), fs.readFileSync(path.join(__dirname, 'sw.js'), 'utf8').replace('{/*ARCHIVOS*/}', () => JSON.stringify(archivos)).replace('{/*PAGINAS*/}', () => JSON.stringify(paginas)));
@@ -121,5 +134,5 @@ fs.writeFileSync(path.join(sitio, 'robots.txt'), `User-agent: *\nAllow: /\n\nSit
 fs.writeFileSync(path.join(sitio, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${buscadores.flatMap(p => [p.es, p.en].map(d =>
   `<url><loc>${ORIGEN}${d}</loc>${['es', 'en'].map(k => `<xhtml:link rel="alternate" hreflang="${k}" href="${ORIGEN}${p[k]}"/>`).join('')}</url>`)).join('\n')}\n</urlset>\n`);
 // Qué commit está publicado: blundertopia.com/version.json. Lo mira dev/pruebas/en-vivo.cjs después de publicar.
-fs.writeFileSync(path.join(sitio, 'version.json'), JSON.stringify({ commit: process.env.WORKERS_CI_COMMIT_SHA || 'local' }));
+fs.writeFileSync(path.join(sitio, 'version.json'), JSON.stringify({ commit: process.env.WORKERS_CI_COMMIT_SHA || 'local', version: VERSION }));
 console.log('Listo: sitio/ (' + lista(sitio).length + ' archivos)');

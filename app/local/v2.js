@@ -150,6 +150,8 @@ window.journeyMenu = true;
   // en las herramientas, cuando el tablero está a la vista; en Maia y en la sesión, por local/tokens.css.
   // Cafecito es solo para Argentina: el país lo marca dev/sitio/trabajador.js en la página.
   if (window.ChessJourney.web) {
+    // La versión de la página que está abierta la escribe dev/sitio/armar.cjs.
+    const { version = '', pais } = document.documentElement.dataset;
     const pie = document.createElement('div');
     pie.id = 'pie';
     pie.attachShadow({ mode: 'open' }).innerHTML = `<style>
@@ -157,11 +159,12 @@ window.journeyMenu = true;
  :host{display:block;position:sticky;top:100vh;clear:both;color:#aaaa9e;font:16px/1.4 DM,system-ui}
  footer{display:flex;flex-wrap:wrap;align-items:center;gap:0 28px;max-width:1720px;margin:auto;padding:14px 28px;box-sizing:border-box;border-top:1px solid #39413a}
  p{margin:0 auto 0 0}
+ small{margin-left:8px;font-size:12px;color:#8a8b80}
  a{color:inherit;text-decoration:none;line-height:44px}
  a:hover{color:#e6dfd0}
  :focus-visible{outline:2px solid #e6be72;outline-offset:2px}
  @media(max-width:760px){footer{padding:14px 16px}p{flex-basis:100%}}
- </style><footer><p>Gratis y de código abierto.</p><a href="/secciones/#entrenar">Ver los ejercicios</a><a href="https://github.com/MauroEBordon/Blundertopia">Código</a><a href="https://github.com/MauroEBordon/Blundertopia/issues">Informar un problema</a><a href="/privacy/">Privacidad</a><a href="/terms/">Términos</a><a href="/creditos/">Créditos</a>${document.documentElement.dataset.pais === 'AR' ? '<a href="https://cafecito.app/blundertopia">Donar en Cafecito</a>' : ''}<a href="https://github.com/sponsors/MauroEBordon">Donar en GitHub</a></footer>`;
+ </style><footer><p>Gratis y de código abierto. <small>${version}</small></p><a href="/secciones/#entrenar">Ver los ejercicios</a><a href="https://github.com/MauroEBordon/Blundertopia">Código</a><a href="https://github.com/MauroEBordon/Blundertopia/issues">Informar un problema</a><a href="/privacy/">Privacidad</a><a href="/terms/">Términos</a><a href="/creditos/">Créditos</a>${pais === 'AR' ? '<a href="https://cafecito.app/blundertopia">Donar en Cafecito</a>' : ''}<a href="https://github.com/sponsors/MauroEBordon">Donar en GitHub</a></footer>`;
     const poner = () => {
       document.body.append(pie);
       const t = document.body.dataset.studio && document.querySelector('#board');
