@@ -2,7 +2,7 @@
 @import url('/local/type.css?v=c265d82e4f');
 @import url('/local/pieces.css?v=43fd2c94b1');
 @import url('/local/tools.css?v=1a934e5878');
-@import url('/local/movil.css?v=2e4aad22a4');
+@import url('/local/movil.css?v=65f43c5d8a');
 #cj-nav{display:none!important}
 html:root{--cj-bg:#141815;--cj-panel:#1d221d;--cj-panel2:#29302a;--cj-line:#39413a;--cj-line2:#4a544b;--cj-ink:#e6dfd0;--cj-mute:#aaaa9e;--cj-acc:#e6be72;--cj-acc-ink:#141815;--cj-acc-soft:#e6be7233;--cj-r:2px}
 html:root{--bg:#141815;--card:#1d221d;--pn:#1d221d;--pn2:#29302a;--panel:#1d221d;--ink:#e6dfd0;--mut:#aaaa9e;--mute:#aaaa9e;--line:#39413a;--ln:#39413a;--lt:var(--clara);--dk:var(--oscura);--sqL:var(--clara);--sqD:var(--oscura);--fr:#1d221d;--acc:#e6be72;--good:#6eb4a4;--bad:#d26f55}

@@ -238,6 +238,14 @@
       o.tap(q.dataset.s);
     });
     board.addEventListener('contextmenu', e => { if (d) e.preventDefault(); });
+    // En el celular el clic llega recién al levantar el dedo. Si la jugada abrió algo encima del tablero (elegir la pieza al coronar), ese clic caía ahí y lo cerraba.
+    let propio = false;
+    document.addEventListener('pointerdown', e => { propio = board.contains(e.target); }, true);
+    document.addEventListener('click', e => {
+      if (!propio || !e.detail) return;
+      propio = false;
+      if (!(board.contains(e.target) && e.target.closest('[data-s]'))) { e.preventDefault(); e.stopPropagation(); }
+    }, true);
   }
 
   // ---------- history: step back through the jugadas anteriores ----------

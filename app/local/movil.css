@@ -61,6 +61,10 @@
   .dum:not(:has(.eje)) > :first-child:empty, .dum:not(:has(.eje)) > :nth-child(2) { display: none; }
   .dos.ap .lst .r { grid-template-columns: minmax(0, 1fr) auto !important; }
   .dos.ap table { font-size: 14px; }
+  /* En Safari las letras son un poco más anchas y la tabla no entraba. */
+  .dos.ap > #ap { min-width: 0; overflow-x: auto; }
+  .dos.ap :is(th, td) { padding-inline: 3px; }
+  .dos.ap table:not(:has(tbody tr)) { display: none; }
   .dos.ap .lst .r > :nth-child(3) { display: none; }
   .bajo span { font-size: 14px; }
   .bajo .ib { min-width: 42px; padding: 0 4px; }

@@ -70,9 +70,9 @@ async function jugarAlgo(p) {
   assert.ok(L.length, 'no hay jugadas legales en ' + fenDe(x));
   const v = { p: 1, n: 3, b: 3, r: 5, q: 9 }, valor = m => {
     c.move(m);
-    const r = c.moves({ verbose: true }).filter(z => z.captured).reduce((a, z) => Math.max(a, v[z.captured] || 0), 0), mate = c.in_checkmate(), tablas = c.in_draw();
+    const r = c.moves({ verbose: true }).filter(z => z.captured).reduce((a, z) => Math.max(a, v[z.captured] || 0), 0), pierde = c.moves().some(z => z.endsWith('#')), mate = c.in_checkmate(), tablas = c.in_draw();
     c.undo();
-    return (mate ? 100 : tablas ? -50 : 0) + (v[m.captured] || 0) - r;
+    return (mate ? 100 : tablas ? -50 : pierde ? -200 : 0) + (v[m.captured] || 0) - r;
   };
   const m = L.map(m => [valor(m), m]).sort((a, b) => b[0] - a[0])[0][1];
   await mover(p, m.from + m.to);
@@ -138,6 +138,7 @@ const FLUJOS = {
   },
   async clean20(p) {
     await p.goto(S + '/tools/clean20/');
+    await hasta(p, async () => (await leer(p)).t.e2 === 'wp', 'no carga el tablero', 60000);
     await p.waitForTimeout(1200);
     await idaYVuelta(p, 'e2e4', 90000);
     await p.locator('#hint').click();
@@ -155,6 +156,27 @@ const FLUJOS = {
     await hasta(p, async () => (await p.locator('#playon').isVisible()) || (await p.locator('#retry').isVisible()) || Object.values((await leer(p)).t).length > 0 && /(Te toca|Tu turno|Your turn)/i.test(await texto(p)), 'el rival no contesta', 90000);
     await p.locator('#new:visible, #next2:visible').first().click();
     await hasta(p, async () => firma(await leer(p)) !== antes, 'otra posición no cambia nada');
+  },
+  // Al coronar se abre la elección de pieza y queda abierta: en el celular, el mismo toque la cerraba.
+  async coronar(p, r) {
+    await p.goto(S + '/tools/puzzles/');
+    await hasta(p, () => p.evaluate(() => typeof cur === 'object' && !!cur?.moves), 'no carga el puzzle');
+    await p.evaluate(() => load(['prueba', 'k7/4P3/8/8/8/8/8/K7 b - - 0 1', 'a8b7 e7e8q', 1500, [], -1]));
+    await hasta(p, () => p.evaluate(() => canMove()), 'no deja mover');
+    await mover(p, 'e7e8');
+    await p.waitForTimeout(400);
+    await p.locator('.promotionPiece.wq').click({ timeout: 4000 });
+    await hasta(p, () => p.evaluate(() => state === 'done'), 'no corona');
+    await p.goto(S + (r.movil ? '/secciones/#jugar' : '/tools/warmup/?nueva=1'));
+    if (r.movil) await p.locator('a.bt').filter({ visible: true }).first().click(), await p.waitForLoadState();
+    if (await p.locator('#start').isVisible().catch(() => false)) await p.locator('#start').click();
+    await p.waitForSelector('#play:not([hidden])', { timeout: 90000 });
+    await idaYVuelta(p, 'e2e4', 90000);
+    await p.evaluate(() => { game.load('8/4P2k/8/8/8/8/8/K7 w - - 0 1'); draw(); });
+    await mover(p, 'e7e8');
+    await p.waitForTimeout(400);
+    await p.locator('[data-piece="r"]').click({ timeout: 4000 });
+    await hasta(p, async () => (await leer(p)).t.e8 === 'wr', 'no corona contra Maia');
   },
   async puzzles(p, r) {
     await p.goto(S + '/tools/puzzles/');
@@ -404,7 +426,7 @@ conServidor(async url => {
           await p.goto(S + '/creditos/');
           await p.addScriptTag({ url: S + '/local/sync.js' });
           await p.evaluate(async L => {
-            ChessJourney.ajustes.set('guias', 'ninguna');
+            ChessJourney.ajustes.set('guias', ['ninguna']);
             for (const t of L) { const g = journeySync.parse(t, 'ana_uno'); if (g) await fetch('/api/db/inbox?p=games/' + g.id, { method: 'PUT', body: JSON.stringify({ d: g, t: Date.now() }) }); }
             if (L.length) await fetch('/api/db/cuentas?p=cuentas/main', { method: 'PUT', body: JSON.stringify({ d: { lista: [{ sitio: 'Lichess', usuario: 'Ana_uno' }] }, t: Date.now() }) });
             localStorage.setItem('cj-sync-at', Date.now());

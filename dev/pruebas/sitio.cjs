@@ -46,7 +46,8 @@ async function abrirNavegador(nav, r) {
   const p = await c.newPage();
   r.pagina = '';
   p.on('pageerror', e => anotar(r, r.pagina, 'ERROR ' + String(e.message).split('\n')[0] + (r.toque ? ` (al tocar ${r.toque})` : '')));
-  p.on('console', m => m.type() === 'error' && !/lichess\.org|chess\.com|Failed to load resource/.test(m.text()) && anotar(r, r.pagina, 'CONSOLA ' + m.text().split('\n')[0].slice(0, 200) + (r.toque ? ` (al tocar ${r.toque})` : '')));
+  // 2152398850 es de Firefox: una letra que no terminó de bajar porque ya se pasó a otra página.
+  p.on('console', m => m.type() === 'error' && !/lichess\.org|chess\.com|Failed to load resource|downloadable font.*status=2152398850/.test(m.text()) && anotar(r, r.pagina, 'CONSOLA ' + m.text().split('\n')[0].slice(0, 200) + (r.toque ? ` (al tocar ${r.toque})` : '')));
   p.on('response', x => x.status() >= 400 && x.url().startsWith(S) && anotar(r, r.pagina, `ARCHIVO ${x.status()} ${x.url().slice(S.length)}`));
   p.on('dialog', d => d.dismiss());
   // La guía se abre sola la primera vez y taparía todo: tiene su propia prueba en flujos.cjs.
@@ -55,7 +56,7 @@ async function abrirNavegador(nav, r) {
   await p.addScriptTag({ url: S + '/local/sync.js' });
   await p.evaluate(async L => {
     const put = (ns, k, d) => fetch(`/api/db/${ns}?p=${encodeURIComponent(k)}`, { method: 'PUT', body: JSON.stringify({ d, t: Date.now() }) }).then(x => { if (!x.ok) throw Error('no guardó ' + ns); });
-    window.ChessJourney?.ajustes.set('guias', 'ninguna');
+    window.ChessJourney?.ajustes.set('guias', ['ninguna']);
     if (!L.length) return;
     const J = window.journeySync;
     await put('cuentas', 'cuentas/main', { lista: [{ sitio: 'Lichess', usuario: 'Ana_uno' }] });
