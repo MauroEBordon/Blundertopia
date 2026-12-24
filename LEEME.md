@@ -37,7 +37,7 @@ y abrir http://localhost:8787. Hace falta Node 22 o más nuevo.
 1. **Rama.** El cambio se hace en una rama aparte, nunca en `main`.
 2. **Pruebas.** Al subir la rama, GitHub corre todas. Tardan unos 25 minutos.
 3. **Vista previa.** Cloudflare publica la rama en `https://<rama>-blundertopia.mauro-e-bordon.workers.dev` (con guiones en lugar de barras), con cuentas aparte y sin entrar con Google, para mirarla antes.
-4. **Publicar.** `git push origin mi-rama:main`. GitHub lo rechaza si ese commit no está «Listo para publicar». Si `main` avanzó mientras tanto, primero `git rebase origin/main` y probar de nuevo.
+4. **Publicar.** En GitHub: Actions > Publicar > Run workflow, elegir la rama y confirmar. O a mano, `git push origin mi-rama:main` (es la única forma si el cambio toca `.github/workflows`). GitHub lo rechaza si ese commit no está «Listo para publicar». Si `main` avanzó mientras tanto, primero `git rebase origin/main` y probar de nuevo.
 5. **Revisión en vivo.** Cloudflare publica `main` solo. Después `.github/workflows/en-vivo.yml` espera a que blundertopia.com tenga ese commit y revisa que las páginas abran. También corre una vez por día.
 
 **Si algo sale mal**, primero volver atrás y después arreglar. En Cloudflare: Workers & Pages > blundertopia > Deployments, elegir la versión anterior y Rollback. Vuelve en segundos, sin esperar las pruebas, y no toca los datos guardados. Después, `git revert` del cambio en una rama y publicarla como cualquier otra: si no, la próxima publicación trae el error de nuevo.

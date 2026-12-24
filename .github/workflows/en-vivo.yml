@@ -23,4 +23,4 @@ jobs:
           node-version: 22
       - run: node dev/pruebas/en-vivo.cjs
         env:
-          COMMIT: ${{ github.event_name == 'push' && github.sha || '' }}
+          COMMIT: ${{ github.ref == 'refs/heads/main' && github.sha || '' }}

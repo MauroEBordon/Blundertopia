@@ -243,7 +243,8 @@ const FLUJOS = {
     await p.goto('about:blank');
     await p.goto(S + '/tools/openings/#sim');
     await p.waitForTimeout(1500);
-    for (let i = 0; i < 6 && !(await leer(p)).blancas; i++) await p.locator('#bNext').click(), await p.waitForTimeout(500);
+    // El color sale por sorteo: con pocos intentos, cada tanto tocaban siempre negras y la prueba fallaba sola.
+    for (let i = 0; i < 40 && !(await leer(p)).blancas; i++) await p.locator('#bNext').click(), await p.waitForTimeout(500);
     await idaYVuelta(p, 'e2e4', 30000);
   },
   async examen(p) {
