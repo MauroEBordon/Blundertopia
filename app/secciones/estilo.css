@@ -1059,6 +1059,15 @@ a.b2 {
 #tip p {
   color: var(--mut);
 }
+#tip .tipsub {
+  color: inherit;
+  font-weight: 600;
+}
+#tip span + .tipsub {
+  margin-top: 7px;
+  padding-top: 8px;
+  border-top: 1px solid var(--ln);
+}
 #tip span:nth-of-type(odd) {
   color: var(--mut);
 }

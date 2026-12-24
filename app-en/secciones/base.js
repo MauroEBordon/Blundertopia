@@ -121,7 +121,7 @@ const segundos = (g, s) => {
 };
 const plural = (n, a, b) => `${miles(n)} ${n === 1 ? a : b}`,
   miles = n => String(n).replace(/\B(?=(\d{3})+$)/g, '.');
-// Ficha al pasar el mouse: un título y renglones [nombre, valor, color].
+// Ficha al pasar el mouse: un título y renglones [nombre, valor, color]. Con valor '' es un subtítulo.
 const tip = (titulo, ...filas) =>
   `data-tip="${X([titulo, ...filas.filter(Boolean).map(f => (Array.isArray(f) ? f.join('\t') : f))].join('\n'))}"`;
 const tipPartida = g => {
@@ -200,7 +200,7 @@ function ficha(b, x, y) {
       `<b>${X(titulo)}</b>` +
       filas
         .map(f => f.split('\t'))
-        .map(([n, v, c]) => (v == null ? `<p>${X(n)}</p>` : `<span>${c ? `<i style="background:var(--${c})"></i>` : ''}${X(n)}</span><span>${X(v)}</span>`))
+        .map(([n, v, c]) => (!v ? `<p${v === '' ? ' class="tipsub"' : ''}>${X(n)}</p>` : `<span>${c ? `<i style="background:var(--${c})"></i>` : ''}${X(n)}</span><span>${X(v)}</span>`))
         .join('');
   }
   const w = t.offsetWidth,

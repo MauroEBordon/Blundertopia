@@ -31,10 +31,18 @@ const tipDia = (d, x) =>
   x
     ? tip(
         nombreDia(d),
-        ['Jugadas', miles(x.p + x.e), 'tpo'],
-        x.gs.length && ['En partidas', `${miles(x.p)} (${plural(x.gs.length, 'partida', 'partidas')})`],
+        [plural(x.p + x.e, 'jugada', 'jugadas'), ''],
+        x.gs.length && ['En partidas', miles(x.p)],
         x.e && ['En ejercicios', miles(x.e)],
-        x.gs.length && ['Resultados', [2, 1, 0].map((r, i) => x.gs.filter(g => g.res === r).length + ['G', 'T', 'P'][i]).join(' ')],
+        x.gs.length && [plural(x.gs.length, 'partida', 'partidas'), ''],
+        ...[
+          ['Ganadas', 2, 'gan'],
+          ['Tablas', 1, 'emp'],
+          ['Perdidas', 0, 'per'],
+        ].map(([n, r, c]) => {
+          const q = x.gs.filter(g => g.res === r).length;
+          return q && [n, q, c];
+        }),
       )
     : tip(nombreDia(d), 'Sin jugadas');
 // Inicio: las últimas dos semanas.

@@ -3577,7 +3577,9 @@
       "hoy@2": "now",
       "parejo": "even",
       "parejos": "even",
+      "jugada": "move",
       "jugadas": "moves",
+      "Tablas": "Drawn",
       "en {0} {1}": "over {0} {1}"
     },
     "secciones/entrenar.js": {
