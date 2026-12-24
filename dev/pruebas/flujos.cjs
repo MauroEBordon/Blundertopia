@@ -398,9 +398,9 @@ const FLUJOS = {
     for (const k of ['partidas', 'aperturas', 'entrenar', 'estadisticas', 'jugar', 'perfil', 'inicio']) {
       const a = p.locator(`#v2navigation nav>a[data-k=${k}]`);
       if (r.movil || k === 'perfil') {
-        const i = await a.locator('svg').boundingBox();
-        assert.ok(i && i.width >= 20, 'la barra no muestra el ícono de ' + k);
-        if (r.movil && k !== 'perfil') assert.ok((await a.locator('small').boundingBox())?.y >= i.y + i.height - 2, 'el nombre de ' + k + ' tapa su ícono');
+        await hasta(p, async () => (await a.locator('svg').boundingBox())?.width >= 20, 'la barra no muestra el ícono de ' + k, 5000);
+        // Las dos medidas en el mismo instante: por separado, la barra puede moverse en el medio.
+        if (r.movil && k !== 'perfil') await hasta(p, () => a.evaluate(e => e.querySelector('small').getBoundingClientRect().top >= e.querySelector('svg').getBoundingClientRect().bottom - 2), 'el nombre de ' + k + ' tapa su ícono', 5000);
       }
       await a.click();
       await hasta(p, async () => (await a.getAttribute('aria-current')) === 'page', 'la barra no marca ' + k);
@@ -408,8 +408,10 @@ const FLUJOS = {
     }
     if (r.movil) for (const u of ['/profile/', '/creditos/', '/secciones/#jugar']) {
       await p.goto(S + u); await p.waitForTimeout(300);
-      const [a, b] = [await p.locator('#v2navigation a[data-k=perfil]').boundingBox(), await p.locator('#abre').boundingBox()];
-      assert.ok(b.x + b.width > p.viewportSize().width - 20 && a.x > p.viewportSize().width / 2, 'Perfil y Ajustes no están a la derecha en ' + u);
+      await hasta(p, async () => {
+        const [a, b] = [await p.locator('#v2navigation a[data-k=perfil]').boundingBox(), await p.locator('#abre').boundingBox()];
+        return b.x + b.width > p.viewportSize().width - 20 && a.x > p.viewportSize().width / 2;
+      }, 'Perfil y Ajustes no están a la derecha en ' + u, 5000);
     }
   },
 };
