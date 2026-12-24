@@ -65,6 +65,18 @@ const hasta = async (p, f, que, ms = 20000) => {
     await p.waitForTimeout(100);
   }
 };
+// Mientras el perfil carga, lo de arriba crece y empuja este desplegable: si se corre entre apretar y soltar, el clic se pierde.
+async function abrirCopia(p) {
+  let antes = null, veces = 0;
+  await hasta(p, async () => {
+    const y = await p.evaluate(() => (document.getElementById('espera') ? null : document.getElementById('copia').getBoundingClientRect().top + scrollY));
+    veces = y !== null && y === antes ? veces + 1 : 0;
+    antes = y;
+    return veces >= 5;
+  }, 'el perfil no termina de cargar', 60000);
+  await p.locator('#copia summary').click();
+  await hasta(p, () => p.locator('#exp').isVisible(), 'no se abre la copia de datos', 3000);
+}
 // Espera a que la herramienta deje mover y el tablero esté quieto. Nada de pausas fijas: con la máquina ocupada no alcanzan.
 const listo = p =>
   hasta(p, async () => {
@@ -393,13 +405,13 @@ const FLUJOS = {
     await p.locator(`[data-idioma=${r.en ? 'es' : 'en'}]`).filter({ visible: true }).click();
     await hasta(p, () => p.evaluate(l => document.documentElement.lang === l && document.readyState === 'complete', r.en ? 'es' : 'en'), 'no cambia el idioma');
     await hasta(p, async () => (r.en ? /Copia de tus datos/ : /Copy of your data/).test(await texto(p)), 'el perfil no cambia de idioma');
-    await p.locator('summary').filter({ hasText: /Copia de tus datos|Copy of your data/ }).click();
+    await abrirCopia(p);
     const [d] = await Promise.all([p.waitForEvent('download'), p.locator('#exp').click()]);
     const f = path.join(FALLAS, r.nombre + '-datos.json');
     await d.saveAs(f);
     await p.evaluate(() => new Promise(ok => { const q = indexedDB.open('blundertopia'); q.onsuccess = () => { const t = q.result.transaction('docs', 'readwrite'); t.objectStore('docs').clear(); t.oncomplete = ok; }; }));
     await p.reload();
-    await p.locator('summary').filter({ hasText: /Copia de tus datos|Copy of your data/ }).click();
+    await abrirCopia(p);
     await p.locator('#imp').setInputFiles(f);
     await hasta(p, async () => /Importación completa|Import complete/.test(await p.locator('#impst').innerText()), 'no importa: ' + (await p.locator('#impst').innerText()));
     await p.goto(S + '/secciones/#partidas');
