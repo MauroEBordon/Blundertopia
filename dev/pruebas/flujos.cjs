@@ -536,6 +536,11 @@ const FLUJOS = {
   // El pie está en todas las páginas, menos mientras se juega o se resuelve. Cafecito, solo desde Argentina.
   async pie(p) {
     const version = p.locator('#pie small'), pie = p.locator('#pie footer'), cafecito = p.locator('#pie a[href*="cafecito"]');
+    // Irse con algo a medio bajar da errores en Firefox que no son de la página.
+    const irse = async () => {
+      await p.waitForLoadState('networkidle', { timeout: 90000 });
+      await p.goto('about:blank');
+    };
     await p.goto(S + '/terms/');
     await p.evaluate(() => localStorage.setItem('cj-dentro', 1)); // sin la portada
     for (const [pais, n] of [['AR', 1], ['UY', 0]]) {
@@ -547,7 +552,7 @@ const FLUJOS = {
         return x.fulfill({ response: r, body: (await r.text()).replace(/ data-pais="\w+"/, '').replace('<html', `<html data-pais="${pais}"`) });
       });
       for (const u of ['/', '/#portada', '/profile/', '/secciones/#jugar', '/tools/review/', '/tools/warmup/']) {
-        await p.goto('about:blank');
+        await irse();
         await p.goto(S + u);
         await hasta(p, () => pie.isVisible(), 'no está el pie en ' + u);
         assert.match(await version.innerText(), /^v1\.\d+$/, 'versión en ' + u);
@@ -555,7 +560,7 @@ const FLUJOS = {
       }
     }
     for (const u of ['/#sesion', '/tools/puzzles/', '/tools/clean20/', '/tools/warmup/?time=0&side=w&nueva=1']) {
-      await p.goto('about:blank');
+      await irse();
       await p.goto(S + u);
       await hasta(p, async () => (await p.locator('#pie').count()) && !(await pie.isVisible()), 'el pie se ve mientras se juega en ' + u, 60000);
     }

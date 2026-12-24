@@ -54,7 +54,7 @@ function juntar(html) {
 // v1.N, con N = cuántos commits hay hasta este: sube solo con cada publicación. Si el historial vino recortado, se completa.
 // Si no se puede contar, no se muestra ninguna: mejor eso que un número equivocado.
 const VERSION = (() => {
-  const git = (...a) => require('node:child_process').execFileSync('git', a, { cwd: raiz, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
+  const git = (...a) => require('node:child_process').execFileSync('git', ['-c', 'safe.directory=*', ...a], { cwd: raiz, encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] }).trim();
   try {
     if (git('rev-parse', '--is-shallow-repository') === 'true') git('fetch', '--unshallow', 'origin', git('rev-parse', 'HEAD'));
     return 'v1.' + git('rev-list', '--count', 'HEAD');
