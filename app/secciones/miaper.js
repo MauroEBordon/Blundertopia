@@ -531,11 +531,15 @@ ACC.miex = () => {
 };
 
 /* Reconocer: una posición que te tocó y cuatro nombres. */
+// Las aperturas que jugaste dos veces o más: [nombre, partidas]. Sin ninguna, el ejercicio no se ofrece.
+function recNombres() {
+  const c = new Map();
+  for (const g of online()) if (g.ap.includes(':')) c.set(g.ap, (c.get(g.ap) || 0) + 1);
+  return [...c].filter(([, n]) => n >= 2);
+}
 function recNueva() {
   const L = online(),
-    c = new Map();
-  for (const g of L) if (g.ap.includes(':')) c.set(g.ap, (c.get(g.ap) || 0) + 1);
-  const N = [...c].filter(([, n]) => n >= 2),
+    N = recNombres(),
     peso = ([n, v]) => {
       const [b, t] = MIO.rec[n] || [0, 0];
       return Math.sqrt(v) * (t ? 0.3 + 3 * (1 - b / t) : 1.5) * (n === O.rec?.n ? 0 : 1);
