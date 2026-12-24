@@ -50,9 +50,30 @@
       if (x.dia && x.dia !== hoy) contar('volvio');
     } catch {}
   }, { passive: true, capture: true });
+  // Sin sesión, al guardar un resultado o una partida con Maia se ofrece iniciarla: una línea al final de la página, una vez por día.
+  const OFRECIO = 'cj-ofrecio';
+  async function ofrecer() {
+    try {
+      const hoy = new Date(Date.now() - 5 * 36e5).toDateString(); // el día empieza a las 5
+      if (localStorage.getItem(OFRECIO) === hoy || document.getElementById('ofrece')) return;
+      const x = await (await real('/account/yo', { cache: 'no-store' })).json();
+      if (!x.activo || x.cuenta) return;
+      localStorage.setItem(OFRECIO, hoy);
+      const e = document.createElement('p');
+      e.id = 'ofrece';
+      e.style.cssText = 'margin:20px 16px;text-align:center;font-size:.875rem;color:#aaaa9e';
+      e.append('Iniciá sesión con Google para guardar tus partidas y tu progreso en todos tus dispositivos. ');
+      const a = e.appendChild(document.createElement('a'));
+      a.href = '/profile/';
+      a.textContent = 'Iniciar sesión';
+      a.style.color = 'inherit';
+      (document.querySelector('main') || document.body).append(e);
+    } catch {}
+  }
   const contarGuardado = (ns, p, d) => {
     if ((ns === 'inbox' || ns === 'analysis') && /^games\/(?!maia)/.test(p)) contar('importo');
-    if (p.startsWith('runs/') || (p.startsWith('progress/') && (d?.log?.length || d?.hechas?.length))) contar('ejercicio');
+    if (p.startsWith('runs/') || (p.startsWith('progress/') && (d?.log?.length || d?.hechas?.length))) contar('ejercicio'), ofrecer();
+    else if (ns.startsWith('warmup') && p.startsWith('games/')) ofrecer();
   };
 
   async function coleccion(ns) {

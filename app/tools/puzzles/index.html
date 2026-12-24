@@ -87,7 +87,7 @@ select{min-height:44px;background:var(--cj-panel2);border:1px solid var(--cj-lin
    <div class="row" style="margin-top:12px">
     <button class="b" id="bHint">Pista</button><button class="b" id="bShow">Ver solución</button><button class="b pri" id="bNext">Siguiente</button>
    </div>
-   <div id="after" hidden><div class="tags" id="tags"></div><p class="small" style="margin:8px 0 0" id="link"></p><p class="small" id="invita" hidden style="margin:8px 0 0">Estos puzzles son generales. Conectá tu cuenta de Lichess o Chess.com y cada día vas a tener puzzles personalizados según tus errores. <a href="/connect/">Conectar cuenta</a></p><p class="small" id="guarda" hidden style="margin:8px 0 0">Iniciá sesión con Google para guardar tus resultados y tenerlos en todos tus dispositivos. <a href="/profile/">Iniciar sesión</a></p></div>
+   <div id="after" hidden><div class="tags" id="tags"></div><p class="small" style="margin:8px 0 0" id="link"></p><p class="small" id="invita" hidden style="margin:8px 0 0">Estos puzzles son generales. Conectá tu cuenta de Lichess o Chess.com y cada día vas a tener puzzles personalizados según tus errores. <a href="/connect/">Conectar cuenta</a></p></div>
   </div>
   <div class="card">
    <div class="kpis">
@@ -233,7 +233,6 @@ function showSolution(){
  const run=()=>{if(step>=cur.moves.length){finish(false);return}reply();moveTimer=setTimeout(run,520)};
  run();
 }
-let sinSesion=false;
 function finish(ok){
  state='done';
  if(ok){score(true);setMsg(mode==='streak'?'Resuelto. Racha: '+streak+'.':'Resuelto','ok');window.ChessSound&&ChessSound.play('correct')}
@@ -241,7 +240,7 @@ function finish(ok){
  $('bShow').disabled=true;$('bHint').disabled=true;
  $('tags').innerHTML=cur.themes.filter(t=>TN[t]&&!HIDE.has(t)).map(t=>`<span>${TN[t]}</span>`).join('')+(cur.op>=0?`<span>${ON(D.openings[cur.op])}</span>`:'');
  $('link').innerHTML=`<a href="https://lichess.org/training/${encodeURIComponent(cur.id)}" target="_blank" rel="noopener">Abrir este puzzle en Lichess</a> (necesita internet).`;
- $('after').hidden=false;$('guarda').hidden=!(sinSesion&&store.log.length>=3);
+ $('after').hidden=false;
  if(mode==='streak'&&!ok){streak=0}
  renderStats();
 }
@@ -337,8 +336,6 @@ $('mNormal').onclick=()=>setMode('normal');$('mStreak').onclick=()=>setMode('str
  fillPick();
  try{const d=await window.claude?.use?.('db');if(d){const snap=await d.doc('progress/main').get();if(snap.exists){const v=snap.data();if((v.updated||0)>(store.updated||0)){Object.assign(store,v);renderStats()}}db=d}}catch(e){}
  if(window.ChessJourney?.web)fetch('/api/db/cuentas',{cache:'no-store'}).then(r=>r.json()).then(d=>{const c=d['cuentas/main']?.d||{};$('invita').hidden=!!(c.lista?.length||c.lichess||c.chesscom)}).catch(()=>{});
- // Con algunos resultados y sin sesión, se ofrece guardarlos.
- if(window.ChessJourney?.web)fetch('/account/yo',{cache:'no-store'}).then(r=>r.json()).then(x=>{sinSesion=x.activo&&!x.cuenta}).catch(()=>{});
  renderStats();if(location.hash==="#repaso"&&!$("reviewDue").hidden)$("reviewDue").click();else next();
 })();
 </script>
