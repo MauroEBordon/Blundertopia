@@ -50,24 +50,27 @@
       if (x.dia && x.dia !== hoy) contar('volvio');
     } catch {}
   }, { passive: true, capture: true });
-  // Sin sesión, al guardar un resultado o una partida con Maia se ofrece iniciarla: una línea al final de la página, una vez por día.
+  // Sin sesión, al guardar un resultado o una partida con Maia se ofrece iniciarla: un aviso chico en una esquina, que se puede cerrar.
+  // Sale una vez por día como mucho. En las vistas previas las cuentas no están activadas: ahí se muestra igual, hacia Perfil.
   const OFRECIO = 'cj-ofrecio';
+  const GOOGLE = '<svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.7 1.2 9.2 3.6l6.9-6.9C35.9 2.4 30.5 0 24 0 14.6 0 6.5 5.4 2.6 13.2l8 6.2C12.4 13.7 17.7 9.5 24 9.5Z"/><path fill="#4285F4" d="M47 24.6c0-1.6-.2-3.1-.4-4.6H24v9h12.9c-.6 3-2.3 5.5-4.8 7.2l7.7 6C44.4 38 47 32 47 24.6Z"/><path fill="#FBBC05" d="M10.5 28.6a14.5 14.5 0 0 1 0-9.2l-8-6.2a24 24 0 0 0 0 21.6l8-6.2Z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.2 1.5-4.9 2.3-8.2 2.3-6.3 0-11.6-4.2-13.5-9.9l-8 6.2C6.5 42.6 14.6 48 24 48Z"/></svg>';
   async function ofrecer() {
     try {
       const hoy = new Date(Date.now() - 5 * 36e5).toDateString(); // el día empieza a las 5
       if (localStorage.getItem(OFRECIO) === hoy || document.getElementById('ofrece')) return;
       const x = await (await real('/account/yo', { cache: 'no-store' })).json();
-      if (!x.activo || x.cuenta) return;
+      if (x.cuenta || !(x.activo || location.hostname.endsWith('.workers.dev'))) return;
       localStorage.setItem(OFRECIO, hoy);
-      const e = document.createElement('p');
+      const e = document.createElement('aside');
       e.id = 'ofrece';
-      e.style.cssText = 'margin:20px 16px;text-align:center;font-size:.875rem;color:#aaaa9e';
-      e.append('Sign in with Google to save your games and your progress on all your devices. ');
-      const a = e.appendChild(document.createElement('a'));
-      a.href = '/profile/';
-      a.textContent = 'Sign in';
-      a.style.color = 'inherit';
-      (document.querySelector('main') || document.body).append(e);
+      e.setAttribute('aria-label', 'Sign in');
+      e.style.cssText = 'position:fixed;z-index:95;right:16px;bottom:16px;width:min(340px,calc(100vw - 32px));padding:16px 44px 16px 16px;background:#1d221d;border:1px solid #39413a;color:#e6dfd0;font-size:15px;line-height:1.45;box-shadow:0 10px 30px #0008;opacity:0;transition:opacity .25s';
+      if (matchMedia('(max-width:760px)').matches) (e.style.bottom = 'auto'), (e.style.top = '62px'); // en el teléfono, arriba: abajo están los botones
+      const ir = x.activo ? '/account/login?volver=' + encodeURIComponent(location.pathname) : '/profile/';
+      e.innerHTML = `<p style="margin:0">Sign in to save your games and your progress on all your devices.</p><a href="${ir}" style="display:inline-flex;align-items:center;gap:10px;min-height:42px;margin-top:12px;padding:0 14px;border:1px solid #4a544b;color:inherit;font-weight:500;text-decoration:none">${GOOGLE}<span>Sign in with Google</span></a><button type="button" aria-label="Close" style="position:absolute;top:4px;right:4px;width:40px;height:40px;border:0;background:none;color:#aaaa9e;font:inherit;font-size:22px;line-height:1;cursor:pointer">×</button>`;
+      e.querySelector('button').onclick = () => e.remove();
+      document.body.append(e);
+      requestAnimationFrame(() => (e.style.opacity = 1));
     } catch {}
   }
   const contarGuardado = (ns, p, d) => {
