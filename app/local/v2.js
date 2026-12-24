@@ -55,7 +55,11 @@ window.journeyMenu = true;
  #guia{width:42px;height:42px;text-align:center;font-weight:600;color:#aaaa9e}
  #guia:hover{color:#e6dfd0}
  #abre{order:2}
- .otra,#entra{display:none}
+ .otra,#entra[hidden]{display:none}
+ #entra{display:flex;align-items:center;gap:8px;min-height:36px;margin:0 12px 0 0;padding:0 12px;border:1px solid #39413a;color:#e6dfd0;font-size:14px;font-weight:500;white-space:nowrap}
+ #entra:hover{background:#29302a}
+ @media(max-width:1440px){:host(:not([data-en=portada])) #entra span{display:none}:host(:not([data-en=portada])) #entra{padding:0 9px}}
+ @media(max-width:560px){#entra span{display:none}#entra{padding:0 9px}}
  .lengua p{position:relative;display:grid;grid-template-columns:1fr 1fr;border:1px solid #4a544b;margin:0}
  .lengua i{position:absolute;inset:0 50% 0 0;background:#e6be72;transition:transform .28s cubic-bezier(.22,.8,.24,1)}
  .lengua p.en i{transform:translateX(100%)}
@@ -64,11 +68,9 @@ window.journeyMenu = true;
  /* En la portada: la marca, el otro idioma y entrar. */
  :host([data-en=espera]) nav{visibility:hidden}
  :host([data-en=portada]) :is(nav>a[data-k],#raya,#guia,#reporta,#abre){display:none}
- :host([data-en=portada]) :is(.otra,#entra:not([hidden])){display:flex;align-items:center;min-height:44px;padding:0 14px;color:#aaaa9e;font-weight:500}
+ :host([data-en=portada]) .otra{display:flex;align-items:center;min-height:44px;padding:0 14px;color:#aaaa9e;font-weight:500}
  :host([data-en=portada]) .otra{margin-left:auto}
  :host([data-en=portada]) .otra:hover{color:#e6dfd0}
- :host([data-en=portada]) #entra{border:1px solid #39413a;color:#e6dfd0;padding:0 16px}
- :host([data-en=portada]) #entra:hover{background:#29302a}
  #reporta{margin-left:auto;min-height:42px;padding:0 12px;color:#aaaa9e;font-weight:500}
  #reporta:hover{color:#e6dfd0}
  #abre{min-height:42px;padding:0 15px;border:1px solid #39413a;font-weight:500}
@@ -120,8 +122,10 @@ window.journeyMenu = true;
   nav>a.marca{font-size:23px;gap:8px;margin:0;white-space:nowrap}
   .marca svg{width:27px;height:27px}
   #reporta,#raya{display:none}
+  #entra{min-height:40px;margin:0 0 0 8px}
   #guia{order:1;width:44px;height:44px}
   :host([data-en=herramienta]) #guia{margin-left:auto}
+  :host([data-en=herramienta]) #entra:not([hidden])~#guia{margin-left:0}
   #abre{border:0;min-height:44px;width:44px;display:grid;place-items:center;color:#aaaa9e}
   #abre span{display:none}
   #abre svg{display:block;width:24px;height:24px}
@@ -138,7 +142,7 @@ window.journeyMenu = true;
   :host([data-en=herramienta]) #volver{display:flex;align-items:center;gap:6px;margin:0 auto 0 -8px;padding:0 10px 0 0;min-height:44px;border:0;color:#e6dfd0}
  }
  @media(prefers-reduced-motion:no-preference){dialog[open]{animation:enter .16s ease-out}@keyframes enter{from{opacity:0;transform:translateY(8px)}}}
- </style><nav aria-label="Secciones"><a id="volver" href="/">${icon('M15 5l-7 7 7 7')}<span></span></a><a class="marca" href="/">${icon('M4 21h16M6 18h12M7 15c1-3 7-3 6-7l-6 4-3-2 5-6 1-2 2 2c6 0 7 6 6 11H7Z M10 6h.3')}<span>${window.journeySitio.nombre.replace(/ (\S+)$/, ' <em>$1</em>')}</span></a>${NAV.map(([k, n, u]) => `<a data-k="${k}" href="${u}" aria-label="${n}">${icon(CEL[k][1])}<span>${n}</span><small>${CEL[k][0]}</small></a>`).join('')}<i id="raya"></i><button class="otra" data-idioma="${OTRO[0]}" lang="${OTRO[0]}">${OTRO[1]}</button><a id="entra" href="/account/login?volver=/profile/" hidden>Ingresar</a><button id="reporta" title="Informar un problema o sugerir un cambio">Reportar</button><button id="guia" aria-label="Guía de esta página" title="Guía de esta página">?</button><button id="abre" aria-expanded="false" aria-label="Ajustes">${icon('M4 7h9m5 0h2M4 17h2m5 0h9M18 7a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0ZM11 17a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Z')}<span>Ajustes</span></button><div id="aj" hidden></div></nav>
+ </style><nav aria-label="Secciones"><a id="volver" href="/">${icon('M15 5l-7 7 7 7')}<span></span></a><a class="marca" href="/">${icon('M4 21h16M6 18h12M7 15c1-3 7-3 6-7l-6 4-3-2 5-6 1-2 2 2c6 0 7 6 6 11H7Z M10 6h.3')}<span>${window.journeySitio.nombre.replace(/ (\S+)$/, ' <em>$1</em>')}</span></a><a id="entra" href="/profile/" hidden><svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.7 1.2 9.2 3.6l6.9-6.9C35.9 2.4 30.5 0 24 0 14.6 0 6.5 5.4 2.6 13.2l8 6.2C12.4 13.7 17.7 9.5 24 9.5Z"/><path fill="#4285F4" d="M47 24.6c0-1.6-.2-3.1-.4-4.6H24v9h12.9c-.6 3-2.3 5.5-4.8 7.2l7.7 6C44.4 38 47 32 47 24.6Z"/><path fill="#FBBC05" d="M10.5 28.6a14.5 14.5 0 0 1 0-9.2l-8-6.2a24 24 0 0 0 0 21.6l8-6.2Z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.2 1.5-4.9 2.3-8.2 2.3-6.3 0-11.6-4.2-13.5-9.9l-8 6.2C6.5 42.6 14.6 48 24 48Z"/></svg><span>Iniciar sesión con Google</span></a>${NAV.map(([k, n, u]) => `<a data-k="${k}" href="${u}" aria-label="${n}">${icon(CEL[k][1])}<span>${n}</span><small>${CEL[k][0]}</small></a>`).join('')}<i id="raya"></i><button class="otra" data-idioma="${OTRO[0]}" lang="${OTRO[0]}">${OTRO[1]}</button><button id="reporta" title="Informar un problema o sugerir un cambio">Reportar</button><button id="guia" aria-label="Guía de esta página" title="Guía de esta página">?</button><button id="abre" aria-expanded="false" aria-label="Ajustes">${icon('M4 7h9m5 0h2M4 17h2m5 0h9M18 7a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0ZM11 17a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0Z')}<span>Ajustes</span></button><div id="aj" hidden></div></nav>
  <dialog aria-label="Todas las herramientas">${window.journeyTools.map(([g, L]) => `<h3>${g}</h3>` + L.map(([n, u, h, d]) => `<a href="${u}">${icon(d)}${n}<span>${h}</span></a>`).join('')).join('')}</dialog><dialog id="rep" aria-label="Reportar"></dialog>`;
   const $ = s => root.querySelector(s),
     panel = $('#aj'),
@@ -234,10 +238,16 @@ window.journeyMenu = true;
   addEventListener('resize', () => rayar(rayada, false));
   $('#guia').onclick = () => window.journeyGuia?.abrir();
   addEventListener('hashchange', marcar);
-  // La portada avisa si se muestra. Entrar aparece solo si el sitio tiene cuentas activadas.
+  // Iniciar sesión queda a la vista en todas las páginas mientras no haya sesión. Aparece solo si el sitio tiene cuentas activadas;
+  // en las vistas previas no lo están, y ahí se muestra igual, hacia Perfil, para poder verlo.
+  fetch('/account/yo', { cache: 'no-store' }).then(r => r.json()).then(x => {
+    const e = $('#entra');
+    if (x.activo) e.href = '/account/login?volver=' + encodeURIComponent(location.pathname);
+    e.hidden = !!x.cuenta || !(x.activo || location.hostname.endsWith('.workers.dev'));
+  }).catch(() => {});
+  // La portada avisa si se muestra.
   function conPortada() {
     marcar();
-    if (host.dataset.en === 'portada') fetch('/account/yo', { cache: 'no-store' }).then(r => r.json()).then(x => ($('#entra').hidden = !x.activo || !!x.cuenta)).catch(() => {});
   }
   if (document.documentElement.dataset.portada) conPortada();
   else addEventListener('journeyportada', conPortada);
