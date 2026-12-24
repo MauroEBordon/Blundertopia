@@ -56,8 +56,9 @@ window.journeyMenu = true;
  #guia:hover{color:#e6dfd0}
  #abre{order:2}
  .otra,#entra[hidden]{display:none}
- #entra{display:flex;align-items:center;gap:8px;min-height:36px;margin:0 12px 0 0;padding:0 12px;border:1px solid #39413a;color:#e6dfd0;font-size:14px;font-weight:500;white-space:nowrap}
+ #entra{order:1;display:flex;align-items:center;gap:8px;min-height:36px;margin:0 6px;padding:0 12px;border:1px solid #39413a;color:#e6dfd0;font-size:14px;font-weight:500;white-space:nowrap}
  #entra:hover{background:#29302a}
+ #entra:not([hidden])~a[data-k=perfil]{display:none}
  @media(max-width:1440px){:host(:not([data-en=portada])) #entra span{display:none}:host(:not([data-en=portada])) #entra{padding:0 9px}}
  @media(max-width:560px){#entra span{display:none}#entra{padding:0 9px}}
  .lengua p{position:relative;display:grid;grid-template-columns:1fr 1fr;border:1px solid #4a544b;margin:0}
@@ -122,7 +123,8 @@ window.journeyMenu = true;
   nav>a.marca{font-size:23px;gap:8px;margin:0;white-space:nowrap}
   .marca svg{width:27px;height:27px}
   #reporta,#raya{display:none}
-  #entra{min-height:40px;margin:0 0 0 8px}
+  #entra{min-height:40px;margin:0 0 0 auto}
+  :host([data-en=herramienta]) #entra{margin-left:0}
   #guia{order:1;width:44px;height:44px}
   :host([data-en=herramienta]) #guia{margin-left:auto}
   :host([data-en=herramienta]) #entra:not([hidden])~#guia{margin-left:0}
@@ -244,6 +246,8 @@ window.journeyMenu = true;
     const e = $('#entra');
     if (x.activo) e.href = '/account/login?volver=' + encodeURIComponent(location.pathname);
     e.hidden = !!x.cuenta || !(x.activo || location.hostname.endsWith('.workers.dev'));
+    // Sin sesión, el botón ocupa el lugar de Perfil, y Perfil se abre desde Ajustes.
+    if (!e.hidden) host.dataset.sesion = 'no';
   }).catch(() => {});
   // La portada avisa si se muestra.
   function conPortada() {
@@ -261,7 +265,7 @@ window.journeyMenu = true;
     panel.innerHTML = `<div class="lengua" role="group" aria-label="Idioma"><p class="${window.ChessJourney.idioma}"><i></i>${LENGUAS.map(([k, n]) => `<button lang="${k}" data-idioma="${k}" aria-pressed="${k === window.ChessJourney.idioma}">${n}</button>`).join('')}</p></div><button data-si="coord"><span>Coordenadas</span><b>${si('coord')}</b></button><button data-si="desliza"><span>Animación de piezas</span><b>${si('desliza')}</b></button>
  <div class="tabl"><small>Tablero</small>${TABL.map(([k, n, a, b]) => `<button data-tabl="${k}" aria-pressed="${k === actual}"><i style="background:${a}"></i><i style="background:${b}"></i><b>${n}</b></button>`).join('')}</div>
  ${s ? `<div class="son"><small>Sonido</small><input type="range" min="0" max="100" step="5" value="${s.muted ? 0 : Math.round(s.volume * 100)}" aria-label="Volumen"><p>${s.sets.map((k, i) => `<button data-son="${k}" aria-pressed="${k === s.set}">${s.setNames[i]}</button>`).join('')}</p></div>` : ''}
- <a href="/tools/tilt-guard/">Pausa mental</a><a href="/creditos/">Créditos y licencias</a>${window.ChessJourney.web ? '<a href="/privacy/">Privacidad</a><a href="/terms/">Términos de uso</a>' : ''}<button data-todas><span>Todas las herramientas</span><small>K</small></button><button data-reporta>Reportar</button>`;
+ ${host.dataset.sesion === 'no' ? '<a href="/profile/">Perfil</a>' : ''}<a href="/tools/tilt-guard/">Pausa mental</a><a href="/creditos/">Créditos y licencias</a>${window.ChessJourney.web ? '<a href="/privacy/">Privacidad</a><a href="/terms/">Términos de uso</a>' : ''}<button data-todas><span>Todas las herramientas</span><small>K</small></button><button data-reporta>Reportar</button>`;
   }
   function abrir(si) {
     panel.hidden = !si;
