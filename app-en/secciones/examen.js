@@ -99,7 +99,7 @@ async function apX() {
   $('#apb').innerHTML = '';
   $('#ap').innerHTML =
     `<h1>How far do <em>you get</em></h1><p style="margin:14px 0 24px;max-width:560px">Exam from memory, without hints. The opponent answers with book moves and the exam ends with your first move that is not in the book.</p>
- <label class="mut ch" for="exf" style="display:grid;gap:6px;max-width:420px">Which opening${sel('exf', MIO.exf, [['', 'Any'], ...F.map(([f, n]) => [f, n ? `${f} (${n} ${n > 1 ? 'games' : 'game'})` : f])])}</label><div class="fila" style="margin-top:18px"><button class="bt" data-k="exya" style="min-width:200px">Start</button><button class="b2" data-k="recya">Recognize openings</button></div>
+ <label class="mut ch" for="exf" style="display:grid;gap:6px;max-width:420px">Which opening${sel('exf', MIO.exf, [['', 'Any'], ...F.map(([f, n]) => [f, n ? `${f} (${n} ${n > 1 ? 'games' : 'game'})` : f])])}</label><div class="fila" style="margin-top:18px"><button class="bt" data-k="exya" style="min-width:200px">Start</button>${recNombres().length ? '<button class="b2" data-k="recya">Recognize openings</button>' : ''}</div>
  ${
    m.size
      ? `<h2 style="margin:38px 0 8px">Your exams</h2><table><thead><tr><th>Opening</th><th>Best</th><th>Last</th><th>Times</th></tr></thead><tbody>${[...m]
