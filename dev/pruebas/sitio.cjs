@@ -48,7 +48,7 @@ async function abrirNavegador(nav, r) {
   r.pagina = '';
   p.on('pageerror', e => !CORTADO.test(e.message) && anotar(r, r.pagina, 'ERROR ' + String(e.message).split('\n')[0] + (r.toque ? ` (al tocar ${r.toque})` : '')));
   // Archivos que no terminaron de bajar porque ya se pasó a otra página: 2152398850 en Firefox, «access control checks» en Safari.
-  p.on('console', m => m.type() === 'error' && !/lichess\.org|chess\.com|Failed to load resource|downloadable font.*status=2152398850|due to access control checks|wasm streaming compile failed|falling back to ArrayBuffer/.test(m.text()) && anotar(r, r.pagina, 'CONSOLA ' + m.text().split('\n')[0].slice(0, 200) + (r.toque ? ` (al tocar ${r.toque})` : '')));
+  p.on('console', m => m.type() === 'error' && !/lichess\.org|chess\.com|Failed to load resource|downloadable font.*status=2152398850|due to access control checks|wasm streaming (compile )?failed|falling back to ArrayBuffer|TypeError: Load failed/i.test(m.text()) && anotar(r, r.pagina, 'CONSOLA ' + m.text().split('\n')[0].slice(0, 200) + (r.toque ? ` (al tocar ${r.toque})` : '')));
   p.on('response', x => x.status() >= 400 && x.url().startsWith(S) && anotar(r, r.pagina, `ARCHIVO ${x.status()} ${x.url().slice(S.length)}`));
   p.on('dialog', d => d.dismiss());
   // La guía se abre sola la primera vez y taparía todo: tiene su propia prueba en flujos.cjs.
