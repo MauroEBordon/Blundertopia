@@ -86,5 +86,71 @@
       "es": "Por qué un motor debilitado no juega como una persona, qué hace distinto Maia y cómo aprovechar cada partida. Gratis y sin cuenta.",
       "en": "Why a weakened engine does not play like a person, what Maia does differently and how to get the most from each game. Free, no account."
     }
+  },
+  {
+    "archivo": "/guias/puzzles-con-tus-partidas/",
+    "es": "/guias/puzzles-con-tus-partidas/",
+    "en": "/en/guides/puzzles-from-your-games/",
+    "puzzle": {
+      "fen": "rbb1k1nr/ppq2ppp/2n1p3/1BN5/3N4/2P5/PP3PPP/R1BQ1RK1 b kq - 4 12",
+      "buenas": [
+        "c7h2"
+      ],
+      "jugada": "g8f6",
+      "ultima": "e1g1",
+      "grave": true
+    },
+    "titulo": {
+      "es": "Puzzles de ajedrez con tus propias partidas",
+      "en": "Chess puzzles from your own games"
+    },
+    "texto": {
+      "es": "Por qué un error propio enseña más que un puzzle general, cómo armar esos puzzles a mano y cómo practicarlos gratis.",
+      "en": "Why your own mistake teaches more than a general puzzle, how to build those puzzles by hand and how to practice them for free."
+    }
+  },
+  {
+    "archivo": "/guias/revisar-partidas-gratis/",
+    "es": "/guias/revisar-partidas-gratis/",
+    "en": "/en/guides/free-chess-game-review/",
+    "puzzle": {
+      "fen": "8/6p1/7p/1k1K3P/4Prn1/8/6R1/B7 b - - 5 63",
+      "buenas": [
+        "g4e3"
+      ],
+      "jugada": "b5b4",
+      "ultima": "d4d5",
+      "grave": true
+    },
+    "titulo": {
+      "es": "Cómo revisar tus partidas de ajedrez gratis",
+      "en": "How to review your chess games for free"
+    },
+    "texto": {
+      "es": "Qué ofrecen gratis Lichess, Chess.com y Blundertopia para revisar una partida, y para qué sirve cada uno.",
+      "en": "What Lichess, Chess.com and Blundertopia offer for free to review a game, and what each one is good for."
+    }
+  },
+  {
+    "archivo": "/guias/menos-errores-en-la-apertura/",
+    "es": "/guias/menos-errores-en-la-apertura/",
+    "en": "/en/guides/fewer-opening-mistakes/",
+    "puzzle": {
+      "fen": "r2qk2r/p2p1ppp/1pbbp3/7n/2P1P3/P1N1B3/1PQ2PPP/R3KB1R w KQkq - 4 12",
+      "buenas": [
+        "c2d1"
+      ],
+      "jugada": "f1e2",
+      "ultima": "f8d6",
+      "grave": true
+    },
+    "titulo": {
+      "es": "Cómo cometer menos errores en las primeras 20 jugadas de ajedrez",
+      "en": "How to make fewer mistakes in the first 20 moves of a chess game"
+    },
+    "texto": {
+      "es": "Tres reglas para llegar al medio juego sin regalar material, y un ejercicio gratuito para medirlo.",
+      "en": "Three rules to reach the middlegame without giving away material, and a free exercise to measure it."
+    }
   }
 ]
