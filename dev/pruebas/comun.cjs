@@ -6,6 +6,8 @@ const PUERTO = 8791;
 async function conServidor(hacer) {
   if (process.env.SITIO) return hacer(process.env.SITIO);
   const S = 'http://localhost:' + PUERTO, datos = fs.mkdtempSync(path.join(os.tmpdir(), 'sitio-'));
+  // Uno que quedó abierto contestaría en lugar del nuevo, justo mientras se rearma la carpeta.
+  if (await fetch(S).catch(() => null)) throw Error(`Ya hay un servidor en ${S}: cerrarlo, o usarlo con SITIO=${S}`);
   const w = spawn('npx', ['wrangler', 'dev', '--port', String(PUERTO), '--local-protocol', 'http', '--persist-to', datos], { cwd: path.resolve(__dirname, '../..'), detached: true, stdio: 'ignore' });
   try {
     for (let i = 0; !(await fetch(S).then(r => r.ok).catch(() => false)); i++) {
@@ -15,6 +17,7 @@ async function conServidor(hacer) {
     return await hacer(S);
   } finally {
     try { process.kill(-w.pid); } catch {}
+    for (let i = 0; i < 50 && (await fetch(S).catch(() => null)); i++) await new Promise(r => setTimeout(r, 100));
     fs.rmSync(datos, { recursive: true, force: true });
   }
 }
