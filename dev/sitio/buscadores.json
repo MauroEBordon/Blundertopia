@@ -152,5 +152,27 @@
       "es": "Tres reglas para llegar al medio juego sin regalar material, y un ejercicio gratuito para medirlo.",
       "en": "Three rules to reach the middlegame without giving away material, and a free exercise to measure it."
     }
+  },
+  {
+    "archivo": "/creadores/",
+    "es": "/creadores/",
+    "en": "/en/creators/",
+    "puzzle": {
+      "fen": "5N1k/6p1/7p/4P3/pp2Q3/4q3/1P4PP/2b4K w - - 1 35",
+      "buenas": [
+        "e4h7"
+      ],
+      "jugada": "e4e3",
+      "ultima": "a7e3",
+      "grave": true
+    },
+    "titulo": {
+      "es": "Blundertopia para creadores de contenido",
+      "en": "Blundertopia for content creators"
+    },
+    "texto": {
+      "es": "Qué es Blundertopia, qué se puede mostrar en un video y en qué condiciones. Gratuito y de código abierto.",
+      "en": "What Blundertopia is, what you can show in a video and on what terms. Free and open source."
+    }
   }
 ]
