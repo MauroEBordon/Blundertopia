@@ -14,6 +14,7 @@ const lista = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => (e.is
 const SERIE = 'b';
 const huella = f => crypto.createHash('sha1').update(fs.readFileSync(f)).digest('hex').slice(0, 10);
 
+const COLOR = '#141815'; // el fondo de la app
 const buscadores = require('./buscadores.json');
 
 // Los archivos grandes compartidos están una sola vez en app/shared (igual que en dev/servidor/main.go).
@@ -53,7 +54,26 @@ for (const f of lista(sitio).filter(f => f.endsWith('.html'))) {
   }).join('');
   html = html.replace(/<script\b[^>]*\bsrc="[^"]*\/local\/shim\.js/, m => web + m);
   if (html === antes && /\/local\//.test(html) && !/classic\.html$/.test(f)) console.log('Sin base de datos: ' + path.relative(sitio, f));
+  // Para agregarla a la pantalla de inicio.
+  html = html.replace(/<title>/i, m => `<link rel="manifest" href="${en ? '/_en' : ''}/manifest.webmanifest"><link rel="apple-touch-icon" href="/local/iconos/apple.png"><meta name="theme-color" content="${COLOR}">` + m);
   fs.writeFileSync(f, conPolitica(html));
+}
+// La app instalable: nombre e ícono en el celular (manifest) y uso sin conexión (sw.js).
+for (const [d, lang, description] of [['', 'es', buscadores[0].texto.es], ['_en', 'en', buscadores[0].texto.en]])
+  fs.writeFileSync(path.join(sitio, d, 'manifest.webmanifest'), JSON.stringify({
+    id: '/', start_url: '/', scope: '/', name: 'Blundertopia', short_name: 'Blundertopia', lang, description, display: 'standalone', background_color: COLOR, theme_color: COLOR, categories: ['games', 'education'],
+    icons: [['192', '192x192', 'any'], ['512', '512x512', 'any'], ['maskable', '512x512', 'maskable']].map(([n, sizes, purpose]) => ({ src: `/local/iconos/${n}.png`, sizes, type: 'image/png', purpose })),
+  }));
+{
+  const PESADO = 5e6, archivos = {};
+  for (const f of lista(sitio).sort()) {
+    const d = '/' + path.relative(sitio, f).split(path.sep).join('/').replace(/(^|\/)index\.html$/, '$1'), h = huella(f);
+    archivos[d] = (fs.statSync(f).size > PESADO ? '!' : '') + h;
+    // La página lleva su huella: así sw.js sabe si recibió la última.
+    if (d.endsWith('/')) fs.appendFileSync(f, `<!--${h}-->`);
+  }
+  const paginas = Object.fromEntries(buscadores.map(p => [p.en, '/_en' + p.archivo]));
+  fs.writeFileSync(path.join(sitio, 'sw.js'), fs.readFileSync(path.join(__dirname, 'sw.js'), 'utf8').replace('{/*ARCHIVOS*/}', () => JSON.stringify(archivos)).replace('{/*PAGINAS*/}', () => JSON.stringify(paginas)));
 }
 // Cloudflare no acepta archivos de más de 25 MB.
 for (const f of lista(sitio)) if (fs.statSync(f).size > 25 * 1024 * 1024) throw Error('Pesa más de 25 MB: ' + path.relative(sitio, f));

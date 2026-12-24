@@ -24,7 +24,7 @@ const correr = (f, env = {}) =>
     if (herramientas) mal.push(await correr('flujos.cjs', { SITIO }));
   });
   // Estas abren su propio servidor y son solo de Chromium.
-  if (!solo || solo === 'cuentas') for (const f of ['conectar.cjs', 'cuentas.cjs']) mal.push(await correr(f));
+  if (!solo || solo === 'cuentas') for (const f of ['conectar.cjs', 'cuentas.cjs', 'instalada.cjs']) mal.push(await correr(f));
   const M = mal.filter(Boolean);
   console.log(M.length ? 'Fallaron: ' + M.join(', ') : 'OK: todas las pruebas');
   process.exit(M.length ? 1 : 0);

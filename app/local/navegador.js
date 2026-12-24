@@ -178,6 +178,13 @@
     if (r?.origin === location.origin && PROPIO.test(r.pathname)) return propio(r.pathname).catch(e => console.error(e)).then(y => y || real(x, o));
     return real(x, o);
   };
+  // Abierta desde el ícono del celular: se guarda para usarla sin conexión (dev/sitio/sw.js), y se pide que el navegador no borre nada.
+  const guardarApp = () => {
+    navigator.storage?.persist?.();
+    navigator.serviceWorker?.register('/sw.js?l=' + document.documentElement.lang, { updateViaCache: 'none' }).catch(e => console.warn('sw.js', e));
+  };
+  if (navigator.standalone || matchMedia('(display-mode: standalone)').matches) addEventListener('load', guardarApp);
+  else addEventListener('appinstalled', guardarApp);
   window.journeyWeb = true;
   window.journeyNube.aca = nube;
 })();

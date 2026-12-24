@@ -47,6 +47,10 @@ A mano, `npx wrangler deploy` arma `sitio/` y lo sube a Cloudflare Workers (`wra
 - `dev/sitio/armar.cjs` junta `app/` y `app-en/` y agrega `app/local/navegador.js` a cada página. Ese archivo contesta en el navegador lo que en la versión local contesta `dev/servidor/`.
 - `dev/sitio/trabajador.js` corre en Cloudflare: elige el idioma de cada página y pasa lo de `/account/` a `dev/sitio/cuentas.js`.
 
+## Instalarla en el celular
+
+El navegador ofrece agregarla a la pantalla de inicio (`manifest.webmanifest`, que escribe `armar.cjs`; los íconos están en `app/local/iconos/`). Al abrirla desde el ícono se guarda una copia del sitio, unos 4,5 MB, para usarla sin conexión: lo hace `dev/sitio/sw.js`. Maia se guarda la primera vez que se usa. Con conexión todo se pide a internet, así que después de publicar se ve siempre lo último. En una pestaña común no se guarda nada. Prueba: `node dev/pruebas/instalada.cjs`.
+
 ## Compartir un puzzle
 
 Cada error propio se puede compartir con un enlace, `/puzzle/<código>`. El código lleva adentro la posición y las jugadas (`app/local/enlace.js`): no se guarda nada en el servidor y no incluye usuarios ni la partida. La página es `app/puzzle/`. El título, el texto y la imagen que muestran los chats los arma `dev/sitio/vista.js` con las piezas y los textos de `vista.bin`, que se rehace con `node dev/sitio/vista.cjs` si cambia el diseño.

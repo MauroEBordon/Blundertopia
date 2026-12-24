@@ -27,11 +27,16 @@ w.stdout.on('data', x => (registro += x)); w.stderr.on('data', x => (registro +=
     await new Promise(r => setTimeout(r, 1000));
   }
   const nav = await chromium.launch();
-  const abrir = async () => {
+  const abrir = async instalada => {
     const c = await nav.newContext({ locale: 'es-AR' }), p = await c.newPage();
     p.on('pageerror', e => { console.log('error en la página:', e.message); process.exitCode = 1; });
     await c.route(/lichess\.org|chess\.com/, r => r.abort());
     await p.goto(S + PAGINA); await p.waitForSelector('#cuenta:not([hidden])');
+    // Con la app instalada, los pedidos pasan por sw.js: entrar y sincronizar tienen que andar igual.
+    if (instalada) {
+      await p.evaluate(() => { dispatchEvent(new Event('appinstalled')); });
+      await p.waitForFunction(() => navigator.serviceWorker.controller, null, { timeout: 60000 });
+    }
     return p;
   };
   const put = (p, ns, d, t) => p.evaluate(([ns, d, t]) => fetch(`/api/db/${ns}?p=progress/main`, { method: 'PUT', body: JSON.stringify({ d, t: t || Date.now() }) }).then(r => r.json()), [ns, d, t]);
@@ -46,7 +51,7 @@ w.stdout.on('data', x => (registro += x)); w.stderr.on('data', x => (registro +=
   const dos = async (p, id) => { await p.click(id); await p.click(id); };
 
   // Dos dispositivos con progreso de antes de tener cuenta.
-  const pc = await abrir(), cel = await abrir();
+  const pc = await abrir(), cel = await abrir(true);
   await put(pc, 'puzzles', { log: [['a', 1, 1.78e12]], updated: 1 });
   await put(cel, 'puzzles', { log: [['b', 0, 1.78e12 + 5]], updated: 2 });
   await put(cel, 'blunder', { pos: { x: { due: 3 } } });
