@@ -119,17 +119,18 @@
   nav>a.marca{font-size:23px;gap:8px;margin:0;white-space:nowrap}
   .marca svg{width:27px;height:27px}
   #reporta,#raya{display:none}
-  #guia{order:1;width:44px;height:44px;margin-left:auto}
+  #guia{order:1;width:44px;height:44px}
+  :host([data-en=herramienta]) #guia{margin-left:auto}
   #abre{border:0;min-height:44px;width:44px;display:grid;place-items:center;color:#aaaa9e}
   #abre span{display:none}
   #abre svg{display:block;width:24px;height:24px}
   #aj{right:0;left:0;width:auto;top:54px;max-height:calc(100svh - 54px);overflow:auto}
   nav>a[data-k]{position:fixed;z-index:90;bottom:0;left:calc(var(--i)*100%/6);width:calc(100%/6 + 1px);height:calc(60px + env(safe-area-inset-bottom));margin:0;padding:8px 0 0;background:#1d221d;border:0;border-top:1px solid #39413a;display:grid;justify-items:center;align-content:start;gap:2px}
-  nav>a[data-k] svg{display:block;width:24px;height:24px}
+  nav>a[data-k]:not([data-k=perfil]) svg{display:block;width:24px;height:24px}
   nav>a[data-k] small{display:block;font-size:12px;line-height:1.3}
   nav>a[data-k] span{display:none}
   nav>a[aria-current]{color:#e6be72}
-  nav>a[data-k=perfil]{position:static;width:44px;height:44px;margin:0;padding:0;background:none;border:0;place-content:center}
+  nav>a[data-k=perfil]{position:static;width:44px;height:44px;margin:0 0 0 auto;padding:0;background:none;border:0;place-content:center}
   nav>a[data-k=perfil] small{display:none}
   /* Adentro de una herramienta la barra se va: queda el tablero y una flecha para volver. */
   :host([data-en=herramienta]) :is(nav>a[data-k],nav>a.marca){display:none}

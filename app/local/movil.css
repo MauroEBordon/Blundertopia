@@ -1,7 +1,7 @@
 /* Celular (hasta 760 px de ancho): una sola columna, el tablero de borde a borde y las secciones abajo (la barra está en v2.js). */
 @media (max-width: 760px) {
   html { -webkit-text-size-adjust: 100%; }
-  body { -webkit-tap-highlight-color: transparent; padding-bottom: calc(var(--barra, 0px) + env(safe-area-inset-bottom)); }
+  body { -webkit-tap-highlight-color: transparent; height: auto; min-height: 100%; padding-bottom: calc(var(--barra, 0px) + env(safe-area-inset-bottom)); }
   button, a { touch-action: manipulation; }
 
   /* secciones/estilo.css */
@@ -14,6 +14,7 @@
   .tabw .bajo { padding-inline: 16px; }
   #scene { --t: 100%; width: 100%; }
   #scene figure { width: 100%; }
+  #lesson figure { order: -1; }
   .sub { gap: 22px; overflow-x: auto; margin: 12px -16px 20px; padding-inline: 16px; scrollbar-width: none; }
   .sub a { white-space: nowrap; flex: none; min-height: 44px; }
   .filt { gap: 10px; }
@@ -92,10 +93,10 @@
   body[data-studio='review'] .dosc { grid-template-columns: minmax(0, 1fr) !important; display: grid; }
 
   /* Partida contra Maia: el reloj del rival arriba del tablero y el tuyo abajo. */
-  main:has(> figure > #board) { width: 100% !important; padding: 0 0 24px !important; margin: 0 !important; display: grid !important; grid-template-columns: minmax(0, 1fr) !important; gap: 0 !important; }
-  main > figure:has(> #board) { order: 2; width: 100vw !important; max-width: none !important; margin: 0 !important; }
+  main:not(#lesson):has(> figure > #board) { width: 100% !important; padding: 0 0 24px !important; margin: 0 !important; display: grid !important; grid-template-columns: minmax(0, 1fr) !important; gap: 0 !important; }
+  main:not(#lesson) > figure:has(> #board) { order: 2; width: 100vw !important; max-width: none !important; margin: 0 !important; }
   main > figure > #board { border-radius: 0 !important; }
-  main > figure:has(> #board) > :is(.files, .ranks) { display: none; }
+  main:not(#lesson) > figure:has(> #board) > :is(.files, .ranks) { display: none; }
   main > figure > .eval { left: 0 !important; right: 0 !important; top: auto !important; bottom: -6px !important; width: 100% !important; height: 6px !important; display: none; }
   main > #setup { order: 3; padding: 16px 16px 0; }
   main > #play:not([hidden]), #play > .clocks { display: contents; }

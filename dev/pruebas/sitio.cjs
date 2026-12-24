@@ -1,0 +1,201 @@
+// Recorre el sitio entero como lo haría una persona: visitante nuevo y alguien con partidas, en español e inglés, en compu y celular.
+//   node dev/pruebas/sitio.cjs            (necesita `npm ci` y Playwright con Chromium)
+//   SOLO=nuevo-en-celular node dev/pruebas/sitio.cjs     un solo recorrido
+//   PAGINA=/tools/warmup/ node dev/pruebas/sitio.cjs     una sola página
+//   FOTOS=carpeta                                        guarda una captura de cada página
+// En cada página revisa: errores, archivos que no cargan, carteles de carga que no se van, textos rotos (undefined, NaN), textos en el
+// otro idioma, contenido que se sale de la pantalla y enlaces muertos. Después toca todos los botones y listas y vuelve a revisar.
+const fs = require('node:fs'), path = require('node:path');
+const { partidas } = require('./partidas-prueba.cjs'), { NAVEGADOR, abrirNav, conServidor, mirar, textosMal } = require('./comun.cjs');
+const { SOLO, PAGINA, FOTOS } = process.env;
+let S = '';
+if (FOTOS) fs.mkdirSync(FOTOS, { recursive: true });
+
+const HERR = fs.readdirSync(path.join(__dirname, '../../app/tools')).filter(t => fs.existsSync(path.join(__dirname, '../../app/tools', t, 'index.html')));
+const PAGINAS = [
+  '/', '/#portada', '/#sesion', '/connect/', '/profile/', '/datos/', '/creditos/', '/privacy/', '/terms/',
+  ...['jugar', 'partidas', 'entrenar', 'aperturas', 'ap-practicar', 'ap-examen', 'ap-evaluar', 'est-resumen', 'est-explorador', 'est-aperturas', 'est-errores', 'est-tiempo', 'est-actividad', 'est-antes', 'est-logros'].map(x => '/secciones/#' + x),
+  ...HERR.map(t => `/tools/${t}/`),
+  '/tools/blunder/?modo=repetidos', '/tools/openings/#sim', '/tools/review/#log', '/tools/review/#trends', '/tools/review/#pegar', '/tools/review/?partida=Prb10000&jugada=12',
+].filter(p => !PAGINA || p === PAGINA);
+
+// La barra de arriba es la misma en todas: alcanza con tocar sus botones en estas.
+const CON_BARRA = ['/profile/', '/tools/warmup/', '/secciones/#partidas'];
+
+const APARATOS = { compu: { viewport: { width: 1366, height: 820 } }, celular: { viewport: { width: 360, height: 740 }, hasTouch: true, isMobile: true } };
+const RECORRIDOS = ['nuevo', 'conpartidas'].flatMap(q => ['es', 'en'].flatMap(i => Object.keys(APARATOS).map(a => ({ quien: q, idioma: i, aparato: a, nombre: [q, i, a].join('-') })))).filter(r => (!SOLO || SOLO.split(',').includes(r.nombre)) && !(NAVEGADOR === 'firefox' && r.aparato === 'celular'));
+
+const hallazgos = new Map(); // texto -> recorridos donde pasó
+const anotar = (r, pagina, que) => {
+  const k = pagina + ' · ' + que;
+  if (!hallazgos.has(k)) hallazgos.set(k, new Set());
+  hallazgos.get(k).add(r.nombre);
+};
+
+async function abrirNavegador(nav, r) {
+  const c = await nav.newContext({ locale: r.idioma === 'es' ? 'es-AR' : 'en-US', ...APARATOS[r.aparato] });
+  const cors = { 'Access-Control-Allow-Origin': '*' };
+  await c.route(u => u.origin !== S, x => {
+    const u = new URL(x.request().url());
+    if (u.hostname === 'lichess.org' && u.pathname.startsWith('/api/games/user/')) return x.fulfill({ headers: cors, body: '' });
+    if (u.hostname === 'lichess.org' || u.hostname === 'api.chess.com') return x.fulfill({ status: 404, headers: cors, body: '{}' });
+    if (/^(data|blob):/.test(u.protocol)) return x.continue();
+    r.afuera = u.origin;
+    return x.abort();
+  });
+  const p = await c.newPage();
+  r.pagina = '';
+  p.on('pageerror', e => anotar(r, r.pagina, 'ERROR ' + String(e.message).split('\n')[0] + (r.toque ? ` (al tocar ${r.toque})` : '')));
+  p.on('console', m => m.type() === 'error' && !/lichess\.org|chess\.com|Failed to load resource/.test(m.text()) && anotar(r, r.pagina, 'CONSOLA ' + m.text().split('\n')[0].slice(0, 200) + (r.toque ? ` (al tocar ${r.toque})` : '')));
+  p.on('response', x => x.status() >= 400 && x.url().startsWith(S) && anotar(r, r.pagina, `ARCHIVO ${x.status()} ${x.url().slice(S.length)}`));
+  p.on('dialog', d => d.dismiss());
+  // La guía se abre sola la primera vez y taparía todo: tiene su propia prueba en flujos.cjs.
+  await p.goto(S + '/creditos/');
+  const listas = r.quien === 'nuevo' ? [] : [...partidas('Ana_uno', 60), ...partidas('Ana_uno', 8, 'Chess.com')];
+  await p.addScriptTag({ url: S + '/local/sync.js' });
+  await p.evaluate(async L => {
+    const put = (ns, k, d) => fetch(`/api/db/${ns}?p=${encodeURIComponent(k)}`, { method: 'PUT', body: JSON.stringify({ d, t: Date.now() }) }).then(x => { if (!x.ok) throw Error('no guardó ' + ns); });
+    window.ChessJourney?.ajustes.set('guias', 'ninguna');
+    if (!L.length) return;
+    const J = window.journeySync;
+    await put('cuentas', 'cuentas/main', { lista: [{ sitio: 'Lichess', usuario: 'Ana_uno' }] });
+    for (const t of L) { const g = J.parse(t, 'ana_uno'); if (g) await put('inbox', 'games/' + g.id, g); }
+    localStorage.setItem('cj-sync-at', Date.now());
+  }, listas);
+  await p.waitForTimeout(300);
+  return p;
+}
+
+async function revisar(p, r, momento = '') {
+  let x = await p.evaluate(mirar).catch(() => null);
+  // Entre secciones el contenido entra desde un costado: se vuelve a medir cuando termina.
+  if (x?.ancho > 1) await p.waitForTimeout(700), (x = await p.evaluate(mirar).catch(() => null));
+  if (!x) return null;
+  // Lo que ya estaba mal antes de tocar no se repite por cada botón.
+  if (!momento) r.ya = new Set();
+  const A = q => r.ya.has(q) || (r.ya.add(q), anotar(r, r.pagina, q + (momento ? ` (${momento})` : '')));
+  if (x.ancho > 1) A(`SE SALE de ancho: ${x.salidos.join(', ')}`);
+  if (x.cuerpo < 20) A('VACÍA');
+  for (const s of x.imagenes) A('IMAGEN rota ' + s);
+  for (const e of new Set(x.sinNombre)) A('SIN NOMBRE ' + e);
+  for (const t of textosMal(x, r.idioma)) A(t);
+  return x;
+}
+const CARGA = /^(cargando|abriendo|analizando|descargando|buscando|preparando|loading|opening your|analy[sz]ing|downloading|searching|preparing|getting)\b.*(…|\.\.\.)$/i;
+async function sinCarga(p, r, ms = 45000) {
+  const hasta = Date.now() + ms;
+  let quedan;
+  do {
+    quedan = await p.evaluate(() => [...document.querySelectorAll('body *')].filter(e => !e.children.length && e.getClientRects().length).map(e => e.textContent.trim())).then(L => L.filter(t => CARGA.test(t))).catch(() => ['?']);
+    if (!quedan.length) return;
+    await p.waitForTimeout(400);
+  } while (Date.now() < hasta);
+  anotar(r, r.pagina, 'NO TERMINA DE CARGAR «' + quedan[0].slice(0, 80) + '»');
+}
+
+// Toca, uno por uno, cada botón o lista que se vea, también los que aparecen después de tocar otro.
+async function tocarTodo(p, r, ruta) {
+  const hechos = new Set(), desde = p.url().split('#')[0], fin = Date.now() + 120000;
+  for (let n = 0; n < 70; n++) {
+    if (Date.now() > fin) { console.log(`   ${r.nombre} ${ruta}: quedaron botones sin tocar por tiempo`); break; }
+    const que = await p.evaluateHandle(([H, conBarra]) => {
+      const L = [], D = [];
+      (function bajar(raiz) {
+        for (const e of raiz.querySelectorAll('*')) {
+          if (e.id === 'v2navigation' && !conBarra) { if (e.shadowRoot.querySelector('dialog[open]')) e.shadowRoot.querySelector('dialog[open]').close(); continue; }
+          if (e.shadowRoot) bajar(e.shadowRoot);
+          if (e.matches('dialog:modal')) D.push(e);
+          if (e.matches('button,select,summary,input:not([type=file]),[role=button],[role=tab]')) L.push(e);
+        }
+      })(document);
+      // Con un cartel abierto, primero lo de adentro; cuando ya se tocó todo, se cierra y se sigue.
+      const cartel = D.at(-1), sirve = e => {
+        if (!e.getClientRects().length || e.disabled || getComputedStyle(e).visibility === 'hidden' || e.closest('[inert],.board,#board,#tab') || e.dataset.idioma || /google|entrar/i.test(e.className)) return false;
+        const k = [e.tagName, e.id, Object.values(e.dataset).join(), (e.innerText || e.getAttribute('aria-label') || '').trim().replace(/\d+/g, '#').slice(0, 30)].join('|');
+        if (H.includes(k)) return false;
+        e.__k = k;
+        return true;
+      };
+      const barra = document.getElementById('v2navigation')?.shadowRoot, aj = barra?.querySelector('#aj');
+      if (cartel) {
+        const e = L.filter(e => cartel.contains(e)).find(sirve);
+        if (e) return e;
+        cartel.close();
+      }
+      if (aj && !aj.hidden) {
+        const e = L.filter(e => aj.contains(e)).find(sirve);
+        if (e) return e;
+        barra.querySelector('#abre').click();
+      }
+      return L.find(sirve) || null;
+    }, [[...hechos], CON_BARRA.includes(ruta)]).catch(() => null);
+    const e = que?.asElement();
+    if (!e) break;
+    const k = await e.evaluate(e => e.__k).catch(() => null);
+    if (!k) continue;
+    hechos.add(k);
+    r.toque = k.replace(/\s+/g, ' ').split('|').filter(Boolean).slice(0, 4).join(' ').slice(0, 60);
+    try {
+      const tipo = await e.evaluate(e => e.tagName + (e.type || ''));
+      if (tipo.startsWith('SELECT')) {
+        const vals = await e.evaluate(e => [...e.options].filter(o => !o.disabled).map(o => o.value));
+        for (const v of [...new Set([vals.at(-1), vals[1], vals[0]])].filter(v => v !== undefined)) if (await e.isVisible().catch(() => false)) await e.selectOption(v, { timeout: 1500 }), await p.waitForTimeout(80);
+      } else if (/^INPUT(text|search|number)?$/.test(tipo)) await e.fill(tipo === 'INPUTnumber' ? '1200' : 'a', { timeout: 1500 });
+      else if (tipo === 'INPUTrange') await e.press('ArrowRight', { timeout: 1500 });
+      else await e.evaluate(e => e.scrollIntoView({ block: 'center', behavior: 'instant' })), await e.click({ timeout: 1500 });
+    } catch (x) {
+      // Algo que pasa por encima un momento (un aviso, una animación) no cuenta: tiene que seguir tapado 2 s después.
+      if (/intercepts pointer events/.test(x.message) && (await p.waitForTimeout(2000), await e.click({ timeout: 1500, trial: true }).then(() => false, y => /intercepts pointer events/.test(y.message)))) anotar(r, ruta, `TAPADO ${r.toque}: ${(/<[^>]+>/.exec(x.message.split('\n').find(l => /intercepts/.test(l))) || [''])[0].slice(0, 90)}`);
+      else if (/outside of the viewport/.test(x.message)) anotar(r, ruta, 'FUERA DE LA PANTALLA ' + r.toque);
+    }
+    await p.waitForTimeout(70);
+    if (p.url().split('#')[0].split('?')[0] !== desde.split('?')[0]) {
+      await sinCarga(p, { ...r, nombre: r.nombre }, 15000);
+      await p.goto(S + ruta).catch(() => {});
+      await p.waitForTimeout(600);
+      continue;
+    }
+    await revisar(p, r, 'al tocar ' + r.toque);
+  }
+  r.toque = '';
+}
+
+const enlaces = new Set();
+async function recorrer(nav, r, paginas) {
+  const p = await abrirNavegador(nav, r);
+  for (const ruta of paginas) {
+    r.pagina = ruta;
+    r.toque = '';
+    await p.goto('about:blank');
+    await p.goto(S + ruta, { waitUntil: 'load' });
+    await p.waitForTimeout(500);
+    await sinCarga(p, r);
+    const x = await revisar(p, r);
+    for (const h of x?.enlaces || []) enlaces.add(h);
+    if (FOTOS) await p.screenshot({ path: `${FOTOS}/${r.nombre}${ruta.replace(/[^a-z0-9]+/gi, '_')}.png` });
+    await tocarTodo(p, r, ruta);
+    if (r.afuera) anotar(r, ruta, 'PIDE AFUERA ' + r.afuera), (r.afuera = null);
+  }
+  await p.context().close();
+}
+
+conServidor(async url => {
+    S = url;
+    const nav = await abrirNav();
+    // Cada recorrido se parte en cuatro para usar mejor los procesadores.
+    const cola = RECORRIDOS.flatMap(r => [0, 1, 2, 3].map(m => [{ ...r }, PAGINAS.filter((_, i) => i % 4 === m)])).filter(x => x[1].length);
+    const total = cola.length;
+    await Promise.all(Array.from({ length: +process.env.JUNTOS || 6 }, async () => {
+      for (let t; (t = cola.shift()); ) {
+        const t0 = Date.now();
+        await recorrer(nav, ...t).catch(e => anotar(t[0], t[0].pagina, 'SE CORTÓ ' + e.message.split('\n')[0]));
+        console.log(`${total - cola.length}/${total} ${t[0].nombre} ${Math.round((Date.now() - t0) / 1000)} s`);
+      }
+    }));
+    await nav.close();
+    for (const h of enlaces) if (h.startsWith(S)) { const x = await fetch(h.split('#')[0]); if (!x.ok) anotar({ nombre: 'todos' }, h.slice(S.length), 'ENLACE MUERTO ' + x.status); }
+    const L = [...hallazgos].sort(([a], [b]) => (a < b ? -1 : 1));
+    for (const [k, v] of L) console.log(`✗ ${k}   [${v.size === RECORRIDOS.length ? 'todos' : [...v].join(', ')}]`);
+    console.log(L.length ? `${L.length} problemas` : `OK: ${PAGINAS.length} páginas en ${RECORRIDOS.length} recorridos`);
+    process.exitCode = L.length ? 1 : 0;
+}).catch(e => { console.error(e); process.exitCode = 1; }).finally(() => setTimeout(() => process.exit(), 500));

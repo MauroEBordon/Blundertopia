@@ -335,6 +335,7 @@ window.journeyPortada = (() => {
     document.documentElement.dataset.portada = si ? 'si' : 'no';
     dispatchEvent(new Event('journeyportada'));
     // Lo que usa (nivel, cuentas) se carga después que este archivo.
+    if (location.hash === '#portada') scrollTo(0, 0); // que se vea también la barra
     if (si) document.readyState === 'loading' ? addEventListener('DOMContentLoaded', dibujar) : dibujar();
     return si;
   });

@@ -20,6 +20,17 @@ Licencia: AGPL-3.0 o posterior (`LICENSE`). Componentes de terceros: `CREDITOS.m
 
 y abrir http://localhost:8787. Hace falta Node 22 o más nuevo.
 
+## Probar todo
+
+    npm test               # todo, unos 10 minutos (necesita Playwright con Chromium)
+    npm test -- rapido     # solo las pruebas de Node
+
+- `dev/pruebas/sitio.cjs` abre cada página como visitante nuevo y como alguien con partidas, en español e inglés, en compu y celular, y toca todos los botones.
+- `dev/pruebas/flujos.cjs` usa cada herramienta de principio a fin: una partida con Maia, puzzles, finales, análisis, examen, exportar e importar.
+- Una herramienta nueva necesita su flujo en `flujos.cjs`; una página nueva, su dirección en `PAGINAS` de `sitio.cjs`.
+- GitHub las corre en cada cambio que se sube (`.github/workflows/pruebas.yml`), también en Firefox y en el motor de Safari. Antes de pasar algo a `main`, que estén en verde.
+- Cloudflare corre las rápidas al publicar: si falla una, queda la versión anterior.
+
 ## Publicarla
 
 `npx wrangler deploy` arma `sitio/` y lo sube a Cloudflare Workers (`wrangler.jsonc`). El plan gratis alcanza.

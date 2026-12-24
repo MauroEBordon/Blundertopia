@@ -78,6 +78,7 @@
   const small = onp => fetch(BASE + 'maia3_5m.onnx').then(r => read(r, onp)).then(open);
   // Prueba el modelo grande una vez por versión del archivo.
   async function large(onp) {
+    if (window.journeyWeb) return null; // en internet no está
     const response = await fetch(BIG); if (response.status === 404) return null;
     const tag = response.headers.get('last-modified') + ' ' + response.headers.get('content-length'), next = await open(await read(response, onp));
     let known = null; try { known = localStorage.getItem('maia-23m'); } catch { }

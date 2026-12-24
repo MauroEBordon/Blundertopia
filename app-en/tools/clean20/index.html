@@ -152,7 +152,7 @@ h2{font-weight:600;letter-spacing:-.015em}
 .sq .co,.board span,.board .co,.coord{font-family:var(--cj-mono);font-weight:600;opacity:.95}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:0s!important;animation-duration:0s!important}}
 </style>
-<link rel="stylesheet" href="/local/v2.css?v=f1bf3b69d8"><script defer src="/local/ink.js?v=a32ca9f3f0"></script><script src="/local/accuracy.js?v=5b8e817d75"></script><script src="/local/c20chart.js?v=31d9d8a088"></script><script defer src="/local/explain.js?v=f8defc757b"></script><script defer src="/local/tutor.js?v=46d84e6e13"></script><script defer src="/local/directory.js?v=2c52d33a0f"></script><script defer src="/local/guia.js?v=5eec622b06"></script><script defer src="/local/v2.js?v=2ede106224"></script></head>
+<link rel="stylesheet" href="/local/v2.css?v=3ac313fdcb"><script defer src="/local/ink.js?v=a32ca9f3f0"></script><script src="/local/accuracy.js?v=5b8e817d75"></script><script src="/local/c20chart.js?v=31d9d8a088"></script><script defer src="/local/explain.js?v=f8defc757b"></script><script defer src="/local/tutor.js?v=46d84e6e13"></script><script defer src="/local/directory.js?v=2c52d33a0f"></script><script defer src="/local/guia.js?v=5eec622b06"></script><script defer src="/local/v2.js?v=bd4636cb8a"></script></head>
 <body data-studio="clean20">
 <header class="band top"><div>
 <h1>Clean 20</h1><p id="goalTxt">Play without mistakes up to the move you choose.</p>
@@ -380,7 +380,7 @@ async function turn() {
     }
     startLock();
     render();
-    if (G.premove) { const pm = G.premove; G.premove = null; if (locked()) { CB.toast($('board'), 'Premove cancelled: take the safety check first.'); render(); } else if (targets(pm.from).some(m => m.to === pm.to)) userMove(pm.from, pm.to, 'q'); else render(); }
+    if (G.premove) { const pm = G.premove; G.premove = null; if (locked()) { CB.toast($('board'), 'Premove cancelled. Complete the pause first.'); render(); } else if (targets(pm.from).some(m => m.to === pm.to)) userMove(pm.from, pm.to, 'q'); else render(); }
     return;
   }
   // opponent to move
@@ -912,7 +912,7 @@ function drawBoard0() {
     const s = sqName(r, c, flip), light = (FILES.indexOf(s[0]) + +s[1]) % 2 === 1;
     const p = C ? C.get(s) : null, t = tg.find(m => m.to === s);
     const cls = ['sq', light ? 'l' : '', G && G.last && (G.last.from === s || G.last.to === s) ? 'last' : '', sel === s ? 'sel' : '', chk === s ? 'chk' : '', pm && (pm.from === s || pm.to === s) ? 'pre' : ''].join(' ');
-    const lab = s + (p ? ' ' + (p.color === 'w' ? 'white ' : 'black ') + NAMES[p.type] : '');
+    const lab = s + (p ? ' ' + NAMES[p.type] + (p.color === 'w' ? ', White' : ', Black') : '');
     h += `<button class="${cls}" data-s="${s}" aria-label="${lab}">${p ? pieceSvg(p.type, p.color) : ''}${t ? `<i class="tg${p ? ' cap' : ''}"></i>` : ''}${st.coords && c === 0 ? `<span class="c r">${s[1]}</span>` : ''}${st.coords && r === 7 ? `<span class="c f">${s[0]}</span>` : ''}</button>`;
   }
   CB.patch($('board'), h);
@@ -996,7 +996,7 @@ function render() {
   let t = '';
   if (engFail) t = 'Couldn\'t start the engine.';
   else if (!engReady) t = 'Loading engine…';
-  else if (!G) t = 'Pick a start.';
+  else if (!G) t = 'Choose how to start.';
   else if (G.over) t = G.over.msg;
   else if (quiet && !G.pending) t = C.turn()===G.user?'Your turn':'Opponent\'s turn';
   else if (G.pending) t = 'Pause · look for another move';

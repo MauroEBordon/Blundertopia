@@ -169,7 +169,7 @@ h2{font-weight:600;letter-spacing:-.015em}
 .sq .co,.board span,.board .co,.coord{font-family:var(--cj-mono);font-weight:600;opacity:.95}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:0s!important;animation-duration:0s!important}}
 </style>
-<link rel="stylesheet" href="/local/v2.css?v=f1bf3b69d8"><script defer src="/local/ink.js?v=a32ca9f3f0"></script><script defer src="/local/directory.js?v=2c52d33a0f"></script><script defer src="/local/guia.js?v=5eec622b06"></script><script defer src="/local/v2.js?v=2ede106224"></script><link rel="stylesheet" href="/local/desktop.css?v=0a48c56ae1">
+<link rel="stylesheet" href="/local/v2.css?v=3ac313fdcb"><script defer src="/local/ink.js?v=a32ca9f3f0"></script><script defer src="/local/directory.js?v=2c52d33a0f"></script><script defer src="/local/guia.js?v=5eec622b06"></script><script defer src="/local/v2.js?v=bd4636cb8a"></script><link rel="stylesheet" href="/local/desktop.css?v=0a48c56ae1">
 </head>
 <!--cj-restyled-->
 <body data-studio="defend">
@@ -669,7 +669,7 @@ function drawBoard0() {
     const s = sqName(r, c, flip), light = (FILES.indexOf(s[0]) + +s[1]) % 2 === 1;
     const p = C ? C.get(s) : null, t = tg.find(m => m.to === s);
     const cls = ['sq', light ? 'l' : '', (qm ? (qm.from === s || qm.to === s) : (G && G.last && (G.last.from === s || G.last.to === s))) ? 'last' : '', sel === s ? 'sel' : '', chk === s ? 'chk' : '', pm && (pm.from === s || pm.to === s) ? 'pre' : ''].join(' ');
-    const lab = s + (p ? ' ' + (p.color === 'w' ? 'white ' : 'black ') + NAMES[p.type] : '');
+    const lab = s + (p ? ' ' + NAMES[p.type] + (p.color === 'w' ? ', White' : ', Black') : '');
     h += `<button class="${cls}" data-s="${s}" aria-label="${lab}">${p ? pieceSvg(p.type, p.color) : ''}${t ? `<i class="tg${p ? ' cap' : ''}"></i>` : ''}${st.coords && c === 0 ? `<span class="c r">${s[1]}</span>` : ''}${st.coords && r === 7 ? `<span class="c f">${s[0]}</span>` : ''}</button>`;
   }
   CB.patch($('board'), h);

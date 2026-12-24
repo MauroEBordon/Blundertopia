@@ -1,0 +1,429 @@
+// Usa cada herramienta como una persona, de principio a fin, en español e inglés, en compu y celular.
+//   node dev/pruebas/flujos.cjs                 (necesita `npm ci` y Playwright con Chromium)
+//   SOLO=maia,puzzles node dev/pruebas/flujos.cjs      algunos
+//   VARIANTE=en-celular node dev/pruebas/flujos.cjs    una combinación
+//   FOTOS=carpeta                                       captura al final de cada uno (y siempre de los que fallan)
+const assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path');
+const { Chess } = require('../../app/shared/chess.js');
+const { partida, partidas } = require('./partidas-prueba.cjs'), { NAVEGADOR, abrirNav, conServidor, mirar, textosMal } = require('./comun.cjs');
+let S = '';
+const { SOLO, VARIANTE, FOTOS } = process.env, FALLAS = FOTOS || path.join(require('node:os').tmpdir(), 'flujos-fallas');
+fs.mkdirSync(FALLAS, { recursive: true });
+
+/* ---------- el tablero, igual para todas las herramientas ---------- */
+// Lee las piezas que se ven: {tablero: {e2: 'wp'}, blancas: si las blancas están abajo}.
+const leer = p =>
+  p.evaluate(() => {
+    const b = [...document.querySelectorAll('.board,#board')].find(e => e.getClientRects().length && e.querySelector('[data-s]')), t = {}, L = [...b.querySelectorAll('[data-s]')];
+    const nombre = s => (/^\d+$/.test(s) ? 'abcdefgh'[s % 8] + ((s >> 3) + 1) : s);
+    for (const c of L) {
+      const m = /(?:^|\s)([wb])([pnbrqk])(?:\s|$)/.exec([c.dataset.piece || '', ...[...c.querySelectorAll('*')].map(x => x.getAttribute('class') || '')].join(' ')), a = c.getAttribute('aria-label') || '';
+      if (m) t[nombre(c.dataset.s)] = m[1] + m[2];
+      else {
+        const k = /(rey|king)|(dama|queen)|(torre|rook)|(alfil|bishop)|(caballo|knight)|(pe[oó]n|pawn)/i.exec(a), w = /blanc|white/i.test(a);
+        if (k) t[nombre(c.dataset.s)] = (w ? 'w' : 'b') + 'kqrbnp'[k.slice(1).findIndex(Boolean)];
+      }
+    }
+    return { t, blancas: nombre(L.at(-1).dataset.s) === 'h1' };
+  });
+const firma = x => JSON.stringify(Object.entries(x.t).sort());
+function fenDe({ t, blancas }, turno) {
+  let f = '';
+  for (let r = 8; r; r--) {
+    let n = 0;
+    for (const c of 'abcdefgh') {
+      const q = t[c + r];
+      if (!q) { n++; continue; }
+      f += (n || '') + (q[0] === 'w' ? q[1].toUpperCase() : q[1]);
+      n = 0;
+    }
+    f += (n || '') + (r > 1 ? '/' : '');
+  }
+  return `${f} ${turno || (blancas ? 'w' : 'b')} - - 0 1`;
+}
+const casilla = (p, s) => p.locator(`.board [data-s="${s}"], #board [data-s="${s}"], .board [data-s="${'abcdefgh'.indexOf(s[0]) + 8 * (s[1] - 1)}"], #board [data-s="${'abcdefgh'.indexOf(s[0]) + 8 * (s[1] - 1)}"]`).filter({ visible: true }).first();
+async function tocar(p, s) {
+  const e = casilla(p, s);
+  await e.scrollIntoViewIfNeeded();
+  const r = await e.boundingBox();
+  // Con el mouse de verdad: si algo tapa el tablero, la jugada no sale y la prueba lo nota.
+  if (p.movil) await p.touchscreen.tap(r.x + r.width / 2, r.y + r.height / 2);
+  else await p.mouse.click(r.x + r.width / 2, r.y + r.height / 2);
+}
+async function mover(p, u) {
+  await tocar(p, u.slice(0, 2));
+  await p.waitForTimeout(60);
+  await tocar(p, u.slice(2, 4));
+}
+const hasta = async (p, f, que, ms = 20000) => {
+  const fin = Date.now() + ms;
+  for (;;) {
+    const r = await f().catch(() => false);
+    if (r) return r;
+    if (Date.now() > fin) throw Error('no pasó: ' + que);
+    await p.waitForTimeout(100);
+  }
+};
+// Una jugada legal cualquiera del que está abajo; capturas primero, y nunca una que deje la dama colgada a la vista.
+async function jugarAlgo(p) {
+  const x = await leer(p), c = new Chess(fenDe(x)), L = c.moves({ verbose: true }).filter(m => !m.promotion);
+  assert.ok(L.length, 'no hay jugadas legales en ' + fenDe(x));
+  const v = { p: 1, n: 3, b: 3, r: 5, q: 9 }, valor = m => {
+    c.move(m);
+    const r = c.moves({ verbose: true }).filter(z => z.captured).reduce((a, z) => Math.max(a, v[z.captured] || 0), 0), mate = c.in_checkmate(), tablas = c.in_draw();
+    c.undo();
+    return (mate ? 100 : tablas ? -50 : 0) + (v[m.captured] || 0) - r;
+  };
+  const m = L.map(m => [valor(m), m]).sort((a, b) => b[0] - a[0])[0][1];
+  await mover(p, m.from + m.to);
+  return { u: m.from + m.to, antes: firma(x) };
+}
+// Tu jugada y la respuesta: el tablero cambia por la tuya y después otra vez.
+async function idaYVuelta(p, u, ms = 60000) {
+  const x = await leer(p), antes = firma(x);
+  if (u) await mover(p, u);
+  else ({ u } = await jugarAlgo(p));
+  const color = x.t[u.slice(0, 2)]?.[0];
+  assert.ok(color, 'no hay pieza en ' + u);
+  await hasta(p, async () => { const y = await leer(p); return firma(y) !== antes && y.t[u.slice(2, 4)]?.[0] === color; }, 'la jugada ' + u + ' no se hizo', 4000);
+  const rivales = y => JSON.stringify(Object.entries(y.t).filter(([s, q]) => q[0] !== color && s !== u.slice(2, 4)).sort()), r0 = rivales(x);
+  await hasta(p, async () => rivales(await leer(p)) !== r0, 'el rival no contestó a ' + u, ms);
+  await p.waitForTimeout(350);
+}
+const texto = p => p.evaluate(() => document.body.innerText);
+const boton = (p, re) => p.getByRole('button', { name: re }).filter({ visible: true }).first();
+
+/* ---------- los flujos ---------- */
+const FLUJOS = {
+  // De la portada a una partida terminada, su análisis y la lista de partidas.
+  async maia(p, r) {
+    await p.goto(S + '/');
+    await p.locator('#portada a, #portada button').filter({ hasText: /Jugar con Maia|Play Maia/ }).first().click();
+    await hasta(p, async () => !/^\/$/.test(new URL(p.url()).pathname), 'el botón de la portada no lleva a ningún lado');
+    if (r.movil && !/warmup/.test(p.url())) await p.locator('a.bt').first().click();
+    const emp = p.locator('#start');
+    if (await emp.isVisible().catch(() => false)) await emp.click();
+    await p.waitForSelector('#play:not([hidden])', { timeout: 90000 });
+    await p.waitForTimeout(500);
+    if (!(await leer(p)).blancas) throw Error('eligió blancas y juega con negras');
+    await idaYVuelta(p, 'e2e4', 90000);
+    await idaYVuelta(p, 'g1f3');
+    for (let i = 0; i < 4 && !(await p.locator('#play.ended').count()); i++) await idaYVuelta(p);
+    // Salir a mitad de partida no la pierde.
+    if (await p.locator('#play.ended').count()) throw Error('la partida terminó sola antes de la jugada 8: ' + (await p.locator('#status').innerText()));
+    const antes = firma(await leer(p));
+    await p.goto(S + '/secciones/#jugar');
+    await p.locator(r.movil ? 'a[href*="seguir=1"]' : 'a.bt').filter({ visible: true }).first().click();
+    await hasta(p, async () => (await p.locator('#resumeGame').isVisible().catch(() => false)) || (await p.locator('#play:not([hidden])').count()), 'no ofrece seguir la partida', 60000);
+    if (await p.locator('#resumeGame').isVisible()) await p.locator('#resumeGame').click();
+    await p.waitForSelector('#play:not([hidden])', { timeout: 60000 });
+    await hasta(p, async () => firma(await leer(p)) === antes, 'al volver no sigue la misma posición', 8000);
+    await idaYVuelta(p);
+    await p.locator('#end').click();
+    await p.locator('#confirm').click();
+    await p.waitForSelector('#toReview:not([hidden])');
+    await p.locator('#toReview').click();
+    await p.waitForURL(/review/);
+    await hasta(p, async () => /(Precisión|Accuracy)/.test(await texto(p)) || (await p.locator('#start').isVisible().catch(() => false)), 'el análisis no termina', 100000);
+    await p.goto(S + '/secciones/#partidas');
+    await hasta(p, () => p.locator('#lp a.r').count(), 'la partida no aparece en Partidas');
+  },
+  async negras(p) {
+    await p.goto(S + '/tools/warmup/?time=0&side=b&nueva=1');
+    await p.waitForSelector('#play:not([hidden])', { timeout: 90000 }); // con color y reloj en la dirección arranca sola
+    await hasta(p, async () => { const x = await leer(p); return !x.blancas && Object.keys(x.t).some(s => /[345]/.test(s[1])); }, 'Maia no empieza con blancas', 90000);
+    await p.waitForTimeout(400);
+    await idaYVuelta(p);
+    await idaYVuelta(p);
+  },
+  async clean20(p) {
+    await p.goto(S + '/tools/clean20/');
+    await p.waitForTimeout(1200);
+    await idaYVuelta(p, 'e2e4', 90000);
+    await p.locator('#hint').click();
+    await p.waitForTimeout(600);
+    await p.locator('#restart').click();
+    await hasta(p, async () => (await leer(p)).t.e2 === 'wp', 'reiniciar no vuelve al comienzo');
+  },
+  async resistir(p) {
+    await p.goto(S + '/tools/defend/');
+    await hasta(p, async () => Object.keys((await leer(p)).t).length > 2, 'no carga la posición');
+    await p.waitForTimeout(1500);
+    const antes = firma(await leer(p));
+    const { u } = await jugarAlgo(p);
+    await hasta(p, async () => firma(await leer(p)) !== antes || (await p.locator('#playon').isVisible()), 'la jugada ' + u + ' no se hizo', 30000);
+    await hasta(p, async () => (await p.locator('#playon').isVisible()) || (await p.locator('#retry').isVisible()) || Object.values((await leer(p)).t).length > 0 && /(Te toca|Tu turno|Your turn)/i.test(await texto(p)), 'el rival no contesta', 90000);
+    await p.locator('#new:visible, #next2:visible').first().click();
+    await hasta(p, async () => firma(await leer(p)) !== antes, 'otra posición no cambia nada');
+  },
+  async puzzles(p, r) {
+    await p.goto(S + '/tools/puzzles/');
+    for (let i = 0; i < 3; i++) {
+      await hasta(p, () => p.evaluate(() => typeof cur === 'object' && !!cur?.moves), 'no carga el puzzle');
+      for (let k = 0; k < 12; k++) {
+        const x = await hasta(p, () => p.evaluate(() => (step >= cur.moves.length ? { fin: 1 } : canMove() ? { u: cur.moves[step], s: step } : null)), 'no deja mover', 10000);
+        if (x.fin) break;
+        await mover(p, x.u);
+        if (x.u[4]) await p.locator('.promotionPiece[class$="' + x.u[4] + '"]').click();
+        await hasta(p, () => p.evaluate(s => step > s, x.s), 'no acepta la jugada correcta ' + x.u, 4000);
+      }
+      const id = await p.evaluate(() => cur.id);
+      await p.locator('#bNext').click();
+      await hasta(p, () => p.evaluate(id => cur.id !== id, id), 'Siguiente no trae otro puzzle');
+    }
+    assert.match(await texto(p), r.en ? /3\s*Today/i : /3\s*Hoy/i, 'no cuenta los tres resueltos');
+    await p.locator('#mStreak').click();
+    await hasta(p, () => p.evaluate(() => canMove()), 'Racha no arranca');
+    await mover(p, await p.evaluate(() => cur.moves[step].slice(0, 4)));
+    await p.locator('#mNormal').click();
+    await hasta(p, () => p.evaluate(() => canMove()), 'no vuelve a Práctica');
+    await p.locator('#bShow').click();
+    await p.waitForTimeout(1500);
+  },
+  async finales(p) {
+    await p.goto(S + '/tools/endgames/');
+    await hasta(p, async () => Object.keys((await leer(p)).t).length > 2, 'no carga');
+    await p.waitForTimeout(3000);
+    await idaYVuelta(p, null, 30000);
+    await p.locator('#undo').click();
+    await p.locator('#hint').click();
+    const n = await p.locator('#endChoice option').count();
+    for (let i = 0; i < n; i++) {
+      await p.locator('#endChoice').selectOption({ index: i });
+      await hasta(p, async () => Object.keys((await leer(p)).t).length > 2, 'no carga el final ' + i);
+      await p.waitForTimeout(400);
+      assert.doesNotMatch(await texto(p), /undefined|NaN/, 'texto roto en el final ' + i);
+    }
+  },
+  // El circuito entero, contestando lo que sea: tiene que llegar al resultado.
+  async amenazas(p) {
+    await p.goto(S + '/tools/vision/');
+    await p.locator('#wB').click();
+    for (let i = 0; i < 60; i++) {
+      await p.waitForTimeout(150);
+      if (await p.locator('#wB').isVisible().catch(() => false)) return p.revisar('el resultado');
+      for (const s of ['#nextB', '#goB', '#doneB', '#yesB', '#work [data-k]']) {
+        const b = p.locator(s + ':visible:enabled').first();
+        if (!(await b.count())) continue;
+        await b.click({ timeout: 3000 }).catch(() => {});
+        break;
+      }
+    }
+    throw Error('la práctica breve no llega al resultado: ' + (await p.locator('#work').innerText()).slice(0, 80));
+  },
+  async repertorio(p) {
+    await p.goto(S + '/tools/openings/');
+    await p.waitForTimeout(800);
+    await p.locator('#bNext').click(); // practicar línea
+    await p.waitForTimeout(800);
+    await idaYVuelta(p, 'e2e4');
+    await p.locator('#bHint').click();
+    await p.goto('about:blank');
+    await p.goto(S + '/tools/openings/#sim');
+    await p.waitForTimeout(1500);
+    for (let i = 0; i < 6 && !(await leer(p)).blancas; i++) await p.locator('#bNext').click(), await p.waitForTimeout(500);
+    await idaYVuelta(p, 'e2e4', 30000);
+  },
+  async examen(p) {
+    await p.goto(S + '/secciones/#ap-examen');
+    await p.locator('[data-k=exya]').click();
+    await p.waitForTimeout(800);
+    const punto = async s => { const r = await p.locator('#tab').boundingBox(); const x = r.x + (('abcdefgh'.indexOf(s[0]) + 0.5) * r.width) / 8, y = r.y + ((8.5 - s[1]) * r.width) / 8; p.movil ? await p.touchscreen.tap(x, y) : await p.mouse.click(x, y); };
+    await p.locator('#tab').scrollIntoViewIfNeeded();
+    const antes = await p.locator('#tab').innerHTML();
+    await punto('e2'); await punto('e4');
+    await hasta(p, async () => (await p.locator('#tab').innerHTML()) !== antes && /1\.\s*e4/.test(await texto(p)), 'el examen no toma 1. e4');
+    await p.waitForTimeout(1200);
+    await p.locator('[data-k=exdejo]').click();
+    await p.waitForTimeout(500);
+    assert.ok(await p.locator('[data-k=exya], [data-k=exotra]').filter({ visible: true }).count(), 'después del examen no hay cómo seguir');
+  },
+  // Inicio: una posición con la respuesta a la vista y las quince de Práctica mixta.
+  async inicio(p, r) {
+    await p.evaluate(() => localStorage.setItem('cj-dentro', 1));
+    await p.goto(S + '/');
+    await p.locator('#solution').click();
+    await hasta(p, () => p.locator('#again').isVisible(), 'Ver respuesta no muestra la respuesta');
+    await p.locator('#again').click();
+    await p.waitForTimeout(500);
+    const antes = firma(await leer(p));
+    await jugarAlgo(p);
+    await hasta(p, async () => firma(await leer(p)) !== antes, 'no deja jugar');
+    await hasta(p, async () => !(await p.locator('#mistakeGrade').isVisible()) || !/(Analizando|Analyzing)/i.test(await p.locator('#mistakeGrade').innerText()), 'no termina de evaluar', 40000);
+    assert.doesNotMatch(await p.locator('#scene').innerText(), /Sin evaluación|No evaluation/, 'el motor no contestó');
+    await p.goto('about:blank');
+    await p.goto(S + '/#sesion');
+    for (let i = 0; i < 40; i++) {
+      await p.waitForSelector('#lesson:not([hidden])');
+      if (/(Sesión completa|Session complete)/.test(await p.locator('#counter').innerText())) break;
+      await p.locator('#show').click();
+      await p.locator('#next').click();
+    }
+    assert.match(await p.locator('#counter').innerText(), /Sesión completa|Session complete/);
+    await p.locator('#next').click();
+    await hasta(p, () => p.locator('#home').isVisible(), 'al terminar no vuelve a Inicio');
+  },
+  // Con partidas: analizar una, revisar sus errores y practicarlos.
+  async analisis(p) {
+    await p.goto(S + '/secciones/#partidas');
+    await p.locator('#lp a.r').nth(2).click();
+    await p.waitForURL(/review/);
+    await p.waitForSelector('#v-flow:not([hidden])');
+    await p.locator('#v-flow .mv:visible, #v-flow [data-pick]:visible, #v-flow [data-i]:visible').nth(3).click({ timeout: 5000 }).catch(() => {});
+    await hasta(p, async () => /(Precisión|Accuracy)/.test(await texto(p)) || (await p.locator('#rOk').isVisible()), 'el análisis no termina', 100000);
+    for (let i = 0; i < 40; i++) {
+      const b = p.locator('#rOk:enabled:visible, #rClean:visible, #start:visible, #go:visible, #save:visible').first();
+      if (!(await b.count())) break;
+      await b.click();
+      await p.waitForTimeout(350);
+      if (i > 12) break;
+    }
+    assert.doesNotMatch(await texto(p), /undefined|NaN/);
+    await p.goto(S + '/tools/blunder/');
+    await p.waitForTimeout(1200);
+    assert.ok(await p.locator('#bShow').isEnabled(), 'Corregir jugadas no tiene posiciones después de analizar');
+    await p.locator('#bShow').click();
+    await p.waitForSelector('#reveal:not([hidden])');
+    await p.goto(S + '/secciones/#est-resumen');
+    await hasta(p, async () => /(rating)/i.test(await texto(p)), 'no hay resumen');
+  },
+  async pegarPgn(p) {
+    await p.goto(S + '/tools/review/#pegar');
+    await p.locator('textarea:visible').first().fill('esto no es una partida');
+    await p.locator('#analyse').click();
+    await hasta(p, async () => (await p.locator('#pasteMsg').innerText()).trim(), 'no avisa que el PGN está mal');
+    await p.locator('textarea:visible').first().fill(partida('Ana_uno', 4));
+    await p.locator('#analyse').click();
+    await hasta(p, async () => (await p.locator('#v-flow').isVisible()) || (await p.locator('#dlg').isVisible()), 'no abre la partida pegada', 60000);
+    if (await p.locator('#dlg').isVisible()) await p.locator('#dlgOk').click();
+    await hasta(p, async () => /(Precisión|Accuracy)/.test(await texto(p)) || (await p.locator('#rOk').isVisible()), 'el análisis no termina', 100000);
+  },
+  async pausa(p) {
+    await p.goto(S + '/tools/tilt-guard/');
+    await p.locator('#mood button').nth(3).click();
+    await p.locator('#energy button').nth(3).click();
+    await p.locator('#rev button').nth(1).click();
+    await p.locator('#ciSave').click();
+    for (const k of ['l', 'l', 'w', 'd']) await p.locator(`.wdl [data-r=${k}]`).click(), await p.waitForTimeout(150);
+    await p.locator('#undo').click();
+    await p.locator('#done').click();
+  },
+  // La guía se abre sola la primera vez, no se sale de la pantalla y se puede terminar.
+  async guia(p, r) {
+    await p.evaluate(() => { localStorage.setItem('cj-dentro', 1); ChessJourney.ajustes.set('guias', []); });
+    await p.waitForTimeout(300);
+    for (const u of ['/', '/secciones/#jugar', '/secciones/#partidas', '/secciones/#aperturas', '/secciones/#entrenar', '/secciones/#est-resumen', '/profile/', ...[...(r.movil ? [] : ['warmup']), 'clean20', 'defend', 'tilt-guard', 'review', 'openings', 'blunder', 'puzzles', 'vision', 'endgames'].map(t => `/tools/${t}/`)]) {
+      await p.goto('about:blank');
+      await p.goto(S + u);
+      const nota = p.locator('dialog #nota');
+      await nota.waitFor({ state: 'visible', timeout: 15000 }).catch(() => { throw Error('la guía no se abre en ' + u); });
+      for (let i = 0; i < 6 && (await nota.isVisible()); i++) {
+        await p.waitForTimeout(450);
+        const b = await nota.boundingBox(), v = p.viewportSize();
+        assert.ok(b.x >= 0 && b.y >= 0 && b.x + b.width <= v.width + 1 && b.y + b.height <= v.height + 1, 'la guía se sale de la pantalla en ' + u);
+        await p.locator('#sigue').click();
+      }
+      assert.ok(!(await nota.isVisible()), 'la guía no se cierra en ' + u);
+      await p.revisar('la página ' + u);
+    }
+  },
+  // Ajustes, idioma, exportar e importar en otro navegador.
+  async ajustes(p, r) {
+    await p.goto(S + '/profile/');
+    await p.locator('#abre').click();
+    await p.locator('[data-tabl=nogal]').click();
+    await hasta(p, () => p.evaluate(() => document.documentElement.dataset.tabl === 'nogal'), 'no cambia el tablero');
+    await p.locator(`[data-idioma=${r.en ? 'es' : 'en'}]`).filter({ visible: true }).click();
+    await hasta(p, () => p.evaluate(l => document.documentElement.lang === l && document.readyState === 'complete', r.en ? 'es' : 'en'), 'no cambia el idioma');
+    await p.waitForTimeout(500);
+    assert.match(await texto(p), r.en ? /Copia de tus datos/ : /Copy of your data/);
+    await p.locator('summary').filter({ hasText: /Copia de tus datos|Copy of your data/ }).click();
+    const [d] = await Promise.all([p.waitForEvent('download'), p.locator('#exp').click()]);
+    const f = path.join(FALLAS, r.nombre + '-datos.json');
+    await d.saveAs(f);
+    await p.evaluate(() => new Promise(ok => { const q = indexedDB.open('blundertopia'); q.onsuccess = () => { const t = q.result.transaction('docs', 'readwrite'); t.objectStore('docs').clear(); t.oncomplete = ok; }; }));
+    await p.reload();
+    await p.locator('summary').filter({ hasText: /Copia de tus datos|Copy of your data/ }).click();
+    await p.locator('#imp').setInputFiles(f);
+    await hasta(p, async () => /Importación completa|Import complete/.test(await p.locator('#impst').innerText()), 'no importa: ' + (await p.locator('#impst').innerText()));
+    await p.goto(S + '/secciones/#partidas');
+    await hasta(p, () => p.locator('#lp a.r').count(), 'después de importar no están las partidas');
+    fs.rmSync(f, { force: true });
+  },
+  async reportar(p, r) {
+    await p.goto(S + '/secciones/#jugar');
+    if (r.movil) { await p.locator('#abre').click(); await p.locator('[data-reporta]').click(); } else await p.locator('#reporta').click();
+    await p.locator('#rep textarea').fill('prueba');
+    await p.locator('#rep [data-r=guardar]').click();
+    await hasta(p, () => p.evaluate(() => fetch('/api/db/reportes').then(x => x.json()).then(x => Object.keys(x).length)), 'no guarda el reporte');
+  },
+  // La barra lleva a cada sección y se ve entera, con sus íconos en el celular.
+  async barra(p, r) {
+    await p.evaluate(() => localStorage.setItem('cj-dentro', 1));
+    await p.goto(S + '/secciones/#jugar');
+    for (const k of ['partidas', 'aperturas', 'entrenar', 'estadisticas', 'jugar', 'perfil', 'inicio']) {
+      const a = p.locator(`#v2navigation nav>a[data-k=${k}]`);
+      if (r.movil || k === 'perfil') {
+        const i = await a.locator('svg').boundingBox();
+        assert.ok(i && i.width >= 20, 'la barra no muestra el ícono de ' + k);
+        if (r.movil && k !== 'perfil') assert.ok((await a.locator('small').boundingBox())?.y >= i.y + i.height - 2, 'el nombre de ' + k + ' tapa su ícono');
+      }
+      await a.click();
+      await hasta(p, async () => (await a.getAttribute('aria-current')) === 'page', 'la barra no marca ' + k);
+      await p.waitForTimeout(500);
+    }
+    if (r.movil) for (const u of ['/profile/', '/creditos/', '/secciones/#jugar']) {
+      await p.goto(S + u); await p.waitForTimeout(300);
+      const [a, b] = [await p.locator('#v2navigation a[data-k=perfil]').boundingBox(), await p.locator('#abre').boundingBox()];
+      assert.ok(b.x + b.width > p.viewportSize().width - 20 && a.x > p.viewportSize().width / 2, 'Perfil y Ajustes no están a la derecha en ' + u);
+    }
+  },
+};
+const CON_PARTIDAS = new Set(['analisis', 'ajustes', 'guia']);
+
+conServidor(async url => {
+    S = url;
+    const nav = await abrirNav(), fallas = [];
+    const nombres = Object.keys(FLUJOS).filter(n => !SOLO || SOLO.split(',').includes(n));
+    const cola = nombres.flatMap(n => ['es-compu', 'en-compu', 'es-celular', 'en-celular'].filter(v => (!VARIANTE || VARIANTE === v) && !(NAVEGADOR === 'firefox' && v.endsWith('celular'))).map(v => [n, v])), total = cola.length;
+    await Promise.all(Array.from({ length: +process.env.JUNTOS || 4 }, async () => {
+      for (let t; (t = cola.shift()); ) {
+        const [n, v] = t, r = { nombre: n + '-' + v, en: v.startsWith('en'), movil: v.endsWith('celular') }, t0 = Date.now();
+        const c = await nav.newContext({ locale: r.en ? 'en-US' : 'es-AR', acceptDownloads: true, ...(r.movil ? { viewport: { width: 390, height: 780 }, hasTouch: true, isMobile: true } : { viewport: { width: 1366, height: 820 } }) });
+        c.setDefaultTimeout(12000);
+        await c.route(u => u.origin !== S, x => x.fulfill({ status: 404, headers: { 'Access-Control-Allow-Origin': '*' }, body: '' }));
+        const p = await c.newPage(), errores = [];
+        p.movil = r.movil;
+        // Antes de tocar algo lo lleva al medio de la pantalla, como quien desliza: la barra de abajo del celular no cuenta como tapado.
+        const locator = p.locator.bind(p), con = l => { const clic = l.click.bind(l), [uno, n, f] = [l.first.bind(l), l.nth.bind(l), l.filter.bind(l)]; l.click = async o => { await l.evaluate(e => e.scrollIntoView({ block: 'center', behavior: 'instant' }), null, { timeout: 12000 }); return clic(o); }; l.first = () => con(uno()); l.nth = i => con(n(i)); l.filter = o => con(f(o)); return l; };
+        p.locator = (...a) => con(locator(...a));
+        p.revisar = async donde => assert.deepEqual([...new Set(textosMal(await p.evaluate(mirar), r.en ? 'en' : 'es'))], [], donde || 'textos');
+        p.on('pageerror', e => errores.push(e.message.split('\n')[0]));
+        p.on('dialog', d => d.accept());
+        try {
+          await p.goto(S + '/creditos/');
+          await p.addScriptTag({ url: S + '/local/sync.js' });
+          await p.evaluate(async L => {
+            ChessJourney.ajustes.set('guias', 'ninguna');
+            for (const t of L) { const g = journeySync.parse(t, 'ana_uno'); if (g) await fetch('/api/db/inbox?p=games/' + g.id, { method: 'PUT', body: JSON.stringify({ d: g, t: Date.now() }) }); }
+            if (L.length) await fetch('/api/db/cuentas?p=cuentas/main', { method: 'PUT', body: JSON.stringify({ d: { lista: [{ sitio: 'Lichess', usuario: 'Ana_uno' }] }, t: Date.now() }) });
+            localStorage.setItem('cj-sync-at', Date.now());
+          }, CON_PARTIDAS.has(n) ? partidas('Ana_uno', 40) : []);
+          await p.waitForTimeout(200);
+          await FLUJOS[n](p, r);
+          if (n !== 'ajustes') await p.revisar();
+          assert.deepEqual(errores, [], 'errores en la página');
+          if (FOTOS) await p.screenshot({ path: `${FOTOS}/${r.nombre}.png` });
+          console.log(`OK ${r.nombre} ${Math.round((Date.now() - t0) / 1000)} s`);
+        } catch (e) {
+          await p.screenshot({ path: `${FALLAS}/${r.nombre}.png` }).catch(() => {});
+          fallas.push(r.nombre);
+          console.log(`✗ ${r.nombre}: ${e.message.split('\n').slice(0, 3).join(' ').slice(0, 260)}${errores.length ? ' · ' + errores[0] : ''}`);
+        }
+        await c.close();
+      }
+    }));
+    await nav.close();
+    console.log(fallas.length ? `${fallas.length} de ${total} fallaron. Capturas en ${FALLAS}` : `OK: ${total} recorridos`);
+    process.exitCode = fallas.length ? 1 : 0;
+}).catch(e => { console.error(e); process.exitCode = 1; }).finally(() => setTimeout(() => process.exit(), 500));

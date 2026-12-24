@@ -3389,7 +3389,21 @@
     "rating": "rating",
     ": mínimo {0}, máximo {1}": ": low {0}, high {1}",
     ": actual {0}, máximo {1}": ": current {0}, high {1}",
-    "Íconos de Lichess y Chess.com. Las marcas pertenecen a sus titulares.": "Lichess and Chess.com icons. Trademarks belong to their owners."
+    "Íconos de Lichess y Chess.com. Las marcas pertenecen a sus titulares.": "Lichess and Chess.com icons. Trademarks belong to their owners.",
+    "No hay partidas registradas": "No games recorded",
+    "Los tipos de error se muestran después de analizar tu primera partida.": "Mistake types are shown after you analyze your first game.",
+    "Las estadísticas se calculan con tus partidas.": "Statistics are calculated from your games.",
+    "Se muestran las que juegues contra Maia y las de tu cuenta de Lichess o Chess.com.": "It lists the games you play against Maia and those from your Lichess or Chess.com account.",
+    "No hay posiciones todavía": "No positions yet",
+    "Se obtienen de tus partidas analizadas": "They come from your analyzed games",
+    "Analizar una partida": "Analyze a game",
+    "{0} terminado:": "{0} finished:",
+    "en {0} rondas ({1}).": "over {0} rounds ({1}).",
+    "Jugada anticipada cancelada. Primero completá la pausa.": "Premove cancelled. Complete the pause first.",
+    "Elegí cómo empezar.": "Choose how to start.",
+    "Tu jugada ": "Your move ",
+    "Jugada del rival ": "Opponent's move ",
+    "Aceptar": "OK"
   },
   "archivos": {
     "inicio/inicio.js": {
@@ -3550,7 +3564,14 @@
       "captura ": "captures ",
       " en ": " on ",
       " de ": " on ",
-      " y ": " and "
+      " y ": " and ",
+      " de blancas": ", White",
+      " de negras": ", Black",
+      "rey": "king",
+      "dama": "queen",
+      "torre": "rook",
+      "alfil": "bishop",
+      "caballo": "knight"
     },
     "tools/defend/index.html": {
       "rey": "king",
@@ -3566,7 +3587,9 @@
       "negras": "Black",
       "remontadas": "comebacks",
       "vez": "time",
-      "veces": "times"
+      "veces": "times",
+      " de blancas": ", White",
+      " de negras": ", Black"
     },
     "tools/endgames/index.html": {
       "mejor": "best",
@@ -3575,7 +3598,12 @@
       "error": "mistake",
       "resuelto": "solved",
       "dama": "queen",
-      "torre": "rook"
+      "torre": "rook",
+      " de blancas": ", White",
+      " de negras": ", Black",
+      "rey": "king",
+      "alfil": "bishop",
+      "caballo": "knight"
     },
     "tools/openings/app.js": {
       " día": " day",
@@ -3694,7 +3722,6 @@
     "Blitz",
     "Bullet",
     "CC0",
-    "Cancel",
     "Blundertopia",
     "Blundertopia.exe",
     "Chess.com",
@@ -3725,13 +3752,10 @@
     "Only curl to Lichess or Chess.com works in the local app.",
     "PGN",
     "Plex",
-    "Premove cancelled: take the safety check first.",
     "Puzzles",
     "Rating\\t{0}{1}\\tac",
     "Stockfish 19",
-    "Their move ",
     "Volume",
-    "Your move ",
     "[Event \"Rated rapid game\"] 1. e4 e5 2. Nf3 …",
     "\\u23EE",
     "\\u25B6",

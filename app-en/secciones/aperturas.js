@@ -26,12 +26,12 @@ const nj = (k, s) => `${(k >> 1) + 1}${k % 2 ? '…' : '.'} ${s}`,
   puntosDe = l => Math.round(l.reduce((s, g) => s + g.res * 50, 0) / l.length),
   lineas = () => REP().lines.filter(l => l.lado === O.lado);
 function apV() {
-  app.innerHTML = `<div class="pag"><div class="filt" style="margin:0"><h1 style="margin-right:auto">Your <em>openings</em></h1>${O.tab === 'examen' ? '' : `<label class="fila ch mut" style="gap:10px">Repertoire${sel('apbase', MIO.base || 'mio', [['mio', 'Yours, from your games'], ['prop', 'The suggested one']])}</label>`}${seg('aplado', O.lado, [
+  app.innerHTML = `<div class="pag"><div class="filt" style="margin:0"><h1 style="margin-right:auto">Your <em>openings</em></h1>${O.tab === 'examen' ? '' : `<label class="fila ch mut" style="gap:10px">Repertoire${sel('apbase', repBase(), [['mio', 'Yours, from your games'], ['prop', 'The suggested one']])}</label>`}${seg('aplado', O.lado, [
     [0, 'As White'],
     [1, 'As Black'],
   ])}</div><nav class="sub">${APT.map(([k, n]) => `<a href="#ap-${k}" ${k === O.tab ? 'aria-current="page"' : ''}>${n}</a>`).join('')}</nav><div class="dos ap"><div class="tabw chico"><div id="tab"></div><div class="bajo" id="apb"></div></div><div id="ap"></div></div></div>`;
   T = new Tablero($('#tab'), apMueve);
-  if (O.tab !== 'examen' && MIO.base !== 'prop') miV();
+  if (O.tab !== 'examen' && repBase() !== 'prop') miV();
   else if (O.tab === 'practicar') {
     if (!O.q || O.q.lado !== O.lado) apCola();
     else apQ();
@@ -100,7 +100,7 @@ function apA(todo) {
   document.querySelectorAll('#aplin button,.ideas button').forEach(b => b.classList.toggle('on', +b.dataset.v === k));
 }
 ACC.apk = v => {
-  if (MIO.base !== 'prop') return miPaso(v);
+  if (repBase() !== 'prop') return miPaso(v);
   const n = REP().lines.find(l => l.id === O.id).u.length;
   O.k = v === 'ini' ? 0 : v === 'fin' ? n : Math.max(0, Math.min(n, O.k + +v));
   apA();
@@ -205,7 +205,7 @@ function apQ() {
 let apT = 0;
 function apMueve(u) {
   if (O.tab === 'examen') return exJuega(u);
-  if (MIO.base !== 'prop') return O.tab === 'aprender' ? miVa(u) : miJuega(u);
+  if (repBase() !== 'prop') return O.tab === 'aprender' ? miVa(u) : miJuega(u);
   if (O.tab !== 'practicar') return;
   const Q = O.q,
     x = Q.L[Q.i],

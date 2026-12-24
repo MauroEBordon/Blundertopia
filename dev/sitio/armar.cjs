@@ -4,6 +4,8 @@
 // - Cada página carga antes que nada local/navegador.js, que guarda todo en el navegador en vez del servidor local, y local/nube.js, que lo sincroniza si hay cuenta.
 const fs = require('node:fs'), path = require('node:path'), crypto = require('node:crypto');
 const raiz = path.resolve(__dirname, '../..'), app = path.join(raiz, 'app'), ingles = path.join(raiz, 'app-en'), sitio = path.join(raiz, 'sitio');
+// En Cloudflare, si falla una prueba rápida no se publica: queda la versión anterior.
+if (process.env.WORKERS_CI) require('node:child_process').execFileSync(process.execPath, [path.join(raiz, 'dev/pruebas/todo.cjs'), 'rapido'], { stdio: 'inherit' });
 fs.rmSync(sitio, { recursive: true, force: true });
 fs.cpSync(app, sitio, { recursive: true });
 fs.cpSync(ingles, path.join(sitio, '_en'), { recursive: true });

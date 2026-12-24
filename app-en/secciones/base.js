@@ -139,6 +139,9 @@ const tipPartida = g => {
 // c: versión corta. k: la jugada en la que se abre.
 const filaP = (g, c, k) =>
   `<a class="r" href="${partidaURL(g, k)}" ${tipPartida(g)} style="grid-template-columns:${c ? '9px minmax(0,1fr) 84px 46px' : '9px minmax(130px,1.1fr) minmax(150px,1.5fr) 96px 110px 116px 74px 120px'}"><span class="res ${RES[g.res]}"></span><span class="eli"><b>${X(g.opp)}</b>${g.o && g.pool !== 'Maia' ? ` <span class="mut">${X(g.o)}</span>` : ''}${c ? `<br><span class="mut ch">${fecha(g.t).replace(/ \d{4}$/, '')} · ${X(g.pool === 'Maia' ? g.tc : g.fam)}</span>` : ''}</span>${c ? '' : `<span class="eli mut">${X(g.ap === 'Unnamed' ? '' : g.ap)}</span><span class="mut num">${X(g.tc)}</span><span class="mut num">${fecha(g.t)}</span>`}${chispa(g, c ? 84 : 110)}<span class="num" style="text-align:right">${g.ev ? g.acc[g.yo] + '%' : '—'}</span>${c ? '' : `<span class="ch ${g.gr ? 'mal' : 'mut'}" style="text-align:right">${!g.ev ? 'not analyzed' : g.gr ? g.gr + (g.gr > 1 ? ' blunders' : ' blunder') : 'no blunders'}</span>`}</a>`;
+// Quien recién llega no tiene partidas: en vez de una pantalla vacía, cómo empezar.
+const sinPartidas = t =>
+  `<div class="sinp"><h2>No games recorded</h2><p class="mut">${t}</p><div class="fila"><a class="bt" href="/secciones/#jugar">Play Maia</a><a class="b2" href="/connect/">Connect account</a></div></div>`;
 const ICO = {
     jugar: 'M4 21h16M6 18h12M7 15c1-3 7-3 6-7l-6 4-3-2 5-6 1-2 2 2c6 0 7 6 6 11H7Z M10 6h.3',
     tujugada: 'M4 10a8 8 0 1 1 2 8M4 4v6h6m2-3v5l3 2',

@@ -1,0 +1,37 @@
+# Prueba el sitio en cada cambio que se sube: Chromium, Firefox y el motor de Safari.
+name: Pruebas
+on: [push, workflow_dispatch]
+permissions:
+  contents: read
+concurrency:
+  group: pruebas-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  sitio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        navegador: [chromium, firefox, webkit]
+    env:
+      NAVEGADOR: ${{ matrix.navegador }}
+      FOTOS: capturas
+      WRANGLER_SEND_METRICS: false
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm install --no-save playwright@1.63.0 && npx playwright install --with-deps ${{ matrix.navegador }}
+      - if: matrix.navegador == 'chromium'
+        run: npm test
+      - if: matrix.navegador != 'chromium'
+        run: node dev/pruebas/todo.cjs navegador
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: capturas-${{ matrix.navegador }}
+          path: capturas

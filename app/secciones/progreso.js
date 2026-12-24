@@ -13,6 +13,8 @@ async function escribirDoc(ns, d) {
   const r = await fetch(`/api/db/${ns}?p=${encodeURIComponent(DOC)}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ d, t: Date.now() }) });
   if (!r.ok) throw Error('No se pudo guardar ' + ns);
 }
+// El repertorio que se muestra: el elegido o, si no elegiste, el de tus partidas cuando alcanzan para armarlo.
+const repBase = () => MIO.base || (G.filter(g => g.pool !== 'PGN' && g.pool !== 'Maia').length >= 10 ? 'mio' : 'prop');
 const abrirProgreso = () => Promise.all([leerDoc('openings', REPASO), leerDoc('aperturas', MIO)]);
 let COLA = Promise.resolve();
 function cambiar(ns, d, f) {

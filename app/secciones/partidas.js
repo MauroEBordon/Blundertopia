@@ -9,6 +9,7 @@ function lista() {
   );
 }
 function partidas() {
+  if (!G.length) return (app.innerHTML = `<div class="pag"><div class="fila"><h1 style="margin-right:auto">Tus <em>partidas</em></h1><button class="b2" data-k="nuevas">Buscar partidas nuevas</button><button class="b2" data-k="pgn">Pegar PGN</button></div><div id="pg"></div>${sinPartidas('Se muestran las que juegues contra Maia y las de tu cuenta de Lichess o Chess.com.')}</div>`);
   const L = lista();
   app.innerHTML = `<div class="pag"><div class="fila"><h1 style="margin-right:auto">Tus <em>partidas</em></h1><a class="lk" href="/tools/review/#log">Mis errores</a><a class="lk" href="/tools/review/#trends">Tendencias</a><button class="b2" data-k="nuevas">Buscar partidas nuevas</button><button class="b2" data-k="pgn">Pegar PGN</button></div><div id="pg"></div><div class="filt" style="margin-top:20px"><input type="search" id="pq" placeholder="Rival o apertura" aria-label="Buscar por rival o apertura" value="${X(S.pq)}">${sel('ptipo', S.ptipo, [['', 'Todos los ritmos'], ...POOLS().map(p => [p, p])])}${seg(
     'pres',

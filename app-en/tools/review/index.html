@@ -262,7 +262,7 @@ input[type=checkbox],input[type=radio],input[type=range],progress{accent-color:v
 .cb-hover{box-shadow:inset 0 0 0 3px #6eb4a4cc!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:0s!important;animation-duration:0s!important}}
 </style>
-<link rel="stylesheet" href="/local/v2.css?v=f1bf3b69d8"><link rel="stylesheet" href="vista.css?v=1412286b4b"><script defer src="/local/ink.js?v=a32ca9f3f0"></script><script defer src="/local/directory.js?v=2c52d33a0f"></script><script defer src="/local/guia.js?v=5eec622b06"></script><script defer src="/local/v2.js?v=2ede106224"></script></head>
+<link rel="stylesheet" href="/local/v2.css?v=3ac313fdcb"><link rel="stylesheet" href="vista.css?v=1412286b4b"><script defer src="/local/ink.js?v=a32ca9f3f0"></script><script defer src="/local/directory.js?v=2c52d33a0f"></script><script defer src="/local/guia.js?v=5eec622b06"></script><script defer src="/local/v2.js?v=bd4636cb8a"></script></head>
 <!--cj-restyled-->
 <body data-studio="review">
 <header class="band"><div class="in">
@@ -1326,7 +1326,7 @@ function renderMoveList() {
   for (let i = 0; i < g.s.length; i++) {
     if (i % 2 === 0) h += `<span>${mvNo(i)}.</span>`;
     const mine = (i % 2 === 0) === (g.me === 'w');
-    h += `<button data-p="${i}" class="${mine ? '' : 'opp'} ${cur.pick === i ? 'pick' : ''} ${cur.ply === i + 1 ? 'cur' : ''}" ${mine ? '' : 'tabindex="-1"'} aria-label="${mine ? 'Your move ' : 'Their move '}${esc(mvLbl(i, g.s[i]))}">${esc(g.s[i])}</button>`;
+    h += `<button data-p="${i}" class="${mine ? '' : 'opp'} ${cur.pick === i ? 'pick' : ''} ${cur.ply === i + 1 ? 'cur' : ''}" ${mine ? '' : 'tabindex="-1"'} aria-label="${mine ? 'Your move ' : 'Opponent\'s move '}${esc(mvLbl(i, g.s[i]))}">${esc(g.s[i])}</button>`;
   }
   el.innerHTML = h;
   el.onclick = e => { const b = e.target.closest('button'); if (!b) return; const i = +b.dataset.p; const mine = (i % 2 === 0) === (g.me === 'w'); showPly(i + 1, { hideEval: true }); if (mine) { cur.pick = i; render(); snap(); } else renderMoveList(); };

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
 <link rel="stylesheet" href="/local/fonts/plex.css?v=30fadd6752">
 <script src="/local/history.js?v=d5f0041e71"></script><script src="/local/sync.js?v=772a1db1dc"></script><script src="/local/openings-es.js?v=f673e7738c"></script>
@@ -262,7 +262,7 @@ input[type=checkbox],input[type=radio],input[type=range],progress{accent-color:v
 .cb-hover{box-shadow:inset 0 0 0 3px #6eb4a4cc!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:0s!important;animation-duration:0s!important}}
 </style>
-<link rel="stylesheet" href="/local/v2.css?v=f1bf3b69d8"><link rel="stylesheet" href="vista.css?v=1412286b4b"><script defer src="/local/ink.js?v=a32ca9f3f0"></script><script defer src="/local/directory.js?v=45c62821d5"></script><script defer src="/local/guia.js?v=32bb5d595c"></script><script defer src="/local/v2.js?v=2de45dc8c8"></script></head>
+<link rel="stylesheet" href="/local/v2.css?v=3ac313fdcb"><link rel="stylesheet" href="vista.css?v=1412286b4b"><script defer src="/local/ink.js?v=a32ca9f3f0"></script><script defer src="/local/directory.js?v=45c62821d5"></script><script defer src="/local/guia.js?v=32bb5d595c"></script><script defer src="/local/v2.js?v=6c24e2b951"></script></head>
 <!--cj-restyled-->
 <body data-studio="review">
 <header class="band"><div class="in">
@@ -352,7 +352,7 @@ input[type=checkbox],input[type=radio],input[type=range],progress{accent-color:v
     </div>
   </div>
 </dialog>
-<div class="dlg" id="dlg" hidden><div><p id="dlgTxt" style="margin:0"></p><div class="row2"><button class="pri" id="dlgOk">OK</button><button id="dlgNo">Cancel</button></div></div></div>
+<div class="dlg" id="dlg" hidden><div><p id="dlgTxt" style="margin:0"></p><div class="row2"><button class="pri" id="dlgOk">Aceptar</button><button id="dlgNo">Cancelar</button></div></div></div>
 <script>
 /*cj-restyled*/
 {
@@ -1326,7 +1326,7 @@ function renderMoveList() {
   for (let i = 0; i < g.s.length; i++) {
     if (i % 2 === 0) h += `<span>${mvNo(i)}.</span>`;
     const mine = (i % 2 === 0) === (g.me === 'w');
-    h += `<button data-p="${i}" class="${mine ? '' : 'opp'} ${cur.pick === i ? 'pick' : ''} ${cur.ply === i + 1 ? 'cur' : ''}" ${mine ? '' : 'tabindex="-1"'} aria-label="${mine ? 'Your move ' : 'Their move '}${esc(mvLbl(i, g.s[i]))}">${esc(g.s[i])}</button>`;
+    h += `<button data-p="${i}" class="${mine ? '' : 'opp'} ${cur.pick === i ? 'pick' : ''} ${cur.ply === i + 1 ? 'cur' : ''}" ${mine ? '' : 'tabindex="-1"'} aria-label="${mine ? 'Tu jugada ' : 'Jugada del rival '}${esc(mvLbl(i, g.s[i]))}">${esc(g.s[i])}</button>`;
   }
   el.innerHTML = h;
   el.onclick = e => { const b = e.target.closest('button'); if (!b) return; const i = +b.dataset.p; const mine = (i % 2 === 0) === (g.me === 'w'); showPly(i + 1, { hideEval: true }); if (mine) { cur.pick = i; render(); snap(); } else renderMoveList(); };

@@ -28,6 +28,7 @@ const SUB = [
   ['logros', 'Logros'],
 ];
 function estadisticas() {
+  if (!POOLS().length && !(S.sub === 'actividad' && DIAS_MOV.size)) return (app.innerHTML = `<div class="pag"><h1>Tus <em>estadísticas</em></h1>${sinPartidas('Las estadísticas se calculan con tus partidas.')}</div>`);
   const L = base(),
     ps = POOLS().filter(p => cuantas(p) >= (p === 'Maia' ? 5 : 20) || p === S.pool);
   app.innerHTML = `<div class="pag"><div class="filt" style="margin:0"><h1 style="margin-right:auto">Tus <em>estadísticas</em></h1>${
@@ -306,7 +307,7 @@ function explorador(L, el) {
   const ds = Object.entries(DIMS).filter(([, d]) => !M.g || d.g),
     R = medir(L, S.met, S.dim, S.f),
     mx = Math.max(1e-9, ...R.flatMap(x => [x.tu.m, x.ri ? x.ri.m : 0])),
-    mn = S.met === 'acc' ? 60 : S.met === 'rival' ? Math.min(...R.map(x => x.tu.m)) * 0.9 : 0,
+    mn = S.met === 'acc' ? 60 : S.met === 'rival' && R.length ? Math.min(...R.map(x => x.tu.m)) * 0.9 : 0,
     w = v => Math.max(0, ((v - mn) / (mx - mn)) * 100);
   const opsF = ['fase', 'pieza', 'color', 'result', 'fuerza', 'situ', 'pensar'].filter(k => k !== S.dim && (!M.g || DIMS[k].g)),
     de = desv(R.filter(x => x.tu.n >= 30).map(x => x.tu.m)),

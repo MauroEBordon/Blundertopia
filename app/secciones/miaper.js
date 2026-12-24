@@ -69,7 +69,7 @@ function miV() {
   if (O.tab === 'evaluar') return miE();
   if (!B)
     libro()
-      .then(() => VISTA === 'aperturas' && O.tab === 'aprender' && MIO.base !== 'prop' && miA())
+      .then(() => VISTA === 'aperturas' && O.tab === 'aprender' && repBase() !== 'prop' && miA())
       .catch(console.error);
   miA();
 }
@@ -593,7 +593,7 @@ ACC.recver = () => {
   O.c = r.us;
   O.k = r.us.length;
   O.rec = null;
-  if (MIO.base === 'prop') cambiar('aperturas', MIO, () => (MIO.base = 'mio'));
+  if (repBase() === 'prop') cambiar('aperturas', MIO, () => (MIO.base = 'mio'));
   ir('ap-aprender');
 };
 ACC.recfin = () => {

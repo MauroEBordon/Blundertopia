@@ -140,7 +140,7 @@ input[type=checkbox],input[type=radio],input[type=range],progress{accent-color:v
 .cb-hover{box-shadow:inset 0 0 0 3px #6eb4a4cc!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:0s!important;animation-duration:0s!important}}
 </style>
-<link rel="stylesheet" href="/local/v2.css?v=f1bf3b69d8"><script defer src="/local/ink.js?v=a32ca9f3f0"></script><script defer src="/local/directory.js?v=2c52d33a0f"></script><script defer src="/local/guia.js?v=5eec622b06"></script><script defer src="/local/v2.js?v=2ede106224"></script><link rel="stylesheet" href="/local/desktop.css?v=0a48c56ae1">
+<link rel="stylesheet" href="/local/v2.css?v=3ac313fdcb"><script defer src="/local/ink.js?v=a32ca9f3f0"></script><script defer src="/local/directory.js?v=2c52d33a0f"></script><script defer src="/local/guia.js?v=5eec622b06"></script><script defer src="/local/v2.js?v=bd4636cb8a"></script><link rel="stylesheet" href="/local/desktop.css?v=0a48c56ae1">
 </head>
 <body data-studio="blunder">
 <header><div class="wrap"><h1 id="h1">Fix your moves</h1><span class="goal" id="goal"></span>
@@ -2767,7 +2767,9 @@ function playLine(){
  lastMv={from:m.from,to:m.to};lineIdx++;draw();window.ChessSound&&ChessSound.move(m);
  $("bLine").textContent=lineIdx>=lineMoves.length?"Back to the start":`Move ${lineIdx+1} of ${lineMoves.length} ▶`;
 }
-function empty(){cur=null;game=new Chess();lastMv=null;arrowsList=[];draw();$("kick").textContent="No positions for these filters";$("title").textContent="Widen the filters";setMsg("");$("facts").innerHTML="";$("ctx").textContent="";$("reveal").hidden=true;$("safeBtns").hidden=true}
+// Sin partidas analizadas no hay nada que corregir: se explica de dónde salen las posiciones y qué se puede practicar mientras tanto.
+function sinErrores(){$("kick").textContent="No positions yet";$("title").textContent="They come from your analyzed games";setMsg("");$("ctx").innerHTML='<a class="lk" href="/secciones/#jugar">Play Maia</a> · <a class="lk" href="/secciones/#partidas">Analyze a game</a> · <a class="lk" href="/tools/puzzles/">Tactics puzzles</a>';for(const x of ["bHint","bShow","bSkip","bNext","filt"])$(x).hidden=true}
+function empty(){cur=null;game=new Chess();lastMv=null;arrowsList=[];draw();$("kick").textContent="No positions for these filters";$("title").textContent="Widen the filters";setMsg("");$("facts").innerHTML="";$("ctx").textContent="";$("reveal").hidden=true;$("safeBtns").hidden=true;if(!P.length)sinErrores()}
 function next(){
  if(sess){if(sess.i<sess.items.length-1&&done){sess.i++;const it=sess.items[sess.i];startPos(byId[it.id],it.m)}else if(!done)return;else sessionFor[mode]();return}
  if(mode==="rep"){startRepeat();return}
@@ -2790,6 +2792,7 @@ async function startRepeat(){
  const rep=RE.fill(store.rep||(store.rep={}),ranking),t=now(),motives=RE.pending(rep,seenAt,t).slice(0,2);
  if(!motives.length){
   empty();const next=Object.keys(rep).filter(m=>!rep[m].done).sort((a,b)=>RE.due(rep[a],seenAt[a])-RE.due(rep[b],seenAt[b]))[0];
+  if(!P.length)return;
   $("kick").textContent="Repeated mistakes";$("title").textContent="Session complete";
   setMsg(next?`${RE.NAMES[next]}: comes back ${inDays(RE.due(rep[next],seenAt[next]))}.`:"");return;
  }
