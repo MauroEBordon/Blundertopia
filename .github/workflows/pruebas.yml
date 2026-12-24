@@ -31,7 +31,7 @@ jobs:
       fail-fast: false
       matrix:
         navegador: [chromium, firefox, webkit]
-        parte: [paginas-es, paginas-en, herramientas]
+        parte: [paginas-nuevo-es, paginas-nuevo-en, paginas-conpartidas-es, paginas-conpartidas-en, herramientas]
         include:
           - { navegador: chromium, parte: cuentas }
     env:
@@ -46,10 +46,10 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm install --no-save playwright@1.63.0 && npx playwright install --with-deps ${{ matrix.navegador }}
-      # Cada parte en su máquina, a la vez. Las páginas se reparten por idioma.
+      # Cada parte en su máquina, a la vez. Las páginas se reparten por idioma y por quién entra.
       - run: |
           case "$PARTE" in
-            paginas-*) i=${PARTE#paginas-}; SOLO=nuevo-$i-compu,nuevo-$i-celular,conpartidas-$i-compu,conpartidas-$i-celular npm test -- paginas ;;
+            paginas-*) i=${PARTE#paginas-}; SOLO=$i-compu,$i-celular npm test -- paginas ;;
             *) npm test -- "$PARTE" ;;
           esac
         env:

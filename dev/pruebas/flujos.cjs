@@ -2,10 +2,11 @@
 //   node dev/pruebas/flujos.cjs                 (necesita `npm ci` y Playwright con Chromium)
 //   SOLO=maia,puzzles node dev/pruebas/flujos.cjs      algunos
 //   VARIANTE=en-celular node dev/pruebas/flujos.cjs    una combinación
+//   REPETIR=10                                          cada uno varias veces, para ver si alguno falla de vez en cuando
 //   FOTOS=carpeta                                       captura al final de cada uno (y siempre de los que fallan)
 const assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path');
 const { Chess } = require('../../app/shared/chess.js');
-const { partida, partidas } = require('./partidas-prueba.cjs'), { NAVEGADOR, abrirNav, conServidor, mirar, textosMal } = require('./comun.cjs');
+const { partida, partidas } = require('./partidas-prueba.cjs'), { NAVEGADOR, abrirNav, conServidor, mirar, sembrar, textosMal } = require('./comun.cjs');
 let S = '';
 const { SOLO, VARIANTE, FOTOS } = process.env, FALLAS = FOTOS || path.join(require('node:os').tmpdir(), 'flujos-fallas');
 fs.mkdirSync(FALLAS, { recursive: true });
@@ -64,6 +65,16 @@ const hasta = async (p, f, que, ms = 20000) => {
     await p.waitForTimeout(100);
   }
 };
+// Espera a que la herramienta deje mover y el tablero esté quieto. Nada de pausas fijas: con la máquina ocupada no alcanzan.
+const listo = p =>
+  hasta(p, async () => {
+    // Donde hay botón de pista, la herramienta lo habilita justo cuando te toca mover.
+    const deja = () => p.evaluate(() => { const h = document.querySelector('#hint'); return !h || !h.disabled; });
+    if (!(await deja())) return false;
+    const antes = firma(await leer(p));
+    await p.waitForTimeout(400);
+    return (await deja()) && firma(await leer(p)) === antes;
+  }, 'no deja mover', 60000);
 // Una jugada legal cualquiera del que está abajo; capturas primero, y nunca una que deje la dama colgada a la vista.
 async function jugarAlgo(p) {
   const x = await leer(p), c = new Chess(fenDe(x)), L = c.moves({ verbose: true }).filter(m => !m.promotion);
@@ -139,17 +150,18 @@ const FLUJOS = {
   async clean20(p) {
     await p.goto(S + '/tools/clean20/');
     await hasta(p, async () => (await leer(p)).t.e2 === 'wp', 'no carga el tablero', 60000);
-    await p.waitForTimeout(1200);
+    await listo(p);
     await idaYVuelta(p, 'e2e4', 90000);
+    const antes = await texto(p);
     await p.locator('#hint').click();
-    await p.waitForTimeout(600);
+    await hasta(p, async () => (await texto(p)) !== antes, 'la pista no dice nada');
     await p.locator('#restart').click();
     await hasta(p, async () => (await leer(p)).t.e2 === 'wp', 'reiniciar no vuelve al comienzo');
   },
   async resistir(p) {
     await p.goto(S + '/tools/defend/');
     await hasta(p, async () => Object.keys((await leer(p)).t).length > 2, 'no carga la posición');
-    await p.waitForTimeout(1500);
+    await listo(p);
     const antes = firma(await leer(p));
     const { u } = await jugarAlgo(p);
     await hasta(p, async () => firma(await leer(p)) !== antes || (await p.locator('#playon').isVisible()), 'la jugada ' + u + ' no se hizo', 30000);
@@ -200,15 +212,18 @@ const FLUJOS = {
     await p.locator('#mNormal').click();
     await hasta(p, () => p.evaluate(() => canMove()), 'no vuelve a Práctica');
     await p.locator('#bShow').click();
-    await p.waitForTimeout(1500);
+    await hasta(p, () => p.evaluate(() => state === 'done'), 'Ver solución no la muestra');
   },
   async finales(p) {
     await p.goto(S + '/tools/endgames/');
     await hasta(p, async () => Object.keys((await leer(p)).t).length > 2, 'no carga');
-    await p.waitForTimeout(3000);
+    await listo(p);
+    const inicio = firma(await leer(p));
     await idaYVuelta(p, null, 30000);
     await p.locator('#undo').click();
+    await hasta(p, async () => firma(await leer(p)) === inicio, 'Deshacer no vuelve a la posición anterior');
     await p.locator('#hint').click();
+    await hasta(p, () => p.locator('.sq.hint').count(), 'la pista no marca nada');
     const n = await p.locator('#endChoice option').count();
     for (let i = 0; i < n; i++) {
       await p.locator('#endChoice').selectOption({ index: i });
@@ -227,7 +242,7 @@ const FLUJOS = {
       for (const s of ['#nextB', '#goB', '#doneB', '#yesB', '#work [data-k]']) {
         const b = p.locator(s + ':visible:enabled').first();
         if (!(await b.count())) continue;
-        await b.click({ timeout: 3000 }).catch(() => {});
+        await b.click({ timeout: 3000 }).catch(() => {}); // puede desaparecer justo: lo que importa es llegar al resultado
         break;
       }
     }
@@ -235,16 +250,18 @@ const FLUJOS = {
   },
   async repertorio(p) {
     await p.goto(S + '/tools/openings/');
-    await p.waitForTimeout(800);
     await p.locator('#bNext').click(); // practicar línea
-    await p.waitForTimeout(800);
+    await p.waitForTimeout(500);
+    for (let i = 0; i < 40 && !(await leer(p)).blancas; i++) await p.locator('#bNext').click(), await p.waitForTimeout(500);
+    await listo(p);
     await idaYVuelta(p, 'e2e4');
     await p.locator('#bHint').click();
     await p.goto('about:blank');
     await p.goto(S + '/tools/openings/#sim');
-    await p.waitForTimeout(1500);
-    // El color sale por sorteo: con pocos intentos, cada tanto tocaban siempre negras y la prueba fallaba sola.
+    await hasta(p, async () => Object.keys((await leer(p)).t).length === 32, 'no carga la partida desde el repertorio');
+    // El color sale por sorteo.
     for (let i = 0; i < 40 && !(await leer(p)).blancas; i++) await p.locator('#bNext').click(), await p.waitForTimeout(500);
+    await listo(p);
     await idaYVuelta(p, 'e2e4', 30000);
   },
   async examen(p) {
@@ -303,19 +320,17 @@ const FLUJOS = {
     await p.locator('#lp a.r').nth(2).click();
     await p.waitForURL(/review/);
     await p.waitForSelector('#v-flow:not([hidden])');
-    await p.locator('#v-flow .mv:visible, #v-flow [data-pick]:visible, #v-flow [data-i]:visible').nth(3).click({ timeout: 5000 }).catch(() => {});
     await hasta(p, async () => /(Precisión|Accuracy)/.test(await texto(p)) || (await p.locator('#rOk').isVisible()), 'el análisis no termina', 100000);
-    for (let i = 0; i < 40; i++) {
+    const tocados = [];
+    for (let i = 0; i < 40 && !tocados.includes('save'); i++) {
       const b = p.locator('#rOk:enabled:visible, #rClean:visible, #start:visible, #go:visible, #save:visible').first();
-      if (!(await b.count())) break;
-      await b.click();
+      if (await b.count()) tocados.push(await b.getAttribute('id')), await b.click();
       await p.waitForTimeout(350);
-      if (i > 12) break;
     }
+    assert.ok(tocados.includes('save'), 'el repaso de errores no llega a guardar ninguno: ' + tocados);
     assert.doesNotMatch(await texto(p), /undefined|NaN/);
     await p.goto(S + '/tools/blunder/');
-    await p.waitForTimeout(1200);
-    assert.ok(await p.locator('#bShow').isEnabled(), 'Corregir jugadas no tiene posiciones después de analizar');
+    await hasta(p, () => p.locator('#bShow').isEnabled(), 'Corregir jugadas no tiene posiciones después de analizar');
     await p.locator('#bShow').click();
     await p.waitForSelector('#reveal:not([hidden])');
     await p.goto(S + '/secciones/#est-resumen');
@@ -338,9 +353,16 @@ const FLUJOS = {
     await p.locator('#energy button').nth(3).click();
     await p.locator('#rev button').nth(1).click();
     await p.locator('#ciSave').click();
-    for (const k of ['l', 'l', 'w', 'd']) await p.locator(`.wdl [data-r=${k}]`).click(), await p.waitForTimeout(150);
+    const partidas = () => p.locator('#games li').count();
+    for (const [i, k] of ['l', 'l', 'w', 'd'].entries()) {
+      await p.locator(`.wdl [data-r=${k}]`).click();
+      await hasta(p, async () => (await partidas()) === i + 1, 'no anota la partida ' + (i + 1));
+      if (i === 1) await hasta(p, async () => /Evitá más partidas|Avoid (more|further|playing)/i.test(await texto(p)), 'no avisa después de dos derrotas');
+    }
     await p.locator('#undo').click();
+    await hasta(p, async () => (await partidas()) === 3, 'Deshacer no saca la última partida');
     await p.locator('#done').click();
+    await hasta(p, async () => /Día cerrado|Day closed/i.test(await texto(p)), 'Terminar por hoy no cierra el día');
   },
   // La guía se abre sola la primera vez, no se sale de la pantalla y se puede terminar.
   async guia(p, r) {
@@ -369,8 +391,7 @@ const FLUJOS = {
     await hasta(p, () => p.evaluate(() => document.documentElement.dataset.tabl === 'nogal'), 'no cambia el tablero');
     await p.locator(`[data-idioma=${r.en ? 'es' : 'en'}]`).filter({ visible: true }).click();
     await hasta(p, () => p.evaluate(l => document.documentElement.lang === l && document.readyState === 'complete', r.en ? 'es' : 'en'), 'no cambia el idioma');
-    await p.waitForTimeout(500);
-    assert.match(await texto(p), r.en ? /Copia de tus datos/ : /Copy of your data/);
+    await hasta(p, async () => (r.en ? /Copia de tus datos/ : /Copy of your data/).test(await texto(p)), 'el perfil no cambia de idioma');
     await p.locator('summary').filter({ hasText: /Copia de tus datos|Copy of your data/ }).click();
     const [d] = await Promise.all([p.waitForEvent('download'), p.locator('#exp').click()]);
     const f = path.join(FALLAS, r.nombre + '-datos.json');
@@ -421,12 +442,13 @@ conServidor(async url => {
     S = url;
     const nav = await abrirNav(), fallas = [];
     const nombres = Object.keys(FLUJOS).filter(n => !SOLO || SOLO.split(',').includes(n));
-    const cola = nombres.flatMap(n => ['es-compu', 'en-compu', 'es-celular', 'en-celular'].filter(v => (!VARIANTE || VARIANTE === v) && !(NAVEGADOR === 'firefox' && v.endsWith('celular'))).map(v => [n, v])), total = cola.length;
+    const cola = nombres.flatMap(n => ['es-compu', 'en-compu', 'es-celular', 'en-celular'].filter(v => (!VARIANTE || VARIANTE === v) && !(NAVEGADOR === 'firefox' && v.endsWith('celular'))).flatMap(v => Array(+process.env.REPETIR || 1).fill([n, v]))), total = cola.length;
     await Promise.all(Array.from({ length: +process.env.JUNTOS || 4 }, async () => {
       for (let t; (t = cola.shift()); ) {
         const [n, v] = t, r = { nombre: n + '-' + v, en: v.startsWith('en'), movil: v.endsWith('celular') }, t0 = Date.now();
         const c = await nav.newContext({ locale: r.en ? 'en-US' : 'es-AR', acceptDownloads: true, ...(r.movil ? { viewport: { width: 390, height: 780 }, hasTouch: true, isMobile: true } : { viewport: { width: 1366, height: 820 } }) });
         c.setDefaultTimeout(12000);
+        await sembrar(c, r.nombre);
         await c.route(u => u.origin !== S, x => x.fulfill({ status: 404, headers: { 'Access-Control-Allow-Origin': '*' }, body: '' }));
         const p = await c.newPage(), errores = [];
         p.movil = r.movil;

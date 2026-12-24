@@ -1,0 +1,31 @@
+name: Repetir (temporal)
+on:
+  push:
+    branches: [feature/pruebas-firmes]
+permissions:
+  contents: read
+jobs:
+  firefox:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        juntos: [4, 2]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm install --no-save playwright@1.63.0 && npx playwright install --with-deps firefox
+      - run: |
+          (while sleep 10; do echo "MEM $(free -m | awk '/Mem/{print $3"/"$2" libre "$7}') firefox $(ps -C firefox -o rss= | awk '{s+=$1}END{print int(s/1024)}') MB"; done) &
+          SOLO=maia REPETIR=12 node dev/pruebas/flujos.cjs
+          r=$?; kill %1; exit $r
+        env:
+          NAVEGADOR: firefox
+          JUNTOS: ${{ matrix.juntos }}
+      - if: always()
+        run: sudo dmesg | grep -iE 'oom|killed|segfault|trap' | tail -20

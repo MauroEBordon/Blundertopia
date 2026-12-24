@@ -3,11 +3,12 @@
 //   SOLO=nuevo-en-celular node dev/pruebas/sitio.cjs     un solo recorrido
 //   PAGINA=/tools/warmup/ node dev/pruebas/sitio.cjs     una sola página
 //   FOTOS=carpeta                                        guarda una captura de cada página
+//   LISTA=archivo                                        anota cada botón que tocó
 // En cada página revisa: errores, archivos que no cargan, carteles de carga que no se van, textos rotos (undefined, NaN), textos en el
 // otro idioma, contenido que se sale de la pantalla y enlaces muertos. Después toca todos los botones y listas y vuelve a revisar.
 const fs = require('node:fs'), path = require('node:path');
-const { partidas } = require('./partidas-prueba.cjs'), { NAVEGADOR, abrirNav, conServidor, mirar, textosMal } = require('./comun.cjs');
-const { SOLO, PAGINA, FOTOS } = process.env;
+const { partidas } = require('./partidas-prueba.cjs'), { NAVEGADOR, abrirNav, conServidor, mirar, sembrar, textosMal } = require('./comun.cjs');
+const { SOLO, PAGINA, FOTOS, LISTA } = process.env;
 let S = '';
 if (FOTOS) fs.mkdirSync(FOTOS, { recursive: true });
 
@@ -36,6 +37,7 @@ const anotar = (r, pagina, que) => {
 
 async function abrirNavegador(nav, r) {
   const c = await nav.newContext({ locale: r.idioma === 'es' ? 'es-AR' : 'en-US', ...APARATOS[r.aparato] });
+  await sembrar(c, r.nombre);
   const cors = { 'Access-Control-Allow-Origin': '*' };
   await c.route(u => u.origin !== S, x => {
     const u = new URL(x.request().url());
@@ -105,12 +107,16 @@ async function sinCarga(p, r, ms = 45000) {
   anotar(r, r.pagina, 'NO TERMINA DE CARGAR «' + quedan[0].slice(0, 80) + '»');
 }
 
+const TOPE = 12; // de un mismo tipo, por página
 // Toca, uno por uno, cada botón o lista que se vea, también los que aparecen después de tocar otro.
+// Un botón puede cambiar la pantalla entera y dejar sin tocar los que tenía al lado: cuando no queda ninguno, abre la página de nuevo
+// y sigue con los que faltan. Termina cuando recién abierta ya no hay nada sin tocar.
 async function tocarTodo(p, r, ruta) {
-  const hechos = new Set(), desde = p.url().split('#')[0], fin = Date.now() + 120000;
-  for (let n = 0; n < 70; n++) {
-    if (Date.now() > fin) { console.log(`   ${r.nombre} ${ruta}: quedaron botones sin tocar por tiempo`); break; }
-    const que = await p.evaluateHandle(([H, conBarra]) => {
+  const hechos = new Set(), grupos = {}, desde = p.url().split('#')[0], fin = Date.now() + 240000;
+  let recienAbierta = true;
+  for (let n = 0; ; n++) {
+    if (n > 250 || Date.now() > fin) { anotar(r, ruta, `QUEDARON BOTONES SIN TOCAR después de ${n}`); break; }
+    const que = await p.evaluateHandle(([H, conBarra, grupos, TOPE]) => {
       const L = [], D = [];
       (function bajar(raiz) {
         for (const e of raiz.querySelectorAll('*')) {
@@ -121,11 +127,15 @@ async function tocarTodo(p, r, ruta) {
         }
       })(document);
       // Con un cartel abierto, primero lo de adentro; cuando ya se tocó todo, se cierra y se sigue.
+      // checkVisibility descarta también lo que está dentro de un desplegable cerrado: se toca cuando se abre.
       const cartel = D.at(-1), sirve = e => {
-        if (!e.getClientRects().length || e.disabled || getComputedStyle(e).visibility === 'hidden' || e.closest('[inert],.board,#board,#tab') || e.dataset.idioma || /google|entrar/i.test(e.className)) return false;
+        if (!e.getClientRects().length || !e.checkVisibility({ visibilityProperty: true }) || e.disabled || e.closest('[inert],.board,#board,#tab') || e.dataset.idioma || /google|entrar/i.test(e.className)) return false;
         const k = [e.tagName, e.id, Object.values(e.dataset).join(), (e.innerText || e.getAttribute('aria-label') || '').trim().replace(/\d+/g, '#').slice(0, 30)].join('|');
-        if (H.includes(k)) return false;
+        // En una lista larga (las jugadas del libro, cada partida) alcanza con unos cuantos iguales.
+        const grupo = [e.tagName, e.id, e.dataset.k || e.className].join('|');
+        if (H.includes(k) || (grupos[grupo] || 0) >= TOPE) return false;
         e.__k = k;
+        e.__g = grupo;
         return true;
       };
       const barra = document.getElementById('v2navigation')?.shadowRoot, aj = barra?.querySelector('#aj');
@@ -140,12 +150,23 @@ async function tocarTodo(p, r, ruta) {
         barra.querySelector('#abre').click();
       }
       return L.find(sirve) || null;
-    }, [[...hechos], CON_BARRA.includes(ruta)]).catch(() => null);
+    }, [[...hechos], CON_BARRA.includes(ruta), grupos, TOPE]).catch(() => null);
     const e = que?.asElement();
-    if (!e) break;
-    const k = await e.evaluate(e => e.__k).catch(() => null);
+    if (!e) {
+      if (recienAbierta) break;
+      r.toque = '';
+      await p.goto('about:blank');
+      await p.goto(S + ruta);
+      await p.waitForTimeout(400);
+      await sinCarga(p, r);
+      recienAbierta = true;
+      continue;
+    }
+    recienAbierta = false;
+    const [k, grupo] = await e.evaluate(e => [e.__k, e.__g]).catch(() => []);
     if (!k) continue;
     hechos.add(k);
+    grupos[grupo] = (grupos[grupo] || 0) + 1;
     r.toque = k.replace(/\s+/g, ' ').split('|').filter(Boolean).slice(0, 4).join(' ').slice(0, 60);
     try {
       const tipo = await e.evaluate(e => e.tagName + (e.type || ''));
@@ -159,6 +180,8 @@ async function tocarTodo(p, r, ruta) {
       // Algo que pasa por encima un momento (un aviso, una animación) no cuenta: tiene que seguir tapado 2 s después.
       if (/intercepts pointer events/.test(x.message) && (await p.waitForTimeout(2000), await e.click({ timeout: 1500, trial: true }).then(() => false, y => /intercepts pointer events/.test(y.message)))) anotar(r, ruta, `TAPADO ${r.toque}: ${(/<[^>]+>/.exec(x.message.split('\n').find(l => /intercepts/.test(l))) || [''])[0].slice(0, 90)}`);
       else if (/outside of the viewport/.test(x.message)) anotar(r, ruta, 'FUERA DE LA PANTALLA ' + r.toque);
+      // Un botón que desaparece solo no es un error; uno que sigue ahí y no se deja tocar, sí.
+      else if (await e.evaluate(e => e.isConnected && !!e.getClientRects().length && e.checkVisibility({ visibilityProperty: true }) && !e.disabled).catch(() => false)) anotar(r, ruta, `NO SE PUDO TOCAR ${r.toque}: ${x.message.split('\n')[0].slice(0, 90)}`);
     }
     await p.waitForTimeout(70);
     if (p.url().split('#')[0].split('?')[0] !== desde.split('?')[0]) {
@@ -170,6 +193,8 @@ async function tocarTodo(p, r, ruta) {
     await revisar(p, r, 'al tocar ' + r.toque);
   }
   r.toque = '';
+  r.tocados = (r.tocados || 0) + hechos.size;
+  if (LISTA) for (const k of hechos) fs.appendFileSync(LISTA, `${r.nombre} ${ruta} ${k.replace(/\s+/g, ' ')}\n`);
 }
 
 const enlaces = new Set();
@@ -197,11 +222,13 @@ conServidor(async url => {
     // Cada recorrido se parte en cuatro para usar mejor los procesadores.
     const cola = RECORRIDOS.flatMap(r => [0, 1, 2, 3].map(m => [{ ...r }, PAGINAS.filter((_, i) => i % 4 === m)])).filter(x => x[1].length);
     const total = cola.length;
+    let tocados = 0;
     await Promise.all(Array.from({ length: +process.env.JUNTOS || 6 }, async () => {
       for (let t; (t = cola.shift()); ) {
         const t0 = Date.now();
         await recorrer(nav, ...t).catch(e => anotar(t[0], t[0].pagina, 'SE CORTÓ ' + e.message.split('\n')[0]));
-        console.log(`${total - cola.length}/${total} ${t[0].nombre} ${Math.round((Date.now() - t0) / 1000)} s`);
+        tocados += t[0].tocados || 0;
+        console.log(`${total - cola.length}/${total} ${t[0].nombre} ${Math.round((Date.now() - t0) / 1000)} s, ${t[0].tocados || 0} botones`);
       }
     }));
     await Promise.all(pendientes);
@@ -209,6 +236,6 @@ conServidor(async url => {
     for (const h of enlaces) if (h.startsWith(S)) { const x = await fetch(h.split('#')[0]); if (!x.ok) anotar({ nombre: 'todos' }, h.slice(S.length), 'ENLACE MUERTO ' + x.status); }
     const L = [...hallazgos].sort(([a], [b]) => (a < b ? -1 : 1));
     for (const [k, v] of L) console.log(`✗ ${k}   [${v.size === RECORRIDOS.length ? 'todos' : [...v].join(', ')}]`);
-    console.log(L.length ? `${L.length} problemas` : `OK: ${PAGINAS.length} páginas en ${RECORRIDOS.length} recorridos`);
+    console.log(L.length ? `${L.length} problemas` : `OK: ${PAGINAS.length} páginas en ${RECORRIDOS.length} recorridos, ${tocados} botones`);
     process.exitCode = L.length ? 1 : 0;
 }).catch(e => { console.error(e); process.exitCode = 1; }).finally(() => setTimeout(() => process.exit(), 500));

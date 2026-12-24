@@ -61,4 +61,19 @@ const textosMal = (x, idioma) =>
 // NAVEGADOR=firefox o webkit (Safari): solo donde Playwright los tiene instalados, como en GitHub. Firefox no imita celulares.
 const NAVEGADOR = process.env.NAVEGADOR || 'chromium';
 const abrirNav = () => require('playwright')[NAVEGADOR].launch();
-module.exports = { NAVEGADOR, abrirNav, conServidor, OTRO, mirar, textosMal };
+// Los sorteos de la página (color, puzzle, posición) salen siempre iguales para el mismo recorrido: una falla se puede repetir.
+// AZAR=otra cosa cambia todos los sorteos. La cuenta de páginas abiertas evita que se repitan los identificadores.
+const sembrar = (contexto, nombre) =>
+  contexto.addInitScript(texto => {
+    let vez = 0;
+    try { vez = +sessionStorage.getItem('prueba-vez') || 0; sessionStorage.setItem('prueba-vez', vez + 1); } catch {}
+    let s = 2166136261;
+    for (const c of texto + '/' + vez) s = Math.imul(s ^ c.charCodeAt(0), 16777619);
+    Math.random = () => {
+      s = (s + 0x6d2b79f5) | 0;
+      let t = Math.imul(s ^ (s >>> 15), 1 | s);
+      t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }, nombre + (process.env.AZAR || ''));
+module.exports = { NAVEGADOR, sembrar, abrirNav, conServidor, OTRO, mirar, textosMal };
