@@ -13,11 +13,12 @@ let S = '';
 if (FOTOS) fs.mkdirSync(FOTOS, { recursive: true });
 
 const HERR = fs.readdirSync(path.join(__dirname, '../../app/tools')).filter(t => fs.existsSync(path.join(__dirname, '../../app/tools', t, 'index.html')));
+const GUIAS = require('../sitio/buscadores.json').flatMap(p => [p.es, p.en]).filter(d => d.includes('/gui'));
 const PAGINAS = [
   '/', '/#portada', '/#sesion', '/connect/', '/profile/', '/datos/', '/creditos/', '/privacy/', '/terms/',
   ...['jugar', 'partidas', 'entrenar', 'aperturas', 'ap-practicar', 'ap-examen', 'ap-evaluar', 'est-resumen', 'est-explorador', 'est-aperturas', 'est-errores', 'est-tiempo', 'est-actividad', 'est-antes', 'est-logros'].map(x => '/secciones/#' + x),
   ...HERR.map(t => `/tools/${t}/`),
-  '/tools/blunder/?modo=repetidos', '/tools/openings/#sim', '/tools/review/#log', '/tools/review/#trends', '/tools/review/#pegar', '/tools/review/?partida=Prb10000&jugada=12', '/puzzle/HQ-Z7yxUFCznmambZoZmdnZoIhAQAAAAQzXqBoIJ9wu82A',
+  '/tools/blunder/?modo=repetidos', '/tools/openings/#sim', '/tools/review/#log', '/tools/review/#trends', '/tools/review/#pegar', '/tools/review/?partida=Prb10000&jugada=12', ...GUIAS, '/en/', '/puzzle/HQ-Z7yxUFCznmambZoZmdnZoIhAQAAAAQzXqBoIJ9wu82A',
 ].filter(p => !PAGINA || p === PAGINA);
 
 // La barra de arriba es la misma en todas: alcanza con tocar sus botones en estas.
@@ -241,7 +242,7 @@ conServidor(async url => {
     S = url;
     const nav = await abrirNav();
     // Cada recorrido se parte en cuatro para usar mejor los procesadores.
-    const cola = RECORRIDOS.flatMap(r => [0, 1, 2, 3].map(m => [{ ...r }, PAGINAS.filter((_, i) => i % 4 === m)])).filter(x => x[1].length);
+    const cola = RECORRIDOS.flatMap(r => [0, 1, 2, 3].map(m => [{ ...r }, PAGINAS.filter((d, i) => i % 4 === m && !(d.startsWith(r.idioma === 'es' ? '/en/' : '/guias/')))])).filter(x => x[1].length);
     const total = cola.length;
     let tocados = 0;
     await Promise.all(Array.from({ length: +process.env.JUNTOS || 6 }, async () => {

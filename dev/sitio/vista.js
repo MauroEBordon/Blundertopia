@@ -64,12 +64,10 @@ export function conVista(r, url) {
   if (!p) return new Response(r.body, { status: 404, headers: r.headers });
   return conDatos(r, url.origin + url.pathname, TEXTOS[p.idioma][p.fen.split(' ')[1]], TEXTOS[p.idioma].d, url.origin + url.pathname + '.png');
 }
-// La página principal muestra el mate en una que Kramnik no vio (app/portada/famosos.js).
-const PORTADA = {
-  es: ['Blundertopia: ajedrez con tus propios errores', 'Entrenamiento de ajedrez gratuito con los errores de tus partidas de Lichess y Chess.com.'],
-  en: ['Blundertopia: chess training from your own mistakes', 'Free chess training built from the mistakes in your Lichess and Chess.com games.'],
-};
-export function conPortada(r, url, idioma) {
-  const codigo = armar({ fen: '5N1k/6p1/7p/4P3/pp2Q3/4q3/1P4PP/2b4K w - - 1 35', buenas: ['e4h7'], jugada: 'e4e3', ultima: 'a7e3', grave: true, idioma });
-  return conDatos(r, url.origin + '/', ...PORTADA[idioma], `${url.origin}/puzzle/${codigo}.png`);
+// La portada y las guías (buscadores.json): además, lo que lee un buscador. Cada idioma tiene su dirección y dice cuál es la otra.
+export function conPagina(r, url, pag, idioma) {
+  const codigo = armar({ ...pag.puzzle, idioma }), enlace = (h, d) => `<link rel="${h ? 'alternate" hreflang="' + h : 'canonical'}" href="${url.origin}${d}">`;
+  const enlaces = [enlace('', pag[idioma]), enlace('es', pag.es), enlace('en', pag.en), enlace('x-default', pag.archivo === '/' ? '/' : pag.en)].join('\n');
+  return new HTMLRewriter().on('title', { element: e => { e.before(enlaces + '\n', { html: true }); e.setInnerContent(pag.titulo[idioma]); } })
+    .transform(conDatos(r, url.origin + pag[idioma], pag.titulo[idioma], pag.texto[idioma], `${url.origin}/puzzle/${codigo}.png`));
 }

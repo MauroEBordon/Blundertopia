@@ -111,7 +111,7 @@ window.journeyGuia = (() => {
     else if (t) k = t;
     else if (location.pathname.startsWith('/profile')) k = 'perfil';
     else if (location.pathname.startsWith('/secciones')) k = h === 'ap-aprender' ? 'aperturas' : h === 'estadisticas' ? 'est-resumen' : h || 'partidas';
-    else if (/^\/(index\.html)?$/.test(location.pathname)) k = busca('#home') ? 'inicio' : '';
+    else if (/^\/(en\/|index\.html)?$/.test(location.pathname)) k = busca('#home') ? 'inicio' : '';
     return PASOS[k] ? k : '';
   }
 

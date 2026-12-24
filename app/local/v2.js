@@ -163,7 +163,7 @@
   function marcar() {
     const t = location.pathname.match(/^\/tools\/([\w-]+)/)?.[1],
       h = location.hash.slice(1),
-      k = t ? DE[t] : location.pathname.startsWith('/secciones') ? (/^est/.test(h) ? 'estadisticas' : /^ap/.test(h) ? 'aperturas' : h || 'partidas') : /^\/(profile|connect)/.test(location.pathname) ? 'perfil' : location.pathname === '/' || location.pathname === '/index.html' ? 'inicio' : '';
+      k = t ? DE[t] : location.pathname.startsWith('/secciones') ? (/^est/.test(h) ? 'estadisticas' : /^ap/.test(h) ? 'aperturas' : h || 'partidas') : /^\/(profile|connect)/.test(location.pathname) ? 'perfil' : /^\/(en\/|index\.html)?$/.test(location.pathname) ? 'inicio' : '';
     const sec = t && NAV.find(x => x[0] === k);
     // Quien usa alguna sección ya entró: desde ahí, Inicio es su Inicio y no la portada. En Perfil todavía puede no haber nada.
     if (k && k !== 'inicio' && k !== 'perfil') try { localStorage.setItem('cj-dentro', 1); } catch {}

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Practice chess against an engine that plays like a human</title>
+<link rel="icon" href="/local/icon.png">
+<link rel="stylesheet" href="/local/type.css?v=c265d82e4f">
+<link rel="stylesheet" href="/local/tokens.css?v=7d2adbd7d9">
+<link rel="stylesheet" href="/local/pieces.css?v=43fd2c94b1">
+<link rel="stylesheet" href="/secciones/estilo.css?v=0e178941cd">
+<link rel="stylesheet" href="/guias/guias.css?v=87fba1b1db">
+<link rel="stylesheet" href="/local/movil.css?v=65f43c5d8a">
+<script src="/local/shim.js?v=b24db4a58a" data-ns="guias" data-tool="guias"></script>
+</head>
+<body>
+<script src="/local/directory.js?v=2c52d33a0f"></script>
+<script src="/local/v2.js?v=3571e960de"></script>
+<main class="pag" id="guia">
+<div class="dos">
+ <div class="tabw"><div id="tablero"></div></div>
+ <section>
+  <h1>How to practice against an engine that plays like a human</h1>
+  <p class="intro">Kramnik lost this way to a computer that hardly ever went wrong. For practice, an opponent that makes human mistakes is more useful.</p>
+  <div id="ejercicio" data-k="kramnik">
+   <p id="consigna"></p>
+   <h2 id="estado" role="status"></h2>
+   <p class="mut" id="detalle"></p>
+   <div class="fila"><button class="b2" id="pista">Hint</button><button class="b2" id="solucion">Show solution</button></div>
+  </div>
+ </section>
+</div>
+<article>
+ <section>
+  <h2>The trouble with ordinary engines</h2>
+  <div><p>A strong engine punishes everything. When it is weakened, it tends to alternate very good moves with mistakes no person would make.</p><p>That gives you little practice at what decides amateur games: taking advantage of ordinary mistakes.</p></div>
+ </section>
+ <section>
+  <h2>What Maia does differently</h2>
+  <div><p>Maia was trained on games played by people. It does not look for the best move, but for the one a player of a given level would make.</p><p>In Blundertopia its level goes up when you win and down when you lose. That number is not equivalent to a Lichess or Chess.com rating.</p></div>
+ </section>
+ <section>
+  <h2>How to get the most from each game</h2>
+  <ol><li>Play with a clock and an increment, as in a serious game.</li><li>Do not take moves back: playing on after a mistake is practice too.</li><li>After each Maia move, look for what changed. It may have made a mistake.</li><li>When the game ends, analyze the key moments.</li></ol>
+ </section>
+ <section>
+  <h2>Practice it</h2>
+  <div><p>Free, in your browser and without an account.</p><div class="fila"><a class="bt" href="/tools/warmup/">Play Maia</a><a class="b2" href="/tools/clean20/">Clean 20</a></div></div>
+ </section>
+ <section>
+  <h2>Other guides</h2>
+  <ul><li><a href="/guias/dejar-de-colgar-piezas/">How to stop hanging pieces</a></li><li><a href="/guias/analizar-tus-partidas/">How to analyze your chess games</a></li></ul>
+ </section>
+</article>
+</main>
+<script src="/shared/chess.js?v=25316928fc"></script>
+<script src="/portada/famosos.js?v=82e7589100"></script>
+<script src="/sound.js?v=4662bd840f" data-tool="guias"></script>
+<script src="/secciones/tablero.js?v=5b217cc327"></script>
+<script src="/guias/guias.js?v=1f02cbe06d"></script>
+</body>
+</html>

@@ -1,11 +1,13 @@
 // Lo que corre en Cloudflare: elegir español o inglés, encontrar los archivos compartidos y, en /account/, las cuentas (cuentas.js).
 // Solo pasan por acá las páginas y lo que lista run_worker_first en wrangler.jsonc; lo demás sale directo.
 import { Cuenta, cuentas } from './cuentas.js';
-import { conPortada, conVista, vistaImagen } from './vista.js';
+import { conPagina, conVista, vistaImagen } from './vista.js';
+import PAGINAS from './buscadores.json'; // la portada y las guías: una dirección por idioma
 export { Cuenta };
+const elegido = req => /(?:^|;\s*)cj-idioma=(es|en)\b/.exec(req.headers.get('Cookie') || '')?.[1];
 function idioma(req) {
-  const c = /(?:^|;\s*)cj-idioma=(es|en)\b/.exec(req.headers.get('Cookie') || '');
-  if (c) return c[1];
+  const c = elegido(req);
+  if (c) return c;
   const a = (req.headers.get('Accept-Language') || '').trim().toLowerCase();
   return a && !a.startsWith('es') ? 'en' : 'es';
 }
@@ -18,17 +20,22 @@ export default {
     if (url.pathname.startsWith('/account/')) return cuentas(req, env, url);
     if (req.method !== 'GET' && req.method !== 'HEAD') return new Response('No', { status: 405 });
     if (url.hostname.startsWith('www.')) return Response.redirect(url.href.replace('//www.', '//'), 301);
+    // En una dirección que ya dice su idioma, manda la dirección. Si la persona eligió el otro con el botón, va a la otra.
+    if (PAGINAS.some(p => p.es === url.pathname + '/' || p.en === url.pathname + '/')) return Response.redirect(url.origin + url.pathname + '/' + url.search, 301);
+    const pag = PAGINAS.find(p => p.es === url.pathname || p.en === url.pathname);
+    const lengua = !pag || url.pathname === '/' ? idioma(req) : url.pathname === pag.en ? 'en' : 'es';
+    if (pag && url.pathname !== '/' && elegido(req) && elegido(req) !== lengua) return new Response(null, { status: 302, headers: { Location: pag[elegido(req)] + url.search, 'Cache-Control': 'no-store' } });
     // Un puzzle compartido: /puzzle/<código> es siempre la misma página, y .png, su vista previa.
     const puzzle = /^\/puzzle\/[^/]+$/.test(url.pathname);
     if (puzzle && url.pathname.endsWith('.png')) return vistaImagen(req, env, ctx, url);
     if (url.pathname === '/puzzle/') return Response.redirect(url.origin + '/tools/puzzles/', 302);
-    const ruta = puzzle ? '/puzzle/' : url.pathname.replace(/\/index\.html$/, '/');
+    const ruta = pag ? pag.archivo : puzzle ? '/puzzle/' : url.pathname.replace(/\/index\.html$/, '/');
     const pagina = ruta.endsWith('/'), safari = pagina && esSafari(req), headers = new Headers(req.headers);
     // Sin esto, «no cambió» le haría usar la copia que ya tenía.
     if (safari) for (const h of ['If-None-Match', 'If-Modified-Since']) headers.delete(h);
     const buscar = p => env.ASSETS.fetch(new Request(new URL(p, url.origin), { method: req.method, headers }));
     let r;
-    if (idioma(req) === 'en' && !ruta.startsWith('/_en/')) {
+    if (lengua === 'en' && !ruta.startsWith('/_en/')) {
       r = await buscar('/_en' + ruta);
       // /tools/review pasa a /tools/review/, sin mostrar /_en.
       if (r.status >= 300 && r.status < 400 && r.status !== 304) return Response.redirect(new URL(new URL(r.headers.get('Location'), url).pathname.replace(/^\/_en/, '') + url.search, url), 307);
@@ -44,6 +51,6 @@ export default {
     if (puzzle) r.headers.set('X-Robots-Tag', 'noindex');
     if (safari) r.headers.set('Cache-Control', 'no-store');
     else if (pagina || /\.(json|gz)$/.test(ruta) || ruta === '/sound.js') r.headers.set('Cache-Control', 'private, no-cache');
-    return puzzle ? conVista(r, url) : url.pathname === '/' && r.status === 200 ? conPortada(r, url, idioma(req)) : r;
+    return puzzle ? conVista(r, url) : pag && r.status === 200 ? conPagina(r, url, pag, lengua) : r;
   },
 };

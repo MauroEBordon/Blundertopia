@@ -14,6 +14,8 @@ const lista = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => (e.is
 const SERIE = 'b';
 const huella = f => crypto.createHash('sha1').update(fs.readFileSync(f)).digest('hex').slice(0, 10);
 
+const buscadores = require('./buscadores.json');
+
 // Los archivos grandes compartidos están una sola vez en app/shared (igual que en dev/servidor/main.go).
 function compartido(rel) {
   const p = rel.split('/');
@@ -43,6 +45,7 @@ for (const f of lista(sitio).filter(f => f.endsWith('.html'))) {
     if (!c) return _; // un ejemplo dentro de un comentario; dev/pruebas/syntax.test.cjs revisa que no falte nada
     return a + c + v + z;
   });
+  if (en) html = html.replace(/href="(\/guias\/[^"]*\/)"/g, (_, d) => `href="${buscadores.find(p => p.es === d).en}"`);
   const antes = html, web = ['nube.js', 'navegador.js'].map(n => {
     const t = en && fs.existsSync(path.join(ingles, 'local', n));
     return `<script src="${t ? '/_en' : ''}/local/${n}?v=${huella(path.join(t ? ingles : app, 'local', n))}${SERIE}"></script>`;
@@ -54,6 +57,11 @@ for (const f of lista(sitio).filter(f => f.endsWith('.html'))) {
 // Cloudflare no acepta archivos de más de 25 MB.
 for (const f of lista(sitio)) if (fs.statSync(f).size > 25 * 1024 * 1024) throw Error('Pesa más de 25 MB: ' + path.relative(sitio, f));
 fs.copyFileSync(path.join(__dirname, '_headers'), path.join(sitio, '_headers'));
+// Lo que leen los buscadores: la portada y las guías, en los dos idiomas.
+const ORIGEN = 'https://blundertopia.com';
+fs.writeFileSync(path.join(sitio, 'robots.txt'), `User-agent: *\nAllow: /\n\nSitemap: ${ORIGEN}/sitemap.xml\n`);
+fs.writeFileSync(path.join(sitio, 'sitemap.xml'), `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${buscadores.flatMap(p => [p.es, p.en].map(d =>
+  `<url><loc>${ORIGEN}${d}</loc>${['es', 'en'].map(k => `<xhtml:link rel="alternate" hreflang="${k}" href="${ORIGEN}${p[k]}"/>`).join('')}</url>`)).join('\n')}\n</urlset>\n`);
 // Qué commit está publicado: blundertopia.com/version.json. Lo mira dev/pruebas/en-vivo.cjs después de publicar.
 fs.writeFileSync(path.join(sitio, 'version.json'), JSON.stringify({ commit: process.env.WORKERS_CI_COMMIT_SHA || 'local' }));
 console.log('Listo: sitio/ (' + lista(sitio).length + ' archivos)');

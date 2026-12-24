@@ -44,6 +44,14 @@ const publicado = () => pedir('/version.json').then(r => (r.ok ? r.json() : {}))
       if (u.origin === new URL(SITIO).origin) archivos.add(u.pathname + u.search);
     }
   }
+  // Las direcciones que leen los buscadores dicen su idioma sin que nadie lo pida.
+  const mapa = await (await firme('/sitemap.xml')).text();
+  for (const p of require('../sitio/buscadores.json')) for (const idioma of ['es', 'en']) {
+    const r = await firme(p[idioma], idioma === 'es' || p.es === '/' ? 'es' : 'en'), html = await r.text();
+    if (r.status !== 200 || !html.includes(`<html lang="${idioma}"`)) mal.push(`${p[idioma]}: ${r.status}, o en otro idioma`);
+    if (!html.includes(`rel="canonical" href="${new URL(p[idioma], SITIO)}"`)) mal.push(`${p[idioma]}: sin dirección canónica`);
+    if (!mapa.includes(`<loc>https://blundertopia.com${p[idioma]}</loc>`)) mal.push(`${p[idioma]}: falta en sitemap.xml`);
+  }
   if (!archivos.size) mal.push('Las páginas no piden ningún archivo');
   for (const a of archivos) {
     const r = await firme(a);

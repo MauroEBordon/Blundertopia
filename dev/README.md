@@ -73,6 +73,7 @@ versiones (ver `.gitignore`).
 
 - `../app/index.html` + `../app/inicio/`: Inicio (Tu jugada, Un poco de todo y el panel de la derecha).
 - `../app/portada/`: lo que ve en internet quien todavía no tiene nada guardado, en la misma dirección que Inicio (`/#portada` la muestra siempre). `famosos.js` tiene los errores famosos.
+- `../app/guias/`: las guías que se encuentran desde Google. Cada una abre con un error famoso de la portada (`data-k`). Sus direcciones en los dos idiomas, el título y la descripción están en `sitio/buscadores.json`; de ahí salen también `sitemap.xml` y las etiquetas que leen los buscadores. La portada en inglés tiene su dirección, `/en/`. Una guía nueva va en ese archivo y en `GUIAS` de `portada.js`.
 - `../app/puzzle/`: un puzzle compartido. `../app/local/compartir.js` es la ventana con el enlace; `enlace.js` lo arma y lo lee.
 - `../app/profile/`: Perfil. `perfil.js` arma los números y `copias.js`, exportar, importar y el uso.
 - `../app/secciones/`: Jugar, Partidas, Aperturas, Entrenar y Estadísticas en una sola página, por hash (`rutas.js`). Los logros y papelones están en `logros.js`.
