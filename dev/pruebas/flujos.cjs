@@ -328,6 +328,76 @@ const FLUJOS = {
     await hasta(p, () => p.locator('#home').isVisible(), 'al terminar no vuelve a Inicio');
   },
   // Con partidas: analizar una, revisar sus errores y practicarlos.
+  // Compartir un error propio desde los tres lugares, y resolverlo como alguien que recibe el enlace.
+  async compartir(p, r) {
+    // 1. e4 e5 2. Qh5 Nc6 3. Bc4 Nf6 4. Qxf7#, con negras: el error es 3... Nf6.
+    const s = 'e4 e5 Qh5 Nc6 Bc4 Nf6 Qxf7#'.split(' '), c = new Chess(), u = s.map(x => { const m = c.move(x); return m.from + m.to; });
+    const pos = [30, 30, -20, 10, 0, 20, 9999, 10000].map((e, i) => ({ e, b: i === 5 ? 'g7g6' : u[i] || null, pv: i === 5 ? ['g6', 'Qf3'] : s.slice(i, i + 1), m: i === 5 ? [{ u: 'g7g6', cp: 20 }, { u: 'd8e7', cp: 40 }] : [] }));
+    await p.evaluate(g => fetch('/api/db/analysis?p=games/' + g.id, { method: 'PUT', body: JSON.stringify({ d: g, t: Date.now() }) }), { id: 'compartida', me: 'b', s, u, pos, t: Date.now(), opp: 'Rival_secreto', res: 'loss', label: 'Prueba', op: 'Prueba', pgn: c.pgn(), nBlun: 1, accuracy: 50 });
+    await p.evaluate(() => localStorage.setItem('cj-dentro', 1));
+    const enlaces = [];
+    const compartir = async boton => {
+      await p.locator(boton).click();
+      await p.locator('dialog[open] img').waitFor();
+      await hasta(p, () => p.locator('dialog[open] img').evaluate(i => i.complete && i.naturalWidth === 1200), 'no carga la vista previa');
+      await p.revisar('ventana de Compartir');
+      enlaces.push(await p.locator('dialog[open] input').inputValue());
+      await p.locator('dialog[open] [data-c=cerrar]').click();
+    };
+    await p.goto(S + '/tools/blunder/');
+    await compartir('#bShare');
+    await p.goto(S + '/tools/review/#game-compartida');
+    await p.locator('#start').click();
+    await p.locator('#go').click();
+    await compartir('#share');
+    // En Inicio, solo si la posición es propia.
+    let propia = false;
+    const [fen, ultima] = [new Chess(), u[4]];
+    s.slice(0, 5).forEach(x => fen.move(x));
+    await p.route('**/inicio/posiciones.json*', async x => x.fulfill({ json: { ...(await (await x.fetch()).json()), rapidas: [[[fen.fen(), ['g7g6', 'd8e7'], propia ? 'Nf6' : null, '2026-12-01', 3, ultima, 'c4', '', 1, 0, true]], [], []] } }));
+    await p.evaluate(() => fetch('/api/db/analysis?p=games/compartida', { method: 'DELETE' }));
+    await p.goto(S + '/');
+    await p.locator('#solution').waitFor();
+    assert.equal(await p.locator('#compartir').isVisible(), false, 'ofrece compartir un puzzle de Lichess');
+    propia = true;
+    await p.reload();
+    await compartir('#compartir');
+    await p.unroute('**/inicio/posiciones.json*');
+    assert.equal(new Set(enlaces).size, 1, 'los tres enlaces tendrían que ser iguales: ' + enlaces.join(' '));
+    // La vista previa de los chats, en el idioma de quien compartió.
+    const html = await (await fetch(enlaces[0])).text();
+    assert.match(html, r.en ? /og:title" content="Black to move/ : /og:title" content="Juegan negras/);
+    assert.doesNotMatch(html, /Rival_secreto/);
+    // Quien lo recibe: primero la jugada de la partida, después la correcta.
+    await p.goto(enlaces[0]);
+    const T = p.locator('#tablero'), estado = () => p.locator('#estado').innerText();
+    const jugar = async x => {
+      for (const q of [x.slice(0, 2), x.slice(2)]) {
+        const b = await T.boundingBox(), l = b.width / 8, [cx, cy] = [b.x + (7 - 'abcdefgh'.indexOf(q[0]) + 0.5) * l, b.y + (q[1] - 0.5) * l];
+        if (p.movil) await p.touchscreen.tap(cx, cy);
+        else await p.mouse.click(cx, cy);
+        await p.waitForTimeout(60);
+      }
+    };
+    await p.locator('#pista').waitFor();
+    assert.equal(await p.locator('#reintentar').isVisible(), false, 'Reintentar aparece antes de jugar');
+    await p.locator('#pista').click();
+    await jugar('g8f6');
+    await hasta(p, async () => /^(Incorrecto|Incorrect) · Nf6/.test(await estado()), 'no marca el error', 30000);
+    assert.match(await p.locator('#detalle').innerText(), /Qxf7#/);
+    await p.revisar('puzzle, error');
+    await p.locator('#reintentar').click();
+    await jugar('g7g6');
+    await hasta(p, async () => /^(Correcto|Correct) · g6/.test(await estado()), 'no acepta la solución');
+    await hasta(p, async () => (await p.locator('#regla').innerText()).length > 5, 'no explica el error', 30000);
+    await p.locator('#final a.bt').waitFor();
+    assert.equal(await p.locator('#acciones').isVisible(), false, 'quedan los botones de antes');
+    await compartir('#compartir');
+    assert.equal(enlaces.at(-1), enlaces[0]);
+    // Un enlace cortado lo dice y no rompe la página.
+    await p.goto(enlaces[0].slice(0, -3));
+    await hasta(p, async () => /(no válido|Invalid)/.test(await p.locator('#turno').innerText()), 'no avisa que el enlace está mal');
+  },
   async analisis(p) {
     await p.goto(S + '/secciones/#partidas');
     await p.locator('#lp a.r').nth(2).click();

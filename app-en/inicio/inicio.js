@@ -3,14 +3,14 @@
 if(await window.journeyPortada)return // quien entra por primera vez ve la portada (portada/portada.js)
 const id=x=>document.getElementById(x),q=x=>document.querySelector(x)
 // Vienen de puzzles de Lichess (dev/puzzles/arranque.py) hasta que haya errores propios; en un puzzle no hay jugada tuya (null) y la fecha es su id.
-// Cada posición: [fen, jugadas que sirven, la que jugaste, fecha, número de jugada, última del rival, casilla, apertura, color, partidas atrás].
+// Cada posición: [fen, jugadas que sirven, la que jugaste, fecha, número de jugada, última del rival, casilla, apertura, color, partidas atrás, si fue un error grave].
 const posiciones=await fetch('/inicio/posiciones.json').then(r=>r.json())
 // Tus errores salen de las partidas que analizaste. Con PROPIAS o más se usan solo esos; antes, los puzzles completan.
 const PROPIAS=15
 const propias=[[],[],[]]
 try{
  for(const g of await journeyHistory.analyses())for(const p of journeyHistory.positions(g,Chess)){
-  propias[p.ph==='opening'?0:p.ph==='endgame'?2:1].push([p.fen,p.good.map(x=>x[0]),p.pl,p.d,p.mv,p.lm,p.plu.slice(2,4),p.op||'',p.side==='white'?0:1,0])
+  propias[p.ph==='opening'?0:p.ph==='endgame'?2:1].push([p.fen,p.good.map(x=>x[0]),p.pl,p.d,p.mv,p.lm,p.plu.slice(2,4),p.op||'',p.side==='white'?0:1,0,p.j==='b'])
  }
 }catch(e){console.warn('Couldn\'t read your mistakes',e)}
 const puzzles=posiciones.rapidas
@@ -555,6 +555,7 @@ function freeScene(keep=false){
  id('sceneTurn').textContent=me==='w'?'White to move':'Black to move'
  id('sceneOrigin').textContent=origen(current)+sceneCount()
  id('clue').hidden=id('solution').hidden=false;id('again').hidden=true
+ id('compartir').hidden=!journeyCompartir.activo||!current[2]
  draw()
  if(sceneIndex&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
   board.animate([{opacity:.55,transform:'scale(.993)'},{opacity:1,transform:'scale(1)'}],{duration:240,easing:'ease-out'})
@@ -571,6 +572,11 @@ function finishScene(move,revealed){
 }
 id('clue').onclick=()=>{coach.retry();failed=true;id('sceneTurn').textContent='Look at the piece on '+current[1][0].slice(0,2)}
 id('solution').onclick=()=>{coach.retry();id('show').click()}
+// Solo los errores propios: los puzzles de Lichess ya tienen su página.
+id('compartir').onclick=()=>{
+ const [fen,buenas,san,,,ultima,,,,,grave]=current,m=new Chess(fen).move(san)
+ if(m)journeyCompartir.abrir({fen,buenas,jugada:m.from+m.to+(m.promotion||''),ultima,grave})
+}
 id('other').onclick=id('again').onclick=()=>{sceneIndex++;freeScene()}
 function refreshHome(){
  inicioPanel.pintar({session:{done:state.plan.done.length,total:state.plan.blocks.flat().length}}).catch(e=>console.error(e))

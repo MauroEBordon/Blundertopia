@@ -28,6 +28,6 @@
     "directory": "sitio",
     "binding": "ASSETS",
     // Lo que cambia con el idioma en la misma dirección.
-    "run_worker_first": ["/", "/account/*", "/*/", "/*/index.html", "/index.html", "/sound.js", "/local/aperturas.json", "/secciones/libro.json.gz"]
+    "run_worker_first": ["/", "/account/*", "/puzzle/*", "!/puzzle/*.js", "!/puzzle/*.css", "/*/", "/*/index.html", "/index.html", "/sound.js", "/local/aperturas.json", "/secciones/libro.json.gz"]
   }
 }

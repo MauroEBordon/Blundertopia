@@ -47,6 +47,10 @@ A mano, `npx wrangler deploy` arma `sitio/` y lo sube a Cloudflare Workers (`wra
 - `dev/sitio/armar.cjs` junta `app/` y `app-en/` y agrega `app/local/navegador.js` a cada página. Ese archivo contesta en el navegador lo que en la versión local contesta `dev/servidor/`.
 - `dev/sitio/trabajador.js` corre en Cloudflare: elige el idioma de cada página y pasa lo de `/account/` a `dev/sitio/cuentas.js`.
 
+## Compartir un puzzle
+
+Cada error propio se puede compartir con un enlace, `/puzzle/<código>`. El código lleva adentro la posición y las jugadas (`app/local/enlace.js`): no se guarda nada en el servidor y no incluye usuarios ni la partida. La página es `app/puzzle/`. El título, el texto y la imagen que muestran los chats los arma `dev/sitio/vista.js` con las piezas y los textos de `vista.bin`, que se rehace con `node dev/sitio/vista.cjs` si cambia el diseño.
+
 ## Cuentas
 
 Entrar con Google queda apagado hasta cargar en Cloudflare los secretos `GOOGLE_ID` y `GOOGLE_SECRETO` (en tu compu, en `.dev.vars`, fuera de git). La dirección de vuelta que pide Google es `https://blundertopia.com/account/google`. Cada persona tiene su propio Durable Object con SQLite. Lo que corre en el navegador es `app/local/nube.js` (sincroniza) y `app/local/cuenta.js` (la pantalla). Prueba completa, con un Google de mentira: `node dev/pruebas/cuentas.cjs`.

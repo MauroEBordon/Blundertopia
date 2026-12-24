@@ -73,6 +73,7 @@ versiones (ver `.gitignore`).
 
 - `../app/index.html` + `../app/inicio/`: Inicio (Tu jugada, Un poco de todo y el panel de la derecha).
 - `../app/portada/`: lo que ve en internet quien todavía no tiene nada guardado, en la misma dirección que Inicio (`/#portada` la muestra siempre). `famosos.js` tiene los errores famosos.
+- `../app/puzzle/`: un puzzle compartido. `../app/local/compartir.js` es la ventana con el enlace; `enlace.js` lo arma y lo lee.
 - `../app/profile/`: Perfil. `perfil.js` arma los números y `copias.js`, exportar, importar y el uso.
 - `../app/secciones/`: Jugar, Partidas, Aperturas, Entrenar y Estadísticas en una sola página, por hash (`rutas.js`). Los logros y papelones están en `logros.js`.
 - Botón Reportar (`../app/local/v2.js`): guarda en la sección `reportes` de la base. Al resolver uno, anotarlo en `../app/local/arreglados.json` como `{"<t>": "nota corta"}`.

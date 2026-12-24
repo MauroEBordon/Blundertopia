@@ -17,7 +17,7 @@ const PAGINAS = [
   '/', '/#portada', '/#sesion', '/connect/', '/profile/', '/datos/', '/creditos/', '/privacy/', '/terms/',
   ...['jugar', 'partidas', 'entrenar', 'aperturas', 'ap-practicar', 'ap-examen', 'ap-evaluar', 'est-resumen', 'est-explorador', 'est-aperturas', 'est-errores', 'est-tiempo', 'est-actividad', 'est-antes', 'est-logros'].map(x => '/secciones/#' + x),
   ...HERR.map(t => `/tools/${t}/`),
-  '/tools/blunder/?modo=repetidos', '/tools/openings/#sim', '/tools/review/#log', '/tools/review/#trends', '/tools/review/#pegar', '/tools/review/?partida=Prb10000&jugada=12',
+  '/tools/blunder/?modo=repetidos', '/tools/openings/#sim', '/tools/review/#log', '/tools/review/#trends', '/tools/review/#pegar', '/tools/review/?partida=Prb10000&jugada=12', '/puzzle/HQ-Z7yxUFCznmambZoZmdnZoIhAQAAAAQzXqBoIJ9wu82A',
 ].filter(p => !PAGINA || p === PAGINA);
 
 // La barra de arriba es la misma en todas: alcanza con tocar sus botones en estas.
@@ -133,7 +133,7 @@ async function tocarTodo(p, r, ruta) {
           if (e.id === 'v2navigation' && !conBarra) { if (e.shadowRoot.querySelector('dialog[open]')) e.shadowRoot.querySelector('dialog[open]').close(); continue; }
           if (e.shadowRoot) bajar(e.shadowRoot);
           if (e.matches('dialog:modal')) D.push(e);
-          if (e.matches('button,select,summary,input:not([type=file]),[role=button],[role=tab]')) L.push(e);
+          if (e.matches('button,select,summary,input:not([type=file],[readonly]),[role=button],[role=tab]')) L.push(e);
         }
       })(document);
       // Con un cartel abierto, primero lo de adentro; cuando ya se tocó todo, se cierra y se sigue.
