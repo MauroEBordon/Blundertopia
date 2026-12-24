@@ -1,4 +1,4 @@
-// Repasos vencidos de cada herramienta: [{name, count, href}].
+// Repasos vencidos de cada herramienta: [{tool, name, count, href}].
 window.journeyDue=async function(now=Date.now()){
  const tools=[
   ['review','My mistakes','review/#log',db=>Object.entries(db).filter(([k,v])=>{
@@ -13,7 +13,7 @@ window.journeyDue=async function(now=Date.now()){
  const found=await Promise.all(tools.map(async ([ns,name,path,count])=>{
   try{
    const res=await fetch('/api/db/'+ns,{cache:'no-store'});
-   return {name,href:path[0]==='/'?path:'/tools/'+path,count:res.ok?count(await res.json()):0};
+   return {tool:ns,name,href:path[0]==='/'?path:'/tools/'+path,count:res.ok?count(await res.json()):0};
   }catch{return {count:0}}
  }));
  return found.filter(d=>d.count);

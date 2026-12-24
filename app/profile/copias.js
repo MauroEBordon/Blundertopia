@@ -20,6 +20,7 @@ const WEB=window.ChessJourney.web;
 if(WEB){
   for(const x of document.querySelectorAll('[data-pc]'))x.remove();
   $('avisoWeb').hidden=false;
+  if(ChessJourney.idioma==='es')$('avisoWeb').insertAdjacentHTML('afterend','<p class="mut">Blundertopia es gratis y de código abierto. <a class="lk" href="https://cafecito.app/blundertopia">Donar</a></p>');
 }else info();
 async function copies(){
   try{const r=await fetch('/api/copias',{cache:'no-store'});if(!r.ok)return;const list=await r.json();$('copies').hidden=false;

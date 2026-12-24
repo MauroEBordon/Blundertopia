@@ -512,6 +512,21 @@ const FLUJOS = {
     await hasta(p, () => p.evaluate(() => fetch('/api/db/reportes').then(x => x.json()).then(x => Object.keys(x).length)), 'no guarda el reporte');
   },
   // La barra lleva a cada sección y se ve entera, con sus íconos en el celular.
+  // Inicio destaca lo que más conviene practicar: un error repetido, antes que los repasos, antes que la sesión.
+  async destacada(p) {
+    const va = async (href, ...guardar) => {
+      for (const [ns, d] of guardar) await p.evaluate(([ns, d]) => fetch(`/api/db/${ns}?p=progress/main`, { method: 'PUT', body: JSON.stringify({ d, t: Date.now() }) }), [ns, d]);
+      await p.goto(S + '/');
+      await hasta(p, async () => (await p.locator('#practicas .hoy').getAttribute('href')) === href, 'Inicio no destaca ' + href);
+      assert.equal(await p.locator('#practicas a').count(), 8, 'falta una práctica');
+    };
+    const hace = d => Date.now() - d * 864e5;
+    await p.goto(S + '/terms/');
+    await p.evaluate(() => localStorage.setItem('cj-dentro', 1)); // sin la portada
+    await va('/#sesion');
+    await va('/tools/puzzles/#repaso', ['puzzles', { log: [['x', 0, hace(3)]] }]);
+    await va('/tools/blunder/?modo=repetidos', ['blunder', { rep: { colgada: { stage: 1, last: hace(5), n: 4, ok: 4 } } }]);
+  },
   async barra(p, r) {
     await p.evaluate(() => localStorage.setItem('cj-dentro', 1));
     await p.goto(S + '/secciones/#jugar');
