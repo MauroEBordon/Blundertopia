@@ -146,6 +146,8 @@ export async function cuentas(req, env, url) {
   const ruta = url.pathname.slice('/account/'.length);
   // La dirección provisoria no tiene cuentas.
   const activo = !!(env.GOOGLE_ID && env.GOOGLE_SECRETO) && ['blundertopia.com', 'localhost'].includes(url.hostname);
+  // Sin sesión, "yo" se contesta acá: la barra lo pregunta en cada página (app/local/v2.js) y no toca ninguna base, así que no gasta el freno.
+  if (ruta === 'yo' && req.method === 'GET' && !(activo && galleta(req, SESION))) return json({ activo, cuenta: null });
   // Freno por conexión, antes de despertar la base de nadie.
   if (env.FRENO && !(await env.FRENO.limit({ key: req.headers.get('CF-Connecting-IP') || '' })).success) return json({}, 429);
   const conteo = () => env.CUENTAS.get(env.CUENTAS.idFromName('conteo'));
