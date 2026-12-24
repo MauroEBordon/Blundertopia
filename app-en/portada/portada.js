@@ -164,6 +164,7 @@ window.journeyPortada = (() => {
     }
     $('.estado').innerHTML = consigna();
     $('[data-ver]').hidden = estado !== 'no';
+    $('.invita').hidden = estado !== 'si';
   }
   function plantear() {
     girado = pz.fen.includes(' b ');
@@ -273,7 +274,7 @@ window.journeyPortada = (() => {
     ['How to analyze your chess games', '/guias/analizar-tus-partidas/', '/en/guides/analyze-your-games/'],
     ['How to practice against an engine that plays like a human', '/guias/practicar-contra-un-motor-humano/', '/en/guides/human-like-chess-engine/'],
   ];
-  const pagina = () => `<section class="hero"><div class="ptab" role="group" aria-label="Board"></div><div class="texto"><h1></h1><p class="estado" role="status"></p><div class="accion"><a class="bt" href="/tools/warmup/?${new URLSearchParams({ time: '5 + 3', side: 'w', nueva: 1 })}">Play Maia</a><span class="mut">Free. No account required.</span></div><div class="fila otros"><button class="lk" data-otro>Show another famous mistake</button><button class="lk" data-ver hidden>Show the answer</button></div></div></section>
+  const pagina = () => `<section class="hero"><div class="ptab" role="group" aria-label="Board"></div><div class="texto"><h1></h1><p class="estado" role="status"></p><p class="mut invita" hidden>Connect your Lichess or Chess.com account and every day you will get puzzles personalized to your mistakes. <a class="lk" href="/connect/">Connect account</a></p><div class="accion"><a class="bt" href="/tools/warmup/?${new URLSearchParams({ time: '5 + 3', side: 'w', nueva: 1 })}">Play Maia</a><span class="mut">Free. No account required.</span></div><div class="fila otros"><button class="lk" data-otro>Show another famous mistake</button><button class="lk" data-ver hidden>Show the answer</button></div></div></section>
 <section class="banda pmaia"><div><h2>Maia adapts to your level</h2><p>Maia is an engine trained on human games, so it makes human mistakes. Its level goes up when you win and down when you lose.</p><div class="fila"><button class="b2" data-res="1">Simulate a win</button><button class="b2" data-res="0">Simulate a loss</button></div></div><div class="nivel"><p><span class="n num" id="pNivel" role="status"></span> <span class="mut">Maia’s level, example</span></p><div id="pMaia"></div></div></section>
 <section class="banda panal"><div id="pTab"></div><div><h2>Analysis of every game</h2><p>The analysis points out the decisive moments. It first asks you to find the best move and then explains it.</p><div class="seg">${PASOS.map((x, i) => `<button data-paso="${i}">${x[0]}</button>`).join('')}</div><p id="pIdea" role="status"></p></div><div class="curva" tabindex="0" role="slider" aria-label="Go through the game" aria-valuemin="0" aria-valuemax="69"></div><p class="mut ch">White’s chances in Deep Fritz v Kramnik. Drag to go through it.</p></section>
 <section class="banda pest"><div class="todo"><h2>Detailed statistics</h2><p>By move, opening, clock, time of day and opponent.</p></div><div><h3>Blunders per 100 moves</h3>${GRAVES.map(([n, v]) => barra(n, (v / 10.9) * 100, coma(v), v > 10 ? 'mal' : 'per')).join('')}<p class="mut ch">By move number</p></div><div><h3>Score by opening</h3>${PUNTOS.map(([n, v]) => barra(n, v, `${v}%`, v >= 50 ? 'ac' : 'per', 'mitad')).join('')}<p class="mut ch">The line marks 50%</p></div></section>

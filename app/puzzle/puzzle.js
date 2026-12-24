@@ -15,6 +15,13 @@ const FIL = 'abcdefgh'; // lo usa secciones/tablero.js
     const legales = new Set(c.moves({ verbose: true }).map(uci));
     return [p.jugada, ...p.buenas].every(u => legales.has(u)) && !p.buenas.includes(p.jugada) ? p : null;
   }
+  // Con la cuenta ya conectada no se vuelve a ofrecer.
+  fetch('/api/db/cuentas', { cache: 'no-store' }).then(r => r.json()).then(d => {
+    const c = d['cuentas/main']?.d || {};
+    if (!(c.lista?.length || c.lichess || c.chesscom)) return;
+    $('invita').hidden = $('conectar').hidden = true;
+    $('entrenar').hidden = false;
+  }).catch(() => {});
   const P = validar(window.journeyEnlace.leer(location.pathname.split('/')[2]));
   const T = new Tablero($('tablero'), intento);
   if (!P) {

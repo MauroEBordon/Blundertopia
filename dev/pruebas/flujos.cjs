@@ -390,7 +390,8 @@ const FLUJOS = {
     await jugar('g7g6');
     await hasta(p, async () => /^(Correcto|Correct) · g6/.test(await estado()), 'no acepta la solución');
     await hasta(p, async () => (await p.locator('#regla').innerText()).length > 5, 'no explica el error', 30000);
-    await p.locator('#final a.bt').waitFor();
+    await p.locator('#final #conectar').waitFor();
+    assert.equal(await p.locator('#invita').isVisible(), true, 'sin cuenta no invita a conectarla');
     assert.equal(await p.locator('#acciones').isVisible(), false, 'quedan los botones de antes');
     await compartir('#compartir');
     assert.equal(enlaces.at(-1), enlaces[0]);
