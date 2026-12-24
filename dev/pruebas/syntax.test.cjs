@@ -32,5 +32,11 @@ require('node:child_process').execFileSync(process.execPath,[path.resolve(__dirn
   if(n.endsWith('.js'))new vm.Script(t,{filename:'en/'+n});
   else for(const [,tag,script] of t.matchAll(/<script([^>]*)>([\s\S]*?)<\/script>/gi))if(script.trim()&&!/type=["'](?:module|application\/json)/.test(tag))new vm.Script(script,{filename:'en/'+n});
  }
+ // Traducir no puede cambiar los id: si uno coincide con un texto de en.json, el código deja de encontrar su elemento.
+ const ids=t=>[...t.matchAll(/\bid=\\?["']([^"'\\]+)|\b(?:id|\$|getElementById)\((['"`])([^'"`]+)\2\)/g)].map(m=>m[1]||m[3]);
+ for(const [n,t] of nuevos){
+  if(!/\.(html|js)$/.test(n))continue;
+  require('node:assert/strict').deepEqual(ids(t),ids(fs.readFileSync(path.join(root,n),'utf8')),'la traducción cambió un id en '+n+': usá en app/ un id que no sea un texto');
+ }
  console.log('OK: '+nuevos.size+' archivos en inglés');
 }

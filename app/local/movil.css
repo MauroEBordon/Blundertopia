@@ -146,8 +146,8 @@
   #dnivel .bt { width: 100%; margin-top: 12px; }
 
   /* La partida: mientras carga Maia solo se ve el tablero y el aviso. Las acciones quedan abajo. */
-  main > #setup > :not(#cargando) { display: none !important; }
-  #cargando { margin: 0; text-align: center; color: #aaaa9e; font-size: 17px; }
+  main > #setup > :not(#avance-maia) { display: none !important; }
+  #avance-maia { margin: 0; text-align: center; color: #aaaa9e; font-size: 17px; }
   body:has(> main > #play) { padding-bottom: calc(60px + env(safe-area-inset-bottom)); }
   #play > .row:last-child { position: fixed; z-index: 80; inset: auto 0 0; margin: 0 !important; padding: 0 0 env(safe-area-inset-bottom); height: calc(60px + env(safe-area-inset-bottom)); display: flex; gap: 0; background: #1d221d; border-top: 1px solid #39413a; }
   #play > .row:last-child button { flex: 1 1 0; height: 60px; margin: 0; padding: 0; justify-content: center; text-align: center; font-size: 15px; color: #e6dfd0; }
