@@ -29,7 +29,13 @@ const CORTADO = /due to access control checks/;
 const RED = /NetworkError when attempting to fetch|Error in input stream|Failed to fetch|Load failed|network error|The operation was aborted/i;
 async function abrir(p, r, ruta) {
   r.saliendo = true;
-  await p.goto('about:blank');
+  // A veces Playwright no se entera de que la página ya se fue (visto en Firefox: está en about:blank, contesta, y goto sigue esperando).
+  // Se le pide una vez más; si la página de verdad no deja salir, esa también se corta.
+  await p.goto('about:blank', { timeout: 10000 }).catch(e => {
+    if (!/Timeout/.test(e.message)) throw e;
+    console.log(`AVISO: hubo que salir dos veces antes de ${ruta} (${r.nombre})`);
+    return p.goto('about:blank');
+  });
   // Un aviso puede llegar tarde. Hasta que la página nueva empieza a cargar no hay nada suyo que pueda fallar.
   p.once('framenavigated', () => (r.saliendo = false));
   await p.goto(S + ruta, { waitUntil: 'load' });
