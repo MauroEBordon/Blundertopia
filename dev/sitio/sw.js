@@ -14,7 +14,7 @@ const copias = caches.open('blundertopia');
 // La misma búsqueda que trabajador.js: primero en el idioma, después el original y después app/shared.
 function buscar(ruta) {
   if (PAGINAS[ruta]) return PAGINAS[ruta];
-  if (/^\/puzzle\/[^/.]+$/.test(ruta)) ruta = '/puzzle/';
+  ruta = ruta.replace(/^\/(puzzle|partida)\/[^/.]+$/, '/$1/');
   const p = ruta.split('/').slice(1);
   return [...(L === 'en' ? ['/_en' + ruta] : []), ruta, ...p.map((_, i) => '/shared/' + p.slice(i).join('/'))].find(d => Object.hasOwn(ARCHIVOS, d));
 }
@@ -32,8 +32,9 @@ async function guardar(d, r) {
   await (await copias).put(clave(d), new Response(b, { headers: h }));
 }
 // Sin cookies y en español: las direcciones que cambian con el idioma dan la original, y /_en/ es siempre inglés.
-// /puzzle/ sola lleva a otra página: la de los puzzles compartidos se pide con uno válido, que no se ve.
-const pedir = d => fetch(d === '/puzzle/' ? '/puzzle/HQ-Z7yxUFCznmambZoZmdnZoIhAQAAAAQzXqBoIJ9wu82A' : d, { cache: 'no-cache', credentials: 'omit', headers: { 'Accept-Language': 'es' } });
+// /puzzle/ y /partida/ solas llevan a otra página: las de lo compartido se piden con un código válido, que no se ve.
+const VALIDOS = { '/puzzle/': '/puzzle/HQ-Z7yxUFCznmambZoZmdnZoIhAQAAAAQzXqBoIJ9wu82A', '/partida/': '/partida/CNgEve8kEBQA79eJuphmZmR2ZwIAAAAwIRUDCwoLBQ4ZI1CL' };
+const pedir = d => fetch(VALIDOS[d] || d, { cache: 'no-cache', credentials: 'omit', headers: { 'Accept-Language': 'es' } });
 
 // Si algo falla no se instala, queda la copia anterior y se sigue la próxima vez desde donde quedó.
 addEventListener('install', e => e.waitUntil((async () => {

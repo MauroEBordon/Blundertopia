@@ -1,7 +1,7 @@
 // Dibuja las partes de la imagen que muestra un enlace compartido (piezas y textos) y las guarda en vista.bin.
 // Se corre solo si cambia el diseño o el texto: node dev/sitio/vista.cjs (necesita Playwright con Chromium).
 // vista.js las junta en Cloudflare: son índices de una paleta, así armar la imagen es copiar bytes.
-//   768 bytes: la paleta · 24 casillas de 72 x 72 (12 piezas, en clara y en oscura) · 2 casillas vacías · 4 textos de TW x TH (es blancas, es negras, en blancas, en negras)
+//   768 bytes: la paleta · 24 casillas de 72 x 72 (12 piezas, en clara y en oscura) · 2 casillas vacías · 6 textos de TW x TH (es blancas, es negras, en blancas, en negras, partida es, partida en)
 const fs = require('node:fs'), path = require('node:path');
 const app = path.resolve(__dirname, '../../app'), C = 72, TW = 520, TH = 576;
 const b64 = f => fs.readFileSync(path.join(app, f)).toString('base64');
@@ -11,6 +11,8 @@ const TEXTOS = [
   ['Juegan negras', 'Encontrá la jugada correcta', 'Error de una partida real'],
   ['White to move', 'Find the right move', 'A mistake from a real game'],
   ['Black to move', 'Find the right move', 'A mistake from a real game'],
+  ['Partida con Maia', 'Mirala jugada por jugada', 'Maia juega como una persona'],
+  ['Game with Maia', 'Watch it move by move', 'Maia plays like a human'],
 ];
 (async () => {
   const nav = await require('playwright').chromium.launch(), p = await nav.newPage();

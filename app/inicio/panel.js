@@ -47,7 +47,7 @@ const inicioPanel = (() => {
     el.style.visibility = '';
   }
   function marco() {
-    host.innerHTML = `<section><div class="fila maiaT"><div><h2>Jugar con <em>Maia</em></h2><p class="mut ch" id="nivel"></p></div><img class="maia" src="/local/maia.svg" alt=""></div><div id="reloj">${reloj()}</div></section>
+    host.innerHTML = `<p id="racha" hidden></p><section><div class="fila maiaT"><div><h2>Jugar con <em>Maia</em></h2><p class="mut ch" id="nivel"></p></div><img class="maia" src="/local/maia.svg" alt=""></div><div id="reloj">${reloj()}</div></section>
  <section><h2>Practicar</h2><div class="herr" id="practicas" style="visibility:hidden">${practicas('sesion', '…')}</div></section>
  <section class="lst" id="ultimas"><div class="fila cab"><h2>Últimas partidas</h2></div></section>
  <section id="porDia"><div class="fila cab"><h2>Tus jugadas por día</h2></div></section>`;
@@ -67,7 +67,10 @@ const inicioPanel = (() => {
   // Un consejo, solo si la diferencia es clara (los mismos de Estadísticas).
   function pinta() {
     elegirRitmo();
-    const c = consejos(base())[0];
+    const c = consejos(base())[0],
+      { n, hoy } = diasSeguidos();
+    $('#racha').hidden = !n;
+    $('#racha').innerHTML = `<b>Racha: ${plural(n, 'día', 'días')}</b><span class="mut">${hoy ? 'Días seguidos con jugadas.' : 'Hoy todavía no hay jugadas.'}</span>`;
     if (!G.length) vacias();
     else $('#ultimas').innerHTML = `<div class="fila cab"><h2>Últimas partidas</h2><a class="lk" href="/secciones/#partidas">Ver las ${miles(G.length)}</a></div><div>${G.slice(0, 5)
       .map(g => filaP(g, 1))

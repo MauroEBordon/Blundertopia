@@ -1,4 +1,5 @@
-// La guía de cada página: qué podés hacer ahí, en dos o tres pasos. Se abre sola la primera vez y siempre con el “?” de la barra (v2.js).
+// La guía de cada página: qué podés hacer ahí, en dos o tres pasos. Se abre con el “?” de la barra (v2.js).
+// La primera vez aparece solo una línea, abajo, que no tapa la página y se va con el primer toque.
 // Cada paso: [qué señala, texto]. Los pasos cuyo elemento no está a la vista se saltean.
 window.journeyGuia = (() => {
   const PASOS = {
@@ -89,7 +90,7 @@ window.journeyGuia = (() => {
     ],
     vision: [
       ['#tabs, label:has(#chooseDrill)', 'Each exercise trains one aspect: undefended pieces, attacks and checks.'],
-      ['#panel', 'The circuit combines the exercises in ten positions. It takes about six minutes.'],
+      ['#panel, #ask', 'The circuit combines the exercises in ten positions. It takes about six minutes.'],
     ],
     endgames: [
       ['#board', 'An endgame to play against the engine.'],
@@ -97,7 +98,7 @@ window.journeyGuia = (() => {
       ['#set', 'The daily set contains the endgames due for review.'],
     ],
   };
-  // Las pestañas de adentro tienen su guía con el “?”, pero no se abre sola: ya viste la de la sección.
+  // Las pestañas de adentro tienen su guía con el “?”, pero no muestran la línea: ya viste la de la sección.
   const CALLADAS = /^ap-|^est-(?!resumen)/;
   const aj = window.ChessJourney.ajustes,
     ver = e => e.getClientRects().length > 0,
@@ -131,18 +132,26 @@ window.journeyGuia = (() => {
  #sigue{color:#e6be72;font-weight:600}
  #sigue:hover{text-decoration:underline;text-underline-offset:4px}
  :focus-visible{outline:2px solid #e6be72;outline-offset:2px}
+ #linea{position:fixed;z-index:95;left:50%;bottom:20px;transform:translateX(-50%);display:flex;align-items:center;gap:18px;width:max-content;max-width:min(680px,calc(100vw - 32px));background:#29302a;padding:4px 6px 4px 18px;box-shadow:0 10px 30px #0008;color:#e6dfd0;font:16px/1.4 DM,system-ui}
+ #linea[hidden]{display:none}
+ #linea p{margin:8px 0}
+ #linea button{flex:none}
+ #toda{color:#e6be72;font-weight:600}
+ #quita{width:44px}
+ @media(max-width:760px){#linea{left:0;right:0;bottom:var(--abajo);transform:none;width:auto;max-width:none;gap:12px;padding-left:16px;font-size:15px}}
  @media(prefers-reduced-motion:no-preference){
+  #linea{animation:ve .25s ease-out}
   dialog[open]{animation:ve .2s ease-out}@keyframes ve{from{opacity:0}}
   .anda #luz{transition:left .32s,top .32s,width .32s,height .32s;transition-timing-function:cubic-bezier(.22,.8,.24,1)}
   .anda p{animation:ve .32s ease-out}
  }
- </style><dialog aria-label="Guide to this page"><div id="luz"></div><div id="nota" tabindex="-1"><p aria-live="polite"></p><div><small></small><button id="deja"></button><button id="sigue"></button></div></div></dialog>`;
+ </style><dialog aria-label="Guide to this page"><div id="luz"></div><div id="nota" tabindex="-1"><p aria-live="polite"></p><div><small></small><button id="deja">Close</button><button id="sigue"></button></div></div></dialog><div id="linea" role="status" hidden><p></p><button id="toda">View guide</button><button id="quita" aria-label="Close">✕</button></div>`;
   document.body.append(host);
   const $ = s => root.querySelector(s),
-    dialog = $('dialog');
+    dialog = $('dialog'),
+    linea = $('#linea');
   let L = [],
     i = 0,
-    sola = false,
     alto = 0; // dónde estaba la página, para dejarla igual al cerrar
 
   function ubicar() {
@@ -172,10 +181,9 @@ window.journeyGuia = (() => {
     const ultimo = i === L.length - 1,
       e = busca(L[i][0]);
     if (!e) return dialog.close();
-    $('p').textContent = L[i][1];
+    $('#nota p').textContent = L[i][1];
     $('small').textContent = L.length > 1 ? `${i + 1} / ${L.length}` : '';
-    $('#deja').textContent = sola ? 'Don’t show more guides' : 'Close';
-    $('#deja').hidden = ultimo && !sola;
+    $('#deja').hidden = ultimo;
     $('#sigue').textContent = ultimo ? 'Done' : 'Next';
     const r = e.getBoundingClientRect();
     if (r.top < 0 || r.bottom > innerHeight) e.scrollIntoView({ block: r.height > innerHeight * 0.6 ? 'start' : 'center', behavior: 'instant' });
@@ -186,14 +194,14 @@ window.journeyGuia = (() => {
   function anotar(k) {
     if (!vistas().includes(k)) aj.set('guias', [...vistas(), k]);
   }
-  function abrir(porSuCuenta = false) {
+  function abrir() {
     const k = clave();
+    linea.hidden = true;
     if (!k || dialog.open || document.querySelector('#carga')) return;
     L = PASOS[k].filter(([s]) => busca(s));
     if (!L.length) return;
     i = 0;
     alto = scrollY;
-    sola = porSuCuenta;
     anotar(k);
     dialog.className = '';
     dialog.showModal();
@@ -201,10 +209,17 @@ window.journeyGuia = (() => {
     requestAnimationFrame(() => (dialog.className = 'anda'));
   }
   $('#sigue').onclick = () => (i < L.length - 1 ? (i++, paso()) : dialog.close());
-  $('#deja').onclick = () => {
-    if (sola) anotar('ninguna');
-    dialog.close();
-  };
+  $('#deja').onclick = () => dialog.close();
+  $('#toda').onclick = abrir;
+  // Un toque en cualquier parte la saca y hace lo que tenía que hacer.
+  addEventListener('click', e => !e.composedPath().includes($('#toda')) && (linea.hidden = true), true);
+  function asomar(k) {
+    anotar(k);
+    $('#linea p').textContent = PASOS[k][0][1];
+    // En el celular las secciones tienen el menú abajo; las herramientas, no.
+    linea.style.setProperty('--abajo', location.pathname.startsWith('/tools/') ? '0px' : 'calc(60px + env(safe-area-inset-bottom))');
+    linea.hidden = false;
+  }
   dialog.onclick = e => e.target === dialog && dialog.close();
   // Las teclas de la guía no mueven el tablero ni abren otras cosas.
   dialog.onkeydown = e => {
@@ -223,18 +238,19 @@ window.journeyGuia = (() => {
     reloj = setInterval(() => {
       const k = clave();
       if (++n > 25 || (k && (CALLADAS.test(k) || vistas().includes(k))) || vistas().includes('ninguna')) return clearInterval(reloj);
-      // En una partida corre el reloj: ahí no se abre sola.
+      // En una partida corre el reloj: ahí no aparece.
       if (n < 3 || !k || !busca(PASOS[k][0][0]) || document.hidden || document.querySelector('#carga') || document.querySelector('dialog[open]') || busca('body[data-studio] #play')) return;
       clearInterval(reloj);
-      abrir(true);
+      asomar(k);
     }, 400);
   }
   for (const t of ['pointerdown', 'keydown']) addEventListener(t, () => clearInterval(reloj), true);
   addEventListener('hashchange', () => {
     alto = 0;
+    linea.hidden = true;
     if (dialog.open) dialog.close();
     esperar();
   });
   esperar();
-  return { abrir: () => abrir(), get abierta() { return dialog.open; } };
+  return { abrir, get abierta() { return dialog.open; } };
 })();

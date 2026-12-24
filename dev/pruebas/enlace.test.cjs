@@ -22,4 +22,19 @@ idaYVuelta({ fen: 'rnbqkbnr/pppp1ppp/8/8/3Pp3/8/PPP1PPPP/RNBQKBNR b KQkq d3 0 3'
 const c = idaYVuelta({ fen: '7k/P7/8/8/8/8/8/K7 w - - 0 1', buenas: ['a7a8q', 'a7a8r'], jugada: 'a7a8n', ultima: '', grave: true, idioma: 'es' });
 for (const malo of ['', undefined, c.slice(0, -1), c + 'A', '../../etc/passwd', '<script>', 'A'.repeat(50), '-'.repeat(80), 'index.html']) assert.equal(leer(malo), null, String(malo));
 for (let i = 0; i < c.length - 1; i++) { const x = leer(c.slice(0, i) + (c[i] === 'B' ? 'C' : 'B') + c.slice(i + 1)); assert.ok(x === null, 'cambiado en ' + i); }
+// Partidas: jugadas al azar desde el comienzo, con las mismas reglas.
+const { armarPartida, leerPartida } = globalThis.journeyEnlace;
+let x = 7, cp;
+const azar = n => (x = (x * 48271) % 2147483647) % n;
+for (let i = 0; i < 12; i++) {
+  const c = new Chess(), jugadas = [];
+  while (!c.game_over() && jugadas.length < 20 + i * 25) { const L = c.moves({ verbose: true }), m = L[azar(L.length)]; c.move(m); jugadas.push(uci(m)); }
+  const p = { jugadas, yo: i % 2 ? 'b' : 'w', resultado: i % 3, nivel: 600 + i * 140, idioma: i % 4 ? 'es' : 'en' }, k = armarPartida(p, Chess);
+  assert.deepEqual(leerPartida(k, Chess), { ...p, tablero: c.fen().split(' ')[0] });
+  assert.equal(leerPartida(k).tablero, c.fen().split(' ')[0]);
+  cp ||= k;
+  n++;
+}
+for (const malo of ['', undefined, cp.slice(0, -1), cp + 'A', c, '<script>', 'A'.repeat(50), '-'.repeat(80)]) assert.equal(leerPartida(malo, Chess), null, String(malo));
+for (let i = 0; i < cp.length - 1; i++) assert.equal(leerPartida(cp.slice(0, i) + (cp[i] === 'B' ? 'C' : 'B') + cp.slice(i + 1), Chess), null, 'partida cambiada en ' + i);
 console.log('OK: ' + n + ' enlaces');

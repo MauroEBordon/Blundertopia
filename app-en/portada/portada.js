@@ -200,12 +200,7 @@ window.journeyPortada = (() => {
   }
 
   /* ---------- el análisis de una partida ---------- */
-  const PASOS = [
-    ['What happened', '<b>34…Qe3</b> offers a queen trade but allows mate. The game was level.', 68, 'a7e3'],
-    ['Why', 'The f8 knight covers h7. The queen lands there and the king can’t take it.', 69, 'e4h7'],
-    ['What was better', '<b>34…Kg8</b>. If the queen goes to h7, the king takes the knight. Still level.', -1, 'h8g8'],
-    ['The rule', 'Before you offer a trade, check every check your opponent has.', 68, 'e4h7'],
-  ];
+  const { GRAVES, PUNTOS, PASOS, barra, coma, mejora } = window.journeyEjemplo; // local/ejemplo.js
   let jugadas = null, // [fen, jugada] de cada posición
     convenia = '',
     ply = 68, // -1 es la jugada que convenía
@@ -252,22 +247,6 @@ window.journeyPortada = (() => {
     analisis();
   }
 
-  /* ---------- estadísticas y seguimiento: un ejemplo ---------- */
-  const coma = n => String(n),
-    barra = (nombre, ancho, valor, color, mitad = '') => `<div class="barra ${mitad}"><span>${nombre}</span><div><i style="width:${ancho}%;background:var(--${color})"></i></div><b class="num">${valor}</b></div>`,
-    GRAVES = [['1-10', 6.1], ['11-20', 10.9], ['21-30', 8.8], ['31-40', 6.5], ['41-50', 6.8]],
-    PUNTOS = [['Italian, White', 65], ['Sicilian, White', 61], ['Ruy Lopez, White', 54], ['Italian, Black', 42], ['Ruy Lopez, Black', 37]],
-    MEJORA = [3.04, 2.7, 2.76, 2.5, 2.16, 2.22, 2.48, 2.06, 2.38, 1.88, 2.16, 2.12, 1.77]; // errores graves por partida, cada 50 partidas
-  function mejora() {
-    const c = $('#pMejora'),
-      w = c.clientWidth,
-      h = c.clientHeight,
-      X = i => 6 + (i / 12) * (w - 12),
-      Y = v => h - 34 - (v / 3.3) * (h - 60),
-      P = MEJORA.map((v, i) => X(i).toFixed(1) + ' ' + Y(v).toFixed(1)).join('L');
-    c.innerHTML = `<svg viewBox="0 0 ${w} ${h}"><path d="M0 ${Y(0)}H${w}" stroke="var(--ln)"/><path d="M${P}V${Y(0)}H6Z" fill="var(--mal)" opacity=".13"/><path d="M${P}" fill="none" stroke="var(--mal)" stroke-width="3" stroke-linejoin="round"/><circle cx="${X(12)}" cy="${Y(1.77)}" r="6" fill="var(--mal)"/><g class="cifra"><text x="0" y="${Y(3.04) - 14}">${coma('3.0')}</text><text x="${w}" y="${Y(1.77) - 34}" text-anchor="end">${coma(1.8)}</text></g><text x="0" y="${h - 8}">First 50 games</text><text x="${w}" y="${h - 8}" text-anchor="end">Last 35</text></svg>`;
-  }
-
   // Las direcciones están también en dev/sitio/buscadores.json.
   const GUIAS = [
     ['How to stop hanging pieces', '/guias/dejar-de-colgar-piezas/', '/en/guides/stop-hanging-pieces/'],
@@ -281,7 +260,7 @@ window.journeyPortada = (() => {
 <section class="banda pmaia"><div><h2>Maia adapts to your level</h2><p>Maia is an engine trained on human games, so it makes human mistakes. Its level goes up when you win and down when you lose.</p><div class="fila"><button class="b2" data-res="1">Simulate a win</button><button class="b2" data-res="0">Simulate a loss</button></div></div><div class="nivel"><p><span class="n num" id="pNivel" role="status"></span> <span class="mut">Maia’s level, example</span></p><div id="pMaia"></div></div></section>
 <section class="banda panal"><div id="pTab"></div><div><h2>Analysis of every game</h2><p>The analysis points out the decisive moments. It first asks you to find the best move and then explains it.</p><div class="seg">${PASOS.map((x, i) => `<button data-paso="${i}">${x[0]}</button>`).join('')}</div><p id="pIdea" role="status"></p></div><div class="curva" tabindex="0" role="slider" aria-label="Go through the game" aria-valuemin="0" aria-valuemax="69"></div><p class="mut ch">White’s chances in Deep Fritz v Kramnik. Drag to go through it.</p></section>
 <section class="banda pest"><div class="todo"><h2>Detailed statistics</h2><p>By move, opening, clock, time of day and opponent.</p></div><div><h3>Blunders per 100 moves</h3>${GRAVES.map(([n, v]) => barra(n, (v / 10.9) * 100, coma(v), v > 10 ? 'mal' : 'per')).join('')}<p class="mut ch">By move number</p></div><div><h3>Score by opening</h3>${PUNTOS.map(([n, v]) => barra(n, v, `${v}%`, v >= 50 ? 'ac' : 'per', 'mitad')).join('')}<p class="mut ch">The line marks 50%</p></div></section>
-<section class="banda pseg"><div class="todo"><h2>Progress tracking</h2><p>From 3 blunders per game to 1.8.</p></div><div id="pMejora"></div><div><h3>Review of mistakes</h3><ol>${[1, 2, 4, 14, 30].map(d => `<li style="--d:${d}"><b class="num">${d}</b> ${d === 1 ? 'day' : 'days'}</li>`).join('')}</ol><p class="mut">Each success lengthens the review interval. A failure resets it to the next day.</p></div><p class="mut ch todo">Real example: 635 Lichess rapid games, 2021 to 2025.</p></section>
+<section class="banda pseg"><div class="todo"><h2>Progress tracking</h2><p>From 3 blunders per game to 1.8.</p></div><div class="mejora"></div><div><h3>Review of mistakes</h3><ol>${[1, 2, 4, 14, 30].map(d => `<li style="--d:${d}"><b class="num">${d}</b> ${d === 1 ? 'day' : 'days'}</li>`).join('')}</ol><p class="mut">Each success lengthens the review interval. A failure resets it to the next day.</p></div><p class="mut ch todo">Real example: 635 Lichess rapid games, 2021 to 2025.</p></section>
 <section class="banda ptraer" hidden><h2>Import games from Lichess and Chess.com</h2><div><p>Import your games to see them in your statistics. Optional.</p><a class="lk" href="/connect/">Connect account</a></div></section>
 <section class="banda pguias"><h2>Guides</h2><div>${GUIAS.map(([n, es, en]) => `<a class="lk" href="${window.ChessJourney.idioma === 'en' ? en : es}">${n}</a>`).join('')}</div></section>`;
 
@@ -298,7 +277,7 @@ window.journeyPortada = (() => {
     const graficos = () => {
       maia();
       curva();
-      mejora();
+      mejora($('.mejora'));
     };
     analisis();
     graficos();

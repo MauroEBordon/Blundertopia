@@ -29,11 +29,12 @@ export default {
     const pag = PAGINAS.find(p => (de ? p.es === '/' : p.es === url.pathname || p.en === url.pathname));
     const lengua = !pag || de || url.pathname === '/' ? idioma(req) : url.pathname === pag.en ? 'en' : 'es';
     if (pag && !de && url.pathname !== '/' && elegido(req) && elegido(req) !== lengua) return new Response(null, { status: 302, headers: { Location: pag[elegido(req)] + url.search, 'Cache-Control': 'no-store' } });
-    // Un puzzle compartido: /puzzle/<código> es siempre la misma página, y .png, su vista previa.
-    const puzzle = /^\/puzzle\/[^/]+$/.test(url.pathname);
-    if (puzzle && url.pathname.endsWith('.png')) return vistaImagen(req, env, ctx, url);
+    // Un puzzle o una partida compartidos: /puzzle/<código> es siempre la misma página, y .png, su vista previa.
+    const compartido = /^\/(puzzle|partida)\/[^/]+$/.exec(url.pathname)?.[1];
+    if (compartido && url.pathname.endsWith('.png')) return vistaImagen(req, env, ctx, url);
     if (url.pathname === '/puzzle/') return Response.redirect(url.origin + '/tools/puzzles/', 302);
-    const ruta = pag ? pag.archivo : puzzle ? '/puzzle/' : url.pathname.replace(/\/index\.html$/, '/');
+    if (url.pathname === '/partida/') return Response.redirect(url.origin + '/tools/warmup/', 302);
+    const ruta = pag ? pag.archivo : compartido ? `/${compartido}/` : url.pathname.replace(/\/index\.html$/, '/');
     const pagina = ruta.endsWith('/'), safari = pagina && esSafari(req), headers = new Headers(req.headers);
     // Sin esto, «no cambió» le haría usar la copia que ya tenía.
     if (safari) for (const h of ['If-None-Match', 'If-Modified-Since']) headers.delete(h);
@@ -52,10 +53,10 @@ export default {
     r.headers.set('Vary', 'Cookie, Accept-Language');
     // Los buscadores muestran solo blundertopia.com, no la dirección provisoria.
     if (url.hostname.endsWith('.workers.dev')) r.headers.set('X-Robots-Tag', 'noindex');
-    if (puzzle || de) r.headers.set('X-Robots-Tag', 'noindex');
+    if (compartido || de) r.headers.set('X-Robots-Tag', 'noindex');
     if (safari) r.headers.set('Cache-Control', 'no-store');
     else if (pagina || /\.(json|gz)$/.test(ruta) || ruta === '/sound.js') r.headers.set('Cache-Control', 'private, no-cache');
     if (pagina && r.status === 200 && argentina(req)) r = new HTMLRewriter().on('html', { element: e => { e.setAttribute('data-pais', 'AR'); } }).transform(r);
-    return puzzle ? conVista(r, url) : pag && r.status === 200 ? conPagina(r, url, pag, lengua) : r;
+    return compartido ? conVista(r, url) : pag && r.status === 200 ? conPagina(r, url, pag, lengua) : r;
   },
 };

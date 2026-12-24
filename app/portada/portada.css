@@ -221,52 +221,12 @@
   grid-template-columns: 1fr 1fr;
   align-items: start;
 }
-#portada .barra {
-  display: grid;
-  grid-template-columns: 148px minmax(0, 1fr) 52px;
-  gap: 14px;
-  align-items: center;
-  min-height: 42px;
-  border-top: 1px solid var(--ln);
-}
-#portada .barra > div {
-  position: relative;
-  height: 16px;
-}
-#portada .barra i {
-  display: block;
-  height: 100%;
-}
-#portada .barra.mitad > div::after {
-  content: '';
-  position: absolute;
-  left: 50%;
-  top: -4px;
-  bottom: -4px;
-  width: 1px;
-  background: var(--ink);
-}
-#portada .barra b {
-  text-align: right;
-  font-weight: 600;
-}
 #portada .pest .ch {
   padding-top: 8px;
 }
 #portada .pseg {
   grid-template-columns: 7fr 5fr;
   align-items: start;
-}
-#pMejora {
-  height: 270px;
-}
-#pMejora text {
-  fill: var(--mut);
-  font-size: 14px;
-}
-#pMejora .cifra text {
-  fill: var(--ink);
-  font: 26px News, serif;
 }
 #portada ol {
   list-style: none;
@@ -356,14 +316,6 @@
   }
   #pMaia {
     height: 150px;
-  }
-  #pMejora {
-    height: 220px;
-  }
-  #portada .barra {
-    grid-template-columns: 132px minmax(0, 1fr) 48px;
-    gap: 10px;
-    white-space: nowrap;
   }
   #portada li::before {
     width: calc(12px + var(--d) * 5px);

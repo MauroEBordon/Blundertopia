@@ -9,7 +9,11 @@ function lista() {
   );
 }
 function partidas() {
-  if (!G.length) return (app.innerHTML = `<div class="pag"><div class="fila"><h1 style="margin-right:auto">Your <em>games</em></h1><button class="b2" data-k="nuevas">Look for new games</button><button class="b2" data-k="pgn">Paste PGN</button></div><div id="pg"></div>${sinPartidas('It lists the games you play against Maia and those from your Lichess or Chess.com account.')}</div>`);
+  if (!G.length) {
+    app.innerHTML = `<div class="pag"><div class="fila"><h1 style="margin-right:auto">Your <em>games</em></h1><button class="b2" data-k="nuevas">Look for new games</button><button class="b2" data-k="pgn">Paste PGN</button></div><div id="pg"></div>${sinPartidas('It lists the games you play against Maia and those from your Lichess or Chess.com account.')}${journeyEjemplo.partida()}</div>`;
+    T = new Tablero($('#tab'), () => {});
+    return ACC.ejPaso(0);
+  }
   const L = lista();
   app.innerHTML = `<div class="pag"><div class="fila"><h1 style="margin-right:auto">Your <em>games</em></h1><a class="lk" href="/tools/review/#log">My mistakes</a><a class="lk" href="/tools/review/#trends">Trends</a><button class="b2" data-k="nuevas">Look for new games</button><button class="b2" data-k="pgn">Paste PGN</button></div><div id="pg"></div><div class="filt" style="margin-top:20px"><input type="search" id="pq" placeholder="Opponent or opening" aria-label="Search by opponent or opening" value="${X(S.pq)}">${sel('ptipo', S.ptipo, [['', 'All time controls'], ...POOLS().map(p => [p, p])])}${seg(
     'pres',
@@ -30,6 +34,13 @@ function partidas() {
     pintaL();
   };
 }
+// Los pasos del análisis de ejemplo.
+ACC.ejPaso = i => {
+  const [, idea, , ult, fen] = journeyEjemplo.PASOS[i];
+  T.ver({ fen, ...(+i === 3 ? { flechas: [[ult, 'var(--fmal)']] } : { ult }) });
+  $('#ejIdea').innerHTML = idea;
+  document.querySelectorAll('[data-k=ejPaso]').forEach(b => b.setAttribute('aria-pressed', b.dataset.v === String(i)));
+};
 function pintaL() {
   const L = lista();
   $('#cuantas').textContent = plural(L.length, 'game', 'games');

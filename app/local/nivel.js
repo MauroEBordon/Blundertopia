@@ -74,5 +74,5 @@ window.journeyLevel = (() => {
     read() { try { return JSON.parse(localStorage.getItem('cj-maia') || '{}') } catch { return {} } },
     write(change) { try { localStorage.setItem('cj-maia', JSON.stringify({ ...this.read(), ...change })) } catch { } }
   };
-  return { START, next, level, fromRating, start, records, current, options };
+  return { outcome, START, next, level, fromRating, start, records, current, options };
 })();
