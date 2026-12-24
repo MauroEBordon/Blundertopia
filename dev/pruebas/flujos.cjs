@@ -533,6 +533,27 @@ const FLUJOS = {
     await hasta(p, () => p.evaluate(() => fetch('/api/db/reportes').then(x => x.json()).then(x => Object.keys(x).length)), 'no guarda el reporte');
   },
   // La barra lleva a cada sección y se ve entera, con sus íconos en el celular.
+  // El pie está en todas las páginas, menos mientras se juega o se resuelve. Cafecito, solo desde Argentina.
+  async pie(p) {
+    const pie = p.locator('#pie footer'), cafecito = p.locator('#pie a[href*="cafecito"]');
+    await p.goto(S + '/terms/');
+    await p.evaluate(() => localStorage.setItem('cj-dentro', 1)); // sin la portada
+    for (const [pais, n] of [['AR', 1], ['UY', 0]]) {
+      // Lo que haría dev/sitio/trabajador.js: wrangler no deja elegir el país.
+      await p.addInitScript(x => new MutationObserver((_, o) => document.documentElement && (o.disconnect(), x === 'AR' ? (document.documentElement.dataset.pais = x) : delete document.documentElement.dataset.pais)).observe(document, { childList: true }), pais);
+      for (const u of ['/', '/#portada', '/profile/', '/secciones/#jugar', '/tools/review/', '/tools/warmup/']) {
+        await p.goto('about:blank');
+        await p.goto(S + u);
+        await hasta(p, () => pie.isVisible(), 'no está el pie en ' + u);
+        assert.deepEqual([await cafecito.count(), await p.locator('#pie a[href*="sponsors"]').count()], [n, 1], `donaciones desde ${pais} en ${u}`);
+      }
+    }
+    for (const u of ['/#sesion', '/tools/puzzles/', '/tools/clean20/', '/tools/warmup/?time=0&side=w&nueva=1']) {
+      await p.goto('about:blank');
+      await p.goto(S + u);
+      await hasta(p, async () => (await p.locator('#pie').count()) && !(await pie.isVisible()), 'el pie se ve mientras se juega en ' + u, 60000);
+    }
+  },
   // Inicio destaca lo que más conviene practicar: un error repetido, antes que los repasos, antes que la sesión.
   async destacada(p) {
     const va = async (href, ...guardar) => {

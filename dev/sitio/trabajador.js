@@ -11,6 +11,8 @@ function idioma(req) {
   const a = (req.headers.get('Accept-Language') || '').trim().toLowerCase();
   return a && !a.startsWith('es') ? 'en' : 'es';
 }
+// El país lo dice Cloudflare en cada pedido. No se guarda: solo decide si el pie (app/local/v2.js) ofrece donar en Cafecito.
+const argentina = req => req.cf?.country === 'AR';
 // Safari (y todo navegador de iPhone) guarda congelada la página de la que te vas, con lo que tenía a medio guardar en la base,
 // y las siguientes quedan esperando. Con no-store no la guarda: la cierra. Los demás navegadores lo resuelven solos.
 const esSafari = req => /AppleWebKit/.test(req.headers.get('User-Agent') || '') && !/Chrome\//.test(req.headers.get('User-Agent'));
@@ -51,6 +53,7 @@ export default {
     if (puzzle) r.headers.set('X-Robots-Tag', 'noindex');
     if (safari) r.headers.set('Cache-Control', 'no-store');
     else if (pagina || /\.(json|gz)$/.test(ruta) || ruta === '/sound.js') r.headers.set('Cache-Control', 'private, no-cache');
+    if (pagina && r.status === 200 && argentina(req)) r = new HTMLRewriter().on('html', { element: e => { e.setAttribute('data-pais', 'AR'); } }).transform(r);
     return puzzle ? conVista(r, url) : pag && r.status === 200 ? conPagina(r, url, pag, lengua) : r;
   },
 };

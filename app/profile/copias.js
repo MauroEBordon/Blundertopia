@@ -20,7 +20,6 @@ const WEB=window.ChessJourney.web;
 if(WEB){
   for(const x of document.querySelectorAll('[data-pc]'))x.remove();
   $('avisoWeb').hidden=false;
-  $('avisoWeb').insertAdjacentHTML('afterend',`<p class="mut">Blundertopia es gratis y de código abierto. ${ChessJourney.idioma==='es'?'<a class="lk" href="https://cafecito.app/blundertopia">Donar en Cafecito</a> · ':''}<a class="lk" href="https://github.com/sponsors/MauroEBordon">Donar en GitHub</a></p>`);
 }else info();
 async function copies(){
   try{const r=await fetch('/api/copias',{cache:'no-store'});if(!r.ok)return;const list=await r.json();$('copies').hidden=false;

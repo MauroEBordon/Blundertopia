@@ -20,3 +20,6 @@ html[data-tabl=ciruela]{--clara:#d6c6c8;--oscura:#876379;--ulto:#b49a50}
 /* Coordenadas y piezas que se deslizan, también de Ajustes. */
 html[data-coord=no] :is(.board .co,.board .c.r,.board .c.f,.files>span,.ranks>span,.tab b,.tab u){visibility:hidden}
 html[data-desliza=no] :is(.cb-anim,.cb-ghost,.tab .pz){transition:none!important}
+/* El pie (local/v2.js): abajo de la pantalla aunque haya poco contenido, y escondido mientras se juega contra Maia o se resuelve la sesión. */
+body{min-height:100svh}
+body:has(> main > #play:not([hidden],.ended)) > #pie,body:has(> #lesson:not([hidden])) > #pie{display:none}
