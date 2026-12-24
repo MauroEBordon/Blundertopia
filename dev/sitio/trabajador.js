@@ -22,9 +22,11 @@ export default {
     if (url.hostname.startsWith('www.')) return Response.redirect(url.href.replace('//www.', '//'), 301);
     // En una dirección que ya dice su idioma, manda la dirección. Si la persona eligió el otro con el botón, va a la otra.
     if (PAGINAS.some(p => p.es === url.pathname + '/' || p.en === url.pathname + '/')) return Response.redirect(url.origin + url.pathname + '/' + url.search, 301);
-    const pag = PAGINAS.find(p => p.es === url.pathname || p.en === url.pathname);
-    const lengua = !pag || url.pathname === '/' ? idioma(req) : url.pathname === pag.en ? 'en' : 'es';
-    if (pag && url.pathname !== '/' && elegido(req) && elegido(req) !== lengua) return new Response(null, { status: 302, headers: { Location: pag[elegido(req)] + url.search, 'Cache-Control': 'no-store' } });
+    // /de/<nombre> es la portada con otra dirección: así el conteo de visitas muestra cuántas llegaron por ese enlace.
+    const de = /^\/de\/[a-z0-9-]{1,40}\/?$/.test(url.pathname);
+    const pag = PAGINAS.find(p => (de ? p.es === '/' : p.es === url.pathname || p.en === url.pathname));
+    const lengua = !pag || de || url.pathname === '/' ? idioma(req) : url.pathname === pag.en ? 'en' : 'es';
+    if (pag && !de && url.pathname !== '/' && elegido(req) && elegido(req) !== lengua) return new Response(null, { status: 302, headers: { Location: pag[elegido(req)] + url.search, 'Cache-Control': 'no-store' } });
     // Un puzzle compartido: /puzzle/<código> es siempre la misma página, y .png, su vista previa.
     const puzzle = /^\/puzzle\/[^/]+$/.test(url.pathname);
     if (puzzle && url.pathname.endsWith('.png')) return vistaImagen(req, env, ctx, url);
@@ -48,7 +50,7 @@ export default {
     r.headers.set('Vary', 'Cookie, Accept-Language');
     // Los buscadores muestran solo blundertopia.com, no la dirección provisoria.
     if (url.hostname.endsWith('.workers.dev')) r.headers.set('X-Robots-Tag', 'noindex');
-    if (puzzle) r.headers.set('X-Robots-Tag', 'noindex');
+    if (puzzle || de) r.headers.set('X-Robots-Tag', 'noindex');
     if (safari) r.headers.set('Cache-Control', 'no-store');
     else if (pagina || /\.(json|gz)$/.test(ruta) || ruta === '/sound.js') r.headers.set('Cache-Control', 'private, no-cache');
     return puzzle ? conVista(r, url) : pag && r.status === 200 ? conPagina(r, url, pag, lengua) : r;

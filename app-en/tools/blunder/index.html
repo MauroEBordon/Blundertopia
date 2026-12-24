@@ -487,7 +487,7 @@ function playLine(){
  $("bLine").textContent=lineIdx>=lineMoves.length?"Back to the start":`Move ${lineIdx+1} of ${lineMoves.length} ▶`;
 }
 // Sin partidas analizadas no hay nada que corregir: se explica de dónde salen las posiciones y qué se puede practicar mientras tanto.
-function sinErrores(){$("kick").textContent="No positions yet";$("title").textContent="They come from your analyzed games";setMsg("");$("ctx").innerHTML='<a class="lk" href="/secciones/#jugar">Play Maia</a> · <a class="lk" href="/secciones/#partidas">Analyze a game</a> · <a class="lk" href="/tools/puzzles/">Tactics puzzles</a>';for(const x of ["bHint","bShow","bSkip","bNext","filt"])$(x).hidden=true}
+function sinErrores(){$("kick").textContent="No positions yet";$("title").textContent="They come from your analyzed games";setMsg("");$("ctx").innerHTML=(window.ChessJourney?.web?'<a class="lk" href="/connect/">Connect account</a> · ':'')+'<a class="lk" href="/secciones/#jugar">Play Maia</a> · <a class="lk" href="/secciones/#partidas">Analyze a game</a> · <a class="lk" href="/tools/puzzles/">Tactics puzzles</a>';for(const x of ["bHint","bShow","bSkip","bNext","filt"])$(x).hidden=true}
 function empty(){cur=null;$("bShare").hidden=true;game=new Chess();lastMv=null;arrowsList=[];draw();$("kick").textContent="No positions for these filters";$("title").textContent="Widen the filters";setMsg("");$("facts").innerHTML="";$("ctx").textContent="";$("reveal").hidden=true;$("safeBtns").hidden=true;if(!P.length)sinErrores()}
 function next(){
  if(sess){if(sess.i<sess.items.length-1&&done){sess.i++;const it=sess.items[sess.i];startPos(byId[it.id],it.m)}else if(!done)return;else sessionFor[mode]();return}
