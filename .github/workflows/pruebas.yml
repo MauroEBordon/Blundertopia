@@ -1,13 +1,30 @@
-# Prueba el sitio en cada cambio que se sube: Chromium, Firefox y el motor de Safari.
+# Prueba cada rama antes de que pueda llegar a main. GitHub no deja publicar un commit sin «Listo para publicar».
+# En main no se repiten: a main solo llega un commit ya probado. Lo que se publicó lo revisa en-vivo.yml.
 name: Pruebas
-on: [push, workflow_dispatch]
+on:
+  push:
+    branches-ignore: [main]
+  workflow_dispatch:
 permissions:
   contents: read
 concurrency:
   group: pruebas-${{ github.ref }}
   cancel-in-progress: true
 jobs:
+  rapidas:
+    name: Rápidas
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test -- rapido
   sitio:
+    needs: rapidas
     runs-on: ubuntu-latest
     timeout-minutes: 45
     strategy:
@@ -35,3 +52,12 @@ jobs:
         with:
           name: capturas-${{ matrix.navegador }}
           path: capturas
+  # La única marca que exige main. Corre siempre: si se salteara, GitHub la contaría como aprobada.
+  listo:
+    name: Listo para publicar
+    needs: [rapidas, sitio]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - run: test "${{ needs.rapidas.result }}" = success && test "${{ needs.sitio.result }}" = success

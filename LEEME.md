@@ -28,12 +28,21 @@ y abrir http://localhost:8787. Hace falta Node 22 o más nuevo.
 - `dev/pruebas/sitio.cjs` abre cada página como visitante nuevo y como alguien con partidas, en español e inglés, en compu y celular, y toca todos los botones.
 - `dev/pruebas/flujos.cjs` usa cada herramienta de principio a fin: una partida con Maia, puzzles, finales, análisis, examen, exportar e importar.
 - Una herramienta nueva necesita su flujo en `flujos.cjs`; una página nueva, su dirección en `PAGINAS` de `sitio.cjs`.
-- GitHub las corre en cada cambio que se sube (`.github/workflows/pruebas.yml`), también en Firefox y en el motor de Safari. Antes de pasar algo a `main`, que estén en verde.
-- Cloudflare corre las rápidas al publicar: si falla una, queda la versión anterior.
+- GitHub las corre en cada rama que se sube (`.github/workflows/pruebas.yml`): primero las rápidas y después el sitio entero en Chromium, Firefox y el motor de Safari. Si todo pasa, el commit queda marcado «Listo para publicar».
 
 ## Publicarla
 
-`npx wrangler deploy` arma `sitio/` y lo sube a Cloudflare Workers (`wrangler.jsonc`). El plan gratis alcanza.
+`main` es lo que ven las personas en blundertopia.com. Nada llega ahí sin pasar por estos pasos:
+
+1. **Rama.** El cambio se hace en una rama aparte, nunca en `main`.
+2. **Pruebas.** Al subir la rama, GitHub corre todas. Tardan unos 25 minutos.
+3. **Vista previa.** Cloudflare publica la rama en `https://<rama>-blundertopia.mauro-e-bordon.workers.dev` (con guiones en lugar de barras), con cuentas aparte y sin entrar con Google, para mirarla antes.
+4. **Publicar.** `git push origin mi-rama:main`. GitHub lo rechaza si ese commit no está «Listo para publicar». Si `main` avanzó mientras tanto, primero `git rebase origin/main` y probar de nuevo.
+5. **Revisión en vivo.** Cloudflare publica `main` solo. Después `.github/workflows/en-vivo.yml` espera a que blundertopia.com tenga ese commit y revisa que las páginas abran. También corre una vez por día.
+
+**Si algo sale mal**, primero volver atrás y después arreglar. En Cloudflare: Workers & Pages > blundertopia > Deployments, elegir la versión anterior y Rollback. Vuelve en segundos, sin esperar las pruebas, y no toca los datos guardados. Después, `git revert` del cambio en una rama y publicarla como cualquier otra: si no, la próxima publicación trae el error de nuevo.
+
+A mano, `npx wrangler deploy` arma `sitio/` y lo sube a Cloudflare Workers (`wrangler.jsonc`). El plan gratis alcanza.
 
 - `dev/sitio/armar.cjs` junta `app/` y `app-en/` y agrega `app/local/navegador.js` a cada página. Ese archivo contesta en el navegador lo que en la versión local contesta `dev/servidor/`.
 - `dev/sitio/trabajador.js` corre en Cloudflare: elige el idioma de cada página y pasa lo de `/account/` a `dev/sitio/cuentas.js`.

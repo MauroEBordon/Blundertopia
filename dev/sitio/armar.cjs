@@ -54,4 +54,6 @@ for (const f of lista(sitio).filter(f => f.endsWith('.html'))) {
 // Cloudflare no acepta archivos de más de 25 MB.
 for (const f of lista(sitio)) if (fs.statSync(f).size > 25 * 1024 * 1024) throw Error('Pesa más de 25 MB: ' + path.relative(sitio, f));
 fs.copyFileSync(path.join(__dirname, '_headers'), path.join(sitio, '_headers'));
+// Qué commit está publicado: blundertopia.com/version.json. Lo mira dev/pruebas/en-vivo.cjs después de publicar.
+fs.writeFileSync(path.join(sitio, 'version.json'), JSON.stringify({ commit: process.env.WORKERS_CI_COMMIT_SHA || 'local' }));
 console.log('Listo: sitio/ (' + lista(sitio).length + ' archivos)');
