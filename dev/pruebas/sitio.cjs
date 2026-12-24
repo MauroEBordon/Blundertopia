@@ -25,11 +25,12 @@ const CON_BARRA = ['/profile/', '/tools/warmup/', '/secciones/#partidas'];
 
 const CORTADO = /due to access control checks/;
 // Lo que dice cada navegador de una descarga cortada. Solo se perdona mientras la prueba está saliendo de la página.
-const RED = /NetworkError when attempting to fetch|Error in input stream|Failed to fetch|Load failed|network error/i;
+const RED = /NetworkError when attempting to fetch|Error in input stream|Failed to fetch|Load failed|network error|The operation was aborted/i;
 async function abrir(p, r, ruta) {
   r.saliendo = true;
   await p.goto('about:blank');
-  r.saliendo = false;
+  // Un aviso puede llegar tarde. Hasta que la página nueva empieza a cargar no hay nada suyo que pueda fallar.
+  p.once('framenavigated', () => (r.saliendo = false));
   await p.goto(S + ruta, { waitUntil: 'load' });
 }
 const APARATOS = { compu: { viewport: { width: 1366, height: 820 } }, celular: { viewport: { width: 360, height: 740 }, hasTouch: true, isMobile: true } };
@@ -61,8 +62,8 @@ async function abrirNavegador(nav, r) {
   // Archivos que no terminaron de bajar porque ya se pasó a otra página: 2152398850 en Firefox, «access control checks» en Safari. «juggler» es la pieza con que Playwright maneja Firefox.
   p.on('console', m => {
     if (m.type() !== 'error') return;
-    const { pagina, toque } = r, IGNORAR = /lichess\.org|chess\.com|Failed to load resource|downloadable font.*status=2152398850|due to access control checks|wasm streaming (compile )?failed|falling back to ArrayBuffer|TypeError: Load failed|chrome:\/\/juggler/i;
-    const nota = t => IGNORAR.test(t) || anotar(r, pagina, 'CONSOLA ' + t.split('\n')[0].slice(0, 200) + (toque ? ` (al tocar ${toque})` : ''));
+    const { pagina, toque, saliendo } = r, IGNORAR = /lichess\.org|chess\.com|Failed to load resource|downloadable font.*status=2152398850|due to access control checks|wasm streaming (compile )?failed|falling back to ArrayBuffer|TypeError: Load failed|chrome:\/\/juggler/i;
+    const nota = t => IGNORAR.test(t) || (saliendo && RED.test(t)) || anotar(r, pagina, 'CONSOLA ' + t.split('\n')[0].slice(0, 200) + (toque ? ` (al tocar ${toque})` : ''));
     if (!/JSHandle@/.test(m.text())) return nota(m.text());
     // Firefox no dice qué error es: hay que pedírselo a la página. Si ya no está, es un pedido cortado al pasar a otra.
     pendientes.push(Promise.all(m.args().map(a => a.evaluate(e => (e?.message !== undefined ? `${e.name}: ${e.message}` : String(e))))).then(L => nota(L.join(' ')), () => console.log(`   ${r.nombre} ${pagina}: un error al salir de la página, sin más datos`)));
@@ -104,7 +105,8 @@ async function revisar(p, r, momento = '') {
   return x;
 }
 const CARGA = /^(cargando|abriendo|analizando|descargando|buscando|preparando|loading|opening your|analy[sz]ing|downloading|searching|preparing|getting)\b.*(…|\.\.\.)$/i;
-async function sinCarga(p, r, ms = 45000) {
+// Maia tarda unos 5 segundos en Safari con la máquina libre y más de un minuto con 16 páginas cargándola a la vez.
+async function sinCarga(p, r, ms = 150000) {
   const hasta = Date.now() + ms;
   let quedan;
   do {
@@ -120,7 +122,7 @@ const TOPE = 12; // de un mismo tipo, por página
 // Un botón puede cambiar la pantalla entera y dejar sin tocar los que tenía al lado: cuando no queda ninguno, abre la página de nuevo
 // y sigue con los que faltan. Termina cuando recién abierta ya no hay nada sin tocar.
 async function tocarTodo(p, r, ruta) {
-  const hechos = new Set(), grupos = {}, desde = p.url().split('#')[0], fin = Date.now() + 240000;
+  const hechos = new Set(), grupos = {}, desde = p.url().split('#')[0], fin = Date.now() + 480000;
   let recienAbierta = true;
   for (let n = 0; ; n++) {
     if (n > 250 || Date.now() > fin) { anotar(r, ruta, `QUEDARON BOTONES SIN TOCAR después de ${n}`); break; }
@@ -192,7 +194,7 @@ async function tocarTodo(p, r, ruta) {
     }
     await p.waitForTimeout(70);
     if (p.url().split('#')[0].split('?')[0] !== desde.split('?')[0]) {
-      await sinCarga(p, { ...r, nombre: r.nombre }, 15000);
+      await sinCarga(p, r);
       await abrir(p, r, ruta);
       await p.waitForTimeout(600);
       continue;

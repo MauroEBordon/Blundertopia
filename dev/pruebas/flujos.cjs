@@ -161,6 +161,7 @@ const FLUJOS = {
   async resistir(p) {
     await p.goto(S + '/tools/defend/');
     await hasta(p, async () => Object.keys((await leer(p)).t).length > 2, 'no carga la posición');
+    await hasta(p, () => p.evaluate(() => window.__df().maiaState === 'ready'), 'Maia no carga', 150000);
     await listo(p);
     const antes = firma(await leer(p));
     const { u } = await jugarAlgo(p);
