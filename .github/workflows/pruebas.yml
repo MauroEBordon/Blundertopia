@@ -59,6 +59,7 @@ jobs:
         with:
           name: capturas-${{ matrix.navegador }}-${{ matrix.parte }}
           path: capturas
+          retention-days: 7
   # La única marca que exige main. Corre siempre: si se salteara, GitHub la contaría como aprobada.
   listo:
     name: Listo para publicar

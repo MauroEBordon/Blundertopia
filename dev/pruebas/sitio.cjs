@@ -26,6 +26,7 @@ const CORTADO = /due to access control checks/;
 const APARATOS = { compu: { viewport: { width: 1366, height: 820 } }, celular: { viewport: { width: 360, height: 740 }, hasTouch: true, isMobile: true } };
 const RECORRIDOS = ['nuevo', 'conpartidas'].flatMap(q => ['es', 'en'].flatMap(i => Object.keys(APARATOS).map(a => ({ quien: q, idioma: i, aparato: a, nombre: [q, i, a].join('-') })))).filter(r => (!SOLO || SOLO.split(',').includes(r.nombre)) && !(NAVEGADOR === 'firefox' && r.aparato === 'celular'));
 
+const pendientes = []; // errores de consola que se están leyendo
 const hallazgos = new Map(); // texto -> recorridos donde pasó
 const anotar = (r, pagina, que) => {
   const k = pagina + ' · ' + que;
@@ -48,7 +49,14 @@ async function abrirNavegador(nav, r) {
   r.pagina = '';
   p.on('pageerror', e => !CORTADO.test(e.message) && anotar(r, r.pagina, 'ERROR ' + String(e.message).split('\n')[0] + (r.toque ? ` (al tocar ${r.toque})` : '')));
   // Archivos que no terminaron de bajar porque ya se pasó a otra página: 2152398850 en Firefox, «access control checks» en Safari.
-  p.on('console', m => m.type() === 'error' && !/lichess\.org|chess\.com|Failed to load resource|downloadable font.*status=2152398850|due to access control checks|wasm streaming (compile )?failed|falling back to ArrayBuffer|TypeError: Load failed/i.test(m.text()) && anotar(r, r.pagina, 'CONSOLA ' + m.text().split('\n')[0].slice(0, 200) + (r.toque ? ` (al tocar ${r.toque})` : '')));
+  p.on('console', m => {
+    if (m.type() !== 'error') return;
+    const { pagina, toque } = r, IGNORAR = /lichess\.org|chess\.com|Failed to load resource|downloadable font.*status=2152398850|due to access control checks|wasm streaming (compile )?failed|falling back to ArrayBuffer|TypeError: Load failed/i;
+    const nota = t => IGNORAR.test(t) || anotar(r, pagina, 'CONSOLA ' + t.split('\n')[0].slice(0, 200) + (toque ? ` (al tocar ${toque})` : ''));
+    if (!/JSHandle@/.test(m.text())) return nota(m.text());
+    // Firefox no dice qué error es: hay que pedírselo a la página. Si ya no está, es un pedido cortado al pasar a otra.
+    pendientes.push(Promise.all(m.args().map(a => a.evaluate(e => (e?.message !== undefined ? `${e.name}: ${e.message}` : String(e))))).then(L => nota(L.join(' ')), () => console.log(`   ${r.nombre} ${pagina}: un error al salir de la página, sin más datos`)));
+  });
   p.on('response', x => x.status() >= 400 && x.url().startsWith(S) && anotar(r, r.pagina, `ARCHIVO ${x.status()} ${x.url().slice(S.length)}`));
   p.on('dialog', d => d.dismiss());
   // La guía se abre sola la primera vez y taparía todo: tiene su propia prueba en flujos.cjs.
@@ -72,6 +80,8 @@ async function revisar(p, r, momento = '') {
   let x = await p.evaluate(mirar).catch(() => null);
   // Entre secciones el contenido entra desde un costado: se vuelve a medir cuando termina.
   if (x?.ancho > 1) await p.waitForTimeout(700), (x = await p.evaluate(mirar).catch(() => null));
+  // Con la máquina ocupada, una página puede tardar en dibujarse: vacía es la que sigue vacía después de 10 segundos.
+  if (!momento) for (let i = 0; i < 20 && x && x.cuerpo < 20; i++) await p.waitForTimeout(500), (x = await p.evaluate(mirar).catch(() => null));
   if (!x) return null;
   // Lo que ya estaba mal antes de tocar no se repite por cada botón.
   if (!momento) r.ya = new Set();
@@ -194,6 +204,7 @@ conServidor(async url => {
         console.log(`${total - cola.length}/${total} ${t[0].nombre} ${Math.round((Date.now() - t0) / 1000)} s`);
       }
     }));
+    await Promise.all(pendientes);
     await nav.close();
     for (const h of enlaces) if (h.startsWith(S)) { const x = await fetch(h.split('#')[0]); if (!x.ok) anotar({ nombre: 'todos' }, h.slice(S.length), 'ENLACE MUERTO ' + x.status); }
     const L = [...hallazgos].sort(([a], [b]) => (a < b ? -1 : 1));
