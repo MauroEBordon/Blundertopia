@@ -248,7 +248,7 @@ conServidor(async url => {
     await Promise.all(Array.from({ length: +process.env.JUNTOS || 6 }, async () => {
       for (let t; (t = cola.shift()); ) {
         const t0 = Date.now();
-        await recorrer(nav, ...t).catch(e => anotar(t[0], t[0].pagina, 'SE CORTÓ ' + e.message.split('\n')[0]));
+        await recorrer(nav, ...t).catch(e => anotar(t[0], t[0].pagina, 'SE CORTÓ ' + e.message.replace(/\s*\n\s*/g, ' ').slice(0, 300)));
         tocados += t[0].tocados || 0;
         console.log(`${total - cola.length}/${total} ${t[0].nombre} ${Math.round((Date.now() - t0) / 1000)} s, ${t[0].tocados || 0} botones`);
       }
