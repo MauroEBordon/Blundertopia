@@ -24,10 +24,11 @@ function compartido(rel) {
 }
 // Qué puede correr y a dónde puede conectarse cada página. Los scripts escritos en la página van por su huella:
 // si un archivo importado o el nombre de un rival trae código escondido, el navegador no lo corre.
+// static.cloudflareinsights.com es el contador de visitas: Cloudflare agrega su script a cada página al servirla.
 function conPolitica(html) {
   const huellas = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)].filter(m => !/\bsrc=/.test(m[1]) && m[2].trim())
     .map(m => `'sha256-${crypto.createHash('sha256').update(m[2].replace(/\r\n?/g, '\n')).digest('base64')}'`);
-  const p = `default-src 'self'; script-src 'self' 'wasm-unsafe-eval' ${huellas.join(' ')}; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self' https://lichess.org https://api.chess.com; object-src 'none'; base-uri 'none'; form-action 'self'`;
+  const p = `default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://static.cloudflareinsights.com ${huellas.join(' ')}; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self' https://lichess.org https://api.chess.com; object-src 'none'; base-uri 'none'; form-action 'self'`;
   // Va antes que cualquier script. Las páginas sin <head> escrito lo llevan después de <html> o del doctype.
   const donde = [/<head\b[^>]*>/i, /<html\b[^>]*>/i, /^\s*<!doctype[^>]*>/i].find(r => r.test(html));
   if (!donde) throw Error('Página sin <head>, <html> ni doctype: no puede llevar la política de seguridad');
