@@ -22,12 +22,6 @@ window.journeyMenu = true;
     perfil: ['Perfil', 'M16 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM4 21c0-9 16-9 16 0'],
   };
   const DE = { warmup: 'jugar', clean20: 'jugar', defend: 'jugar', 'tilt-guard': 'jugar', review: 'partidas', openings: 'aperturas', blunder: 'entrenar', vision: 'entrenar', puzzles: 'entrenar', endgames: 'entrenar' };
-  const TABL = [
-    ['salvia', 'Salvia', '#d8d2bc', '#72907f'],
-    ['nogal', 'Nogal', '#d8c09a', '#93694a'],
-    ['torneo', 'Torneo', '#d3d2b4', '#64845a'],
-    ['ciruela', 'Ciruela', '#d6c6c8', '#876379'],
-  ];
   const aj = window.ChessJourney.ajustes;
   const LENGUAS = [['es', 'Español'], ['en', 'English']],
     OTRO = LENGUAS.find(x => x[0] !== window.ChessJourney.idioma);
@@ -85,11 +79,6 @@ window.journeyMenu = true;
  #aj>div{border-top:1px solid #39413a;padding:10px 0;display:grid;gap:2px}
  #aj>div+a{border-top:1px solid #39413a}
  #aj small{color:#aaaa9e;font-size:14px}
- .tabl button{display:flex;align-items:center;min-height:38px;padding:0 6px}
- .tabl button:hover,.tabl button[aria-pressed=true]{background:#1d221d}
- .tabl i{width:20px;height:20px}
- .tabl b{margin-left:12px;font-weight:500}
- .tabl button[aria-pressed=true] b:after{content:' ✓'}
  .son p{display:flex;margin:4px 0 0}
  .son p button{flex:1;min-height:38px;text-align:center;color:#aaaa9e;border-bottom:2px solid #4a544b}
  .son p button[aria-pressed=true]{color:#e6dfd0;border-color:#e6be72;font-weight:600}
@@ -233,12 +222,10 @@ window.journeyMenu = true;
   const son = () => window.ChessSound;
   function pintar() {
     const si = k => (aj.get(k) === false ? 'No' : 'Sí'),
-      s = son(),
-      actual = aj.get('tablero') || 'salvia';
+      s = son();
     panel.innerHTML = `<div class="lengua" role="group" aria-label="Idioma"><p class="${window.ChessJourney.idioma}"><i></i>${LENGUAS.map(([k, n]) => `<button lang="${k}" data-idioma="${k}" aria-pressed="${k === window.ChessJourney.idioma}">${n}</button>`).join('')}</p></div><button data-si="coord"><span>Coordenadas</span><b>${si('coord')}</b></button><button data-si="desliza"><span>Animación de piezas</span><b>${si('desliza')}</b></button>
- <div class="tabl"><small>Tablero</small>${TABL.map(([k, n, a, b]) => `<button data-tabl="${k}" aria-pressed="${k === actual}"><i style="background:${a}"></i><i style="background:${b}"></i><b>${n}</b></button>`).join('')}</div>
  ${s ? `<div class="son"><small>Sonido</small><input type="range" min="0" max="100" step="5" value="${s.muted ? 0 : Math.round(s.volume * 100)}" aria-label="Volumen"><p>${s.sets.map((k, i) => `<button data-son="${k}" aria-pressed="${k === s.set}">${s.setNames[i]}</button>`).join('')}</p></div>` : ''}
- ${host.dataset.sesion === 'no' ? '<a href="/profile/">Perfil</a>' : ''}<a href="/tools/tilt-guard/">Pausa mental</a><a href="/creditos/">Créditos y licencias</a>${window.ChessJourney.web ? '<a href="/privacy/">Privacidad</a><a href="/terms/">Términos de uso</a>' : ''}<button data-todas><span>Todas las herramientas</span><small>K</small></button><button data-reporta>Reportar</button>`;
+ ${host.dataset.sesion === 'no' ? '<a href="/profile/">Perfil</a>' : ''}<a href="/profile/#tablero">Tablero</a><a href="/tools/tilt-guard/">Pausa mental</a><a href="/creditos/">Créditos y licencias</a>${window.ChessJourney.web ? '<a href="/privacy/">Privacidad</a><a href="/terms/">Términos de uso</a>' : ''}<button data-todas><span>Todas las herramientas</span><small>K</small></button><button data-reporta>Reportar</button>`;
   }
   function abrir(si) {
     panel.hidden = !si;
@@ -260,7 +247,6 @@ window.journeyMenu = true;
     const d = b.dataset;
     if (d.idioma) return hablar(d.idioma);
     if (d.si) aj.set(d.si, aj.get(d.si) === false);
-    else if (d.tabl) aj.set('tablero', d.tabl);
     else if (d.son) {
       son().set = d.son;
       if (son().muted) son().muted = false;
@@ -268,7 +254,7 @@ window.journeyMenu = true;
     } else if ('todas' in d) return abrir(false), todas();
     else if ('reporta' in d) return $('#reporta').onclick();
     pintar();
-    panel.querySelector(d.si ? `[data-si=${d.si}]` : d.tabl ? `[data-tabl=${d.tabl}]` : `[data-son=${d.son}]`).focus();
+    panel.querySelector(d.si ? `[data-si=${d.si}]` : `[data-son=${d.son}]`).focus();
   };
   panel.onchange = e => {
     son().volume = e.target.value / 100;

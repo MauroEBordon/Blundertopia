@@ -82,6 +82,31 @@ const perfil = (() => {
     $('#momentos').innerHTML = `<div class="fila entre"><h2>Tus mejores momentos</h2><a class="lk" href="/secciones/#est-logros">Ver todos los logros</a></div><div class="tres">${M.map(m => `<a href="${partidaURL(m.g, m.k)}"><span class="n num">${m.v}</span><h3>${m.h}</h3><p class="mut">${m.p}</p></a>`).join('')}</div>`;
   }
 
+  // El tablero de toda la app. Los colores están en local/tokens.css y la elección se aplica al instante (local/shim.js).
+  const TABL = [
+    ['salvia', 'Salvia', '#d8d2bc', '#72907f'],
+    ['nogal', 'Nogal', '#d8c09a', '#93694a'],
+    ['torneo', 'Torneo', '#d3d2b4', '#64845a'],
+    ['ciruela', 'Ciruela', '#d6c6c8', '#876379'],
+  ];
+  function tablero() {
+    const aj = window.ChessJourney.ajustes,
+      caja = $('#tablero .tabl'),
+      dibujar = () => {
+        const actual = aj.get('tablero') || 'salvia';
+        caja.innerHTML = TABL.map(([k, n, a, b]) => `<button data-tabl="${k}" aria-pressed="${k === actual}"><i style="background:${a}"></i><i style="background:${b}"></i><b>${n}</b></button>`).join('');
+      };
+    caja.onclick = e => {
+      const k = e.target.closest('button')?.dataset.tabl;
+      if (!k) return;
+      aj.set('tablero', k);
+      dibujar();
+      caja.querySelector(`[data-tabl=${k}]`).focus();
+    };
+    dibujar();
+  }
+  tablero();
+
   async function pintar() {
     try {
       await abrir();

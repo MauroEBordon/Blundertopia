@@ -511,9 +511,9 @@ const FLUJOS = {
   // Ajustes, idioma, exportar e importar en otro navegador.
   async ajustes(p, r) {
     await p.goto(S + '/profile/');
-    await p.locator('#abre').click();
     await p.locator('[data-tabl=nogal]').click();
     await hasta(p, () => p.evaluate(() => document.documentElement.dataset.tabl === 'nogal'), 'no cambia el tablero');
+    await p.locator('#abre').click();
     await p.locator(`[data-idioma=${r.en ? 'es' : 'en'}]`).filter({ visible: true }).click();
     await hasta(p, () => p.evaluate(l => document.documentElement.lang === l && document.readyState === 'complete', r.en ? 'es' : 'en'), 'no cambia el idioma');
     await hasta(p, async () => (r.en ? /Copia de tus datos/ : /Copy of your data/).test(await texto(p)), 'el perfil no cambia de idioma');
