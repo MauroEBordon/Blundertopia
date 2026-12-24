@@ -9,7 +9,7 @@
      ChessSound.end(result)  'win' | 'loss' | 'draw' (anything else plays a neutral game-end sound)
    Volume, mute and set are one setting for the whole app (ChessJourney.ajustes, 'sonido'), changed in Ajustes
    (local/v2.js). A page without that menu gets a small speaker button; data-slot="#someId" puts it in an element.
-   app/sound.js is the original: after changing it, copy it to every folder in tools that has a sound.js (tools/blunder has it inline). */
+   Every page loads this one file. */
 (function () {
   'use strict';
   if (window.ChessSound) return;
@@ -152,7 +152,7 @@
     if (master) master.gain.value = cfg.vol;
   }
   function mount() {
-    if (btn || !document.body || document.querySelector('script[src*="/local/v2.js"]')) return;
+    if (btn || !document.body || window.journeyMenu) return;
     const css = document.createElement('style');
     css.textContent = '.cs-snd{position:fixed;right:12px;bottom:12px;z-index:9000;font:13px/1.3 system-ui,sans-serif}' +
       '.cs-snd.in{position:relative;right:auto;bottom:auto;display:inline-block}' +

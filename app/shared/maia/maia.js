@@ -33,7 +33,7 @@ window.Maia={
   load(onp){
     if(loading)return loading;
     loading=(async()=>{
-      const base=new URL('maia/',location.href).href;
+      const base=new URL('/shared/maia/',location.href).href;
       ort.env.wasm.wasmPaths=base;ort.env.wasm.numThreads=1;ort.env.wasm.proxy=false;
       let got0=0;const tot=36600000;
       const parts=[];for(const n of [1,2]){const t=await fetchProg(base+'maia2-rapid.'+n+'.b64.txt',(g)=>onp&&onp(Math.round((got0+g)*0.75),Math.round(tot*0.75)));got0+=t.length;parts.push(t);}

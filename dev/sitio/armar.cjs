@@ -1,8 +1,9 @@
 // Arma sitio/, la carpeta que se publica en internet. La corre solo `wrangler deploy` (ver wrangler.jsonc).
 //   node dev/sitio/armar.cjs
 // - app/ va en la raíz y app-en/ en /_en/. dev/sitio/trabajador.js elige la página según el idioma.
+// - Los js y css se achican (esbuild, que ya viene con wrangler) y los que van seguidos en una página se juntan en uno. app/ no cambia.
 // - Cada página carga antes que nada local/navegador.js, que guarda todo en el navegador en vez del servidor local, y local/nube.js, que lo sincroniza si hay cuenta.
-const fs = require('node:fs'), path = require('node:path'), crypto = require('node:crypto');
+const fs = require('node:fs'), path = require('node:path'), crypto = require('node:crypto'), esbuild = require('esbuild');
 const raiz = path.resolve(__dirname, '../..'), app = path.join(raiz, 'app'), ingles = path.join(raiz, 'app-en'), sitio = path.join(raiz, 'sitio');
 // En Cloudflare, si falla una prueba rápida no se publica: queda la versión anterior.
 if (process.env.WORKERS_CI) require('node:child_process').execFileSync(process.execPath, [path.join(raiz, 'dev/pruebas/todo.cjs'), 'rapido'], { stdio: 'inherit' });
@@ -10,9 +11,45 @@ fs.rmSync(sitio, { recursive: true, force: true });
 fs.cpSync(app, sitio, { recursive: true });
 fs.cpSync(ingles, path.join(sitio, '_en'), { recursive: true });
 const lista = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => (e.isDirectory() ? lista(path.join(d, e.name)) : [path.join(d, e.name)]));
-// Cambiarla hace que todos los navegadores vuelvan a bajar los js y css.
-const SERIE = 'b';
 const huella = f => crypto.createHash('sha1').update(fs.readFileSync(f)).digest('hex').slice(0, 10);
+
+// Sacar espacios, comentarios y nombres largos de adentro. Los nombres que comparten los scripts de una página quedan igual.
+const achicar = (t, loader = 'js') => esbuild.transformSync(t, { loader, minify: true, charset: 'utf8', legalComments: 'none' }).code.trim();
+const ajeno = f => /[\\/](shared[\\/](?!chess\.js$)|licencias[\\/])/.test(f) || /\.min\.js$/.test(f);
+for (const f of lista(sitio)) if (/\.(js|css)$/.test(f) && !ajeno(f)) fs.writeFileSync(f, achicar(fs.readFileSync(f, 'utf8'), path.extname(f).slice(1)));
+// Un css que trae a otros los lleva adentro: si no, el navegador recién los pide cuando termina de bajar el primero.
+for (const f of lista(sitio).filter(f => f.endsWith('.css')))
+  fs.writeFileSync(f, fs.readFileSync(f, 'utf8').replace(/@import\s*(?:url\()?["']?(\/[^"')?]+)[^;]*;/g, (_, u) => fs.readFileSync(path.join(sitio, u), 'utf8')));
+const version = d => '?v=' + huella(path.join(sitio, d));
+// Los que van seguidos en la página, en un solo archivo y en el mismo orden. Los que usan casi todas las páginas (COMUNES) van
+// por separado, para que la siguiente página ya los tenga guardados.
+const COMUNES = new Set(['shared/chess', 'local/shim', 'local/directory', 'local/v2', 'local/explain', 'local/dia', 'sound', 'board', 'local/ink', 'local/guia', 'local/wood', 'local/accuracy'].map(n => '/' + n + '.js'));
+const juntos = new Map();
+function juntar(html) {
+  const uno = (tag, ext, partes) => {
+    const id = partes.join('\n');
+    if (!juntos.has(id)) {
+      const d = `${partes.some(p => p.startsWith('/_en/')) ? '/_en' : ''}/juntos/${crypto.createHash('sha1').update(id).digest('hex').slice(0, 8)}.${ext}`, f = path.join(sitio, d);
+      fs.mkdirSync(path.dirname(f), { recursive: true });
+      const t = partes.map(p => fs.readFileSync(path.join(sitio, p), 'utf8'));
+      if (ext === 'js' && t.some(x => /^["']use strict/.test(x))) throw Error('«use strict» suelto: valdría para todos los que van juntos: ' + id);
+      fs.writeFileSync(f, ext === 'js' ? achicar(t.join('\n;')) : t.join('\n'));
+      juntos.set(id, d);
+    }
+    return tag(juntos.get(id) + version(juntos.get(id)));
+  };
+  const serie = (html, re, ext, tag) => html.replace(new RegExp(`(?:${re}\\s*){2,}`, 'g'), m => {
+    const grupos = [];
+    for (const [, d] of m.matchAll(new RegExp(re, 'g'))) {
+      const solo = COMUNES.has(d.replace(/^\/_en/, ''));
+      if (solo || !grupos.length || grupos.at(-1).solo) grupos.push({ solo, partes: [] });
+      grupos.at(-1).partes.push(d);
+    }
+    return grupos.map(g => (g.partes.length > 1 ? uno(tag, ext, g.partes) : tag(g.partes[0] + version(g.partes[0])))).join('');
+  });
+  html = serie(html, '<script src="([^"?]+)\\?v=[^"]*"></script>', 'js', d => `<script src="${d}"></script>`);
+  return serie(html, '<link rel="stylesheet" href="([^"?]+)\\?v=[^"]*">', 'css', d => `<link rel="stylesheet" href="${d}">`);
+}
 
 const COLOR = '#141815'; // el fondo de la app
 const buscadores = require('./buscadores.json');
@@ -37,23 +74,23 @@ function conPolitica(html) {
 }
 for (const f of lista(sitio).filter(f => f.endsWith('.html'))) {
   const en = f.startsWith(path.join(sitio, '_en') + path.sep), dir = path.posix.dirname(path.relative(en ? path.join(sitio, '_en') : sitio, f).split(path.sep).join('/'));
-  let html = fs.readFileSync(f, 'utf8').replace(/((?:<script\b[^>]*\bsrc|<link\b[^>]*\bhref)=["'])([^"'?:]+\.(?:js|css))(\?v=[^"']*)?(["'])/g, (_, a, url, v0 = '', z) => {
-    const v = v0 && v0 + SERIE;
+  let html = fs.readFileSync(f, 'utf8').replace(/((?:<script\b[^>]*\bsrc|<link\b[^>]*\bhref)=["'])([^"'?:]+\.(?:js|css))(?:\?v=[^"']*)?(["'])/g, (_, a, url, z) => {
     const rel = url.startsWith('/') ? url.slice(1) : path.posix.normalize(path.posix.join(dir, url));
     // En inglés, el archivo traducido va con su propia dirección: así no pasa por el trabajador.
-    if (en && fs.existsSync(path.join(ingles, rel))) return a + '/_en/' + rel + v + z;
-    if (fs.existsSync(path.join(app, rel))) return a + '/' + rel + v + z;
+    if (en && fs.existsSync(path.join(ingles, rel))) return a + '/_en/' + rel + version('/_en/' + rel) + z;
+    if (fs.existsSync(path.join(app, rel))) return a + '/' + rel + version('/' + rel) + z;
     const c = compartido(rel);
     if (!c) return _; // un ejemplo dentro de un comentario; dev/pruebas/syntax.test.cjs revisa que no falte nada
-    return a + c + v + z;
+    return a + c + version(c) + z;
   });
   if (en) html = html.replace(/href="(\/guias\/[^"]*\/)"/g, (_, d) => `href="${buscadores.find(p => p.es === d).en}"`);
   const antes = html, web = ['nube.js', 'navegador.js'].map(n => {
-    const t = en && fs.existsSync(path.join(ingles, 'local', n));
-    return `<script src="${t ? '/_en' : ''}/local/${n}?v=${huella(path.join(t ? ingles : app, 'local', n))}${SERIE}"></script>`;
+    const d = (en && fs.existsSync(path.join(ingles, 'local', n)) ? '/_en' : '') + '/local/' + n;
+    return `<script src="${d}${version(d)}"></script>`;
   }).join('');
   html = html.replace(/<script\b[^>]*\bsrc="[^"]*\/local\/shim\.js/, m => web + m);
   if (html === antes && /\/local\//.test(html) && !/classic\.html$/.test(f)) console.log('Sin base de datos: ' + path.relative(sitio, f));
+  html = juntar(html).replace(/(<script(?![^>]*\b(?:src|type)=)[^>]*>)([\s\S]*?)(<\/script>)/g, (_, a, t, z) => a + achicar(t) + z);
   // Para agregarla a la pantalla de inicio.
   html = html.replace(/<title>/i, m => `<link rel="manifest" href="${en ? '/_en' : ''}/manifest.webmanifest"><link rel="apple-touch-icon" href="/local/iconos/apple.png"><meta name="theme-color" content="${COLOR}">` + m);
   fs.writeFileSync(f, conPolitica(html));

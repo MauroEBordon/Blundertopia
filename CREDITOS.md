@@ -10,7 +10,7 @@ Revisado el 23/12/2026. Los textos completos están en `app/licencias/` y la app
 | Stockfish 19 lite y Stockfish.js 10 (Nathan Rugg y el equipo de Stockfish) | `app/shared/sf19/`, `app/shared/sf.js` | GPL-3.0 | Licencia, créditos y acceso a su código fuente |
 | Piezas de Colin M. L. Burnett | `app/local/pieces.css` y copias dentro de las herramientas | GPL-2.0 o posterior, según la lista de Lichess | Crédito y licencia |
 | Maia-2 (CSSLab), exportado por maia2-js | `app/shared/maia/` | MIT | Conservar el aviso |
-| onnxruntime-web 1.31.1 (Microsoft) | `app/shared/maia/`, `app/tools/warmup/maia3/` | MIT | Conservar el aviso |
+| onnxruntime-web 1.31.1 (Microsoft) | `app/shared/maia/` | MIT | Conservar el aviso |
 | maia3-js 0.2.0 (Cem Unuvar), exportación de Maia-3 | `app/tools/warmup/maia3/maia3_5m.onnx` | Código MIT, pesos AGPL-3.0 | Ver Maia-3 |
 | scalachess y scalalib (Thibault Duplessis), división por fases | `app/local/accuracy.js` | MIT | Conservar el aviso |
 | chess.js (Jeff Hlywa) | `app/shared/chess.js` y copias dentro de las herramientas | BSD-2-Clause | Conservar el aviso |

@@ -78,7 +78,7 @@ const esc=t=>String(t).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 
 // ---------- engine ----------
 const SF={w:null,q:[],cur:null,ok:false,fail:false,skill:-1,
- init(){try{this.w=new Worker("sf.js")}catch(e){this.fail=true;return}
+ init(){try{this.w=new Worker("/shared/sf.js")}catch(e){this.fail=true;return}
   this.w.onmessage=e=>this.on(String(e.data));this.w.onerror=()=>{this.fail=true;updButtons()};
   ["uci","setoption name Hash value 32","isready"].forEach(c=>this.w.postMessage(c))},
  on(l){if(l==="readyok"&&!this.ok){this.ok=true;updButtons();return}

@@ -3,7 +3,7 @@
 // últimos 8 tableros: con 528 jugadas de tus partidas, el historial mejora la predicción (log-verosimilitud 1,529 → 1,475).
 // La codificación sigue a CSSLab/maia3 (utils.py, dataset.py). AGPL-3.0, como Maia-3. Ver NOTICE.txt.
 (function () {
-  const BASE = '/tools/warmup/maia3/', BIG = BASE + 'maia3_23m.onnx';
+  const BASE = '/tools/warmup/maia3/', ORT = '/shared/maia/', BIG = BASE + 'maia3_23m.onnx';
   const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
   let sess = null, loading = null, size = '5M';
   const PC = { p: 0, n: 1, b: 2, r: 3, q: 4, k: 5 };
@@ -50,9 +50,9 @@
     return { selfElo: Math.round(a[1] + (b[1] - a[1]) * t), temperature: Math.round((a[2] + (b[2] - a[2]) * t) * 1000) / 1000 };
   }
   async function open(bytes) {
-    if (!window.ort) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = BASE + 'ort.wasm.min.js'; s.onload = ok; s.onerror = no; document.head.append(s); });
+    if (!window.ort) await new Promise((ok, no) => { const s = document.createElement('script'); s.src = ORT + 'ort.wasm.min.js'; s.onload = ok; s.onerror = no; document.head.append(s); });
     // proxy: el modelo piensa en otro hilo y el tablero no se traba.
-    Object.assign(ort.env.wasm, { wasmPaths: new URL(BASE, location.href).href, numThreads: 1, proxy: true });
+    Object.assign(ort.env.wasm, { wasmPaths: new URL(ORT, location.href).href, numThreads: 1, proxy: true });
     return ort.InferenceSession.create(bytes, { executionProviders: ['wasm'], graphOptimizationLevel: 'all' });
   }
   async function run(session, fens, legal, selfElo, oppoElo, temperature) {

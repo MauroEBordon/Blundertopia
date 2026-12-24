@@ -1,4 +1,5 @@
 // La barra de arriba, igual en todas las páginas: las secciones, Ajustes y la lista de herramientas (tecla K).
+window.journeyMenu = true;
 (() => {
   const icon = d => `<svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linejoin="round" stroke-linecap="round"><path d="${d}"/></svg>`;
   const NAV = [

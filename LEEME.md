@@ -45,6 +45,7 @@ y abrir http://localhost:8787. Hace falta Node 22 o más nuevo.
 A mano, `npx wrangler deploy` arma `sitio/` y lo sube a Cloudflare Workers (`wrangler.jsonc`). El plan gratis alcanza.
 
 - `dev/sitio/armar.cjs` junta `app/` y `app-en/` y agrega `app/local/navegador.js` a cada página. Ese archivo contesta en el navegador lo que en la versión local contesta `dev/servidor/`.
+  También achica los js y css y junta en `sitio/juntos/` los que van seguidos en una página, para que cargue más rápido. `app/` se edita como siempre: cada archivo por separado y con sus comentarios.
 - `dev/sitio/trabajador.js` corre en Cloudflare: elige el idioma de cada página y pasa lo de `/account/` a `dev/sitio/cuentas.js`.
 
 ## Instalarla en el celular

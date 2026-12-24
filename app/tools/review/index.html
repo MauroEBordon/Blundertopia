@@ -225,9 +225,9 @@ body.inflow header h1{font-size:clamp(26px,3.4vw,36px)}
 <script src="chess.js?v=25316928fc"></script>
 <script src="/local/explain.js?v=34e4c09439"></script><script src="sugerencia.js?v=7115c09bd3"></script><script src="practice.js?v=47c4057793"></script>
 <link rel="stylesheet" href="practice.css?v=af663b7e1a">
-<script src="sound.js?v=af6d4d7a80" data-tool="review-coach"></script>
+<script src="/sound.js?v=8a898752bf" data-tool="review-coach"></script>
 <script src="/local/aperturas.js?v=da5ccbe8a3"></script><script src="/local/medidas.js?v=f992d1b3dc"></script><script src="/secciones/formato.js?v=6f7104b4d0"></script><script src="archivo.js?v=55ade780db"></script><script src="vista.js?v=cc121b0039"></script>
-<script src="board.js?v=95c0ce45d5"></script>
+<script src="/board.js?v=95c0ce45d5"></script>
 <script src="/local/motor.js?v=7836913acb"></script>
 <script src="/local/accuracy.js?v=5b8e817d75"></script>
 <style id="cj-theme">
@@ -262,7 +262,7 @@ input[type=checkbox],input[type=radio],input[type=range],progress{accent-color:v
 .cb-hover{box-shadow:inset 0 0 0 3px #6eb4a4cc!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition-duration:0s!important;animation-duration:0s!important}}
 </style>
-<link rel="stylesheet" href="/local/v2.css?v=1a8f903faf"><link rel="stylesheet" href="vista.css?v=1412286b4b"><script defer src="/local/ink.js?v=a32ca9f3f0"></script><script defer src="/local/directory.js?v=45c62821d5"></script><script defer src="/local/guia.js?v=946e570f1d"></script><script defer src="/local/v2.js?v=6b0bf47b22"></script></head>
+<link rel="stylesheet" href="/local/v2.css?v=1a8f903faf"><link rel="stylesheet" href="vista.css?v=1412286b4b"><script defer src="/local/ink.js?v=a32ca9f3f0"></script><script defer src="/local/directory.js?v=45c62821d5"></script><script defer src="/local/guia.js?v=946e570f1d"></script><script defer src="/local/v2.js?v=4a8ff37f1a"></script></head>
 <!--cj-restyled-->
 <body data-studio="review">
 <header class="band"><div class="in">
@@ -603,7 +603,7 @@ function createEngine() { return {
   old: false,
   init() {
     if (this.w || this.fail) return;
-    try { this.w = new Worker(this.old ? 'sf.js' : '/shared/sf19/stockfish-19-lite-single.js'); } catch (e) { this.fail = true; return; }
+    try { this.w = new Worker(this.old ? '/shared/sf.js' : '/shared/sf19/stockfish-19-lite-single.js'); } catch (e) { this.fail = true; return; }
     this.w.onmessage = e => this.on(String(e.data));
     this.w.onerror = () => { if (!this.ready && !this.old) { this.w.terminate(); this.w = null; this.old = true; this.init(); return; } this.fail = true; this.waiters.forEach(f => f(false)); this.onFailure?.(); };
     ['uci', 'setoption name Hash value 32', 'isready'].forEach(c => this.w.postMessage(c));
