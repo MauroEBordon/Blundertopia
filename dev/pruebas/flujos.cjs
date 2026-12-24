@@ -540,7 +540,12 @@ const FLUJOS = {
     await p.evaluate(() => localStorage.setItem('cj-dentro', 1)); // sin la portada
     for (const [pais, n] of [['AR', 1], ['UY', 0]]) {
       // Lo que haría dev/sitio/trabajador.js: wrangler no deja elegir el país.
-      await p.addInitScript(x => new MutationObserver((_, o) => document.documentElement && (o.disconnect(), x === 'AR' ? (document.documentElement.dataset.pais = x) : delete document.documentElement.dataset.pais)).observe(document, { childList: true }), pais);
+      await p.unroute('**/*');
+      await p.route('**/*', async x => {
+        if (x.request().resourceType() !== 'document') return x.fallback();
+        const r = await x.fetch();
+        return x.fulfill({ response: r, body: (await r.text()).replace(/ data-pais="\w+"/, '').replace('<html', `<html data-pais="${pais}"`) });
+      });
       for (const u of ['/', '/#portada', '/profile/', '/secciones/#jugar', '/tools/review/', '/tools/warmup/']) {
         await p.goto('about:blank');
         await p.goto(S + u);

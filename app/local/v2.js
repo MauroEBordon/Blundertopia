@@ -262,7 +262,8 @@ window.journeyMenu = true;
     if (!son()) {
       const s = document.createElement('script');
       s.src = '/sound.js';
-      s.onload = () => !panel.hidden && pintar();
+      // Volver a dibujar mientras se está apretando un botón haría perder ese clic.
+      s.onload = () => panel.hidden || (panel.matches(':active') ? setTimeout(s.onload, 50) : pintar());
       document.head.append(s);
     }
   }
