@@ -432,6 +432,27 @@ const FLUJOS = {
     }
     await p.locator('#bShow').click();
     await p.waitForSelector('#reveal:not([hidden])');
+    // Y al revés: lo de Corregir jugadas cuenta en Inicio, una sola vez, y lo que vino de Inicio no vuelve.
+    await hasta(p, () => p.evaluate(async () => (await (await fetch('/api/db/blunder')).json())['progress/main'].d.log.some(l => l.why === 'shown')), 'Corregir jugadas no guarda el intento');
+    const [id, t] = await p.evaluate(async () => {
+      const x = (await (await fetch('/api/db/blunder')).json())['progress/main'], t = Date.now() - 1000, id = x.d.log.find(l => l.why === 'shown').id;
+      x.d.log.push({ id, t, ok: 1, why: 'ok', m: 'find' }, { id, t: t + 1, ok: 1, why: 'ok', m: 'safe' }, { id, t: t + 2, ok: 0, why: 'skipped', m: 'find' });
+      await fetch('/api/db/blunder?p=progress/main', { method: 'PUT', body: JSON.stringify({ d: { ...x.d, updated: Date.now() }, t: Date.now() }) });
+      return [id, t];
+    });
+    const enInicio = () => p.evaluate(async id => {
+      const lee = async ns => (await (await fetch('/api/db/' + ns)).json())['progress/main']?.d, d = await lee('coachv2');
+      const fen = (await journeyHistory.analyses()).flatMap(g => journeyHistory.positions(g, Chess)).find(x => x.id === id).fen;
+      return { corregidas: d.corregidas || [], hechas: d.hechas.length, resuelta: d.solved[fen] || 0, intentos: d.attempts.filter(a => a.key === fen).length, repaso: !!d.cards[fen] };
+    }, id);
+    for (let i = 0; i < 2; i++) {
+      await p.goto(S + (i ? '/?otra' : '/'));
+      await p.waitForSelector('#solution:visible');
+      await hasta(p, async () => (await enInicio()).corregidas.length === 2, 'Inicio no cuenta lo resuelto en Corregir jugadas');
+      const x = await enInicio();
+      assert.ok(x.corregidas.includes(t));
+      assert.deepEqual({ ...x, corregidas: 0 }, { corregidas: 0, hechas: 1, resuelta: 1, intentos: 1, repaso: true }, 'Inicio cuenta mal lo de Corregir jugadas');
+    }
     await p.goto(S + '/secciones/#est-resumen');
     await hasta(p, async () => /(rating)/i.test(await texto(p)), 'no hay resumen');
   },

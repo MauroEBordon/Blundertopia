@@ -6,6 +6,7 @@
 //   ['_sinc', ns, p]     {rev, base}  la última versión que coincidió con la cuenta
 //   ['_sucio', ns, p]    1  falta subirlo
 //   ['_uso', disp/día]   el uso de tus otros dispositivos (el de este está en «uso»)
+//   ['_partidas', sitio/usuario/mes]  {id: partida}  las de cuentas que ya no están conectadas, para tus otros dispositivos
 window.journeyNube = (() => {
   const igual = (a, b) => a === b || JSON.stringify(a) === JSON.stringify(b);
   const objeto = x => x !== null && typeof x === 'object' && !Array.isArray(x);
@@ -97,9 +98,10 @@ window.journeyNube = (() => {
     LOTE = 1.5e6;
   const HORA = 'cj-nube-at';
   // Las partidas bajadas no se suben: cada dispositivo las vuelve a pedir a Lichess y Chess.com.
+  // Las de una cuenta que ya no está conectada no las pide nadie: esas viajan juntas por mes (partidas).
   // Pesan mucho y no se editan: se guardan sin copia de la última versión en común.
-  const SIN_BASE = new Set(['analysis', 'archivo']);
-  const propia = ns => ns !== 'inbox' && (ns === '_uso' || ns[0] !== '_');
+  const SIN_BASE = new Set(['analysis', 'archivo', '_partidas']);
+  const propia = ns => ns !== 'inbox' && (ns === '_uso' || ns === '_partidas' || ns[0] !== '_');
 
   function montar({ base, pedir, cierre, real }) {
     const vistos = new Map(); // lo que leyó esta página: clave -> {rev, d}
@@ -183,12 +185,45 @@ window.journeyNube = (() => {
         };
       }
       const cc = s.get(['_cuenta', '']);
-      cc.onsuccess = () => cc.result && s.put({ ...cc.result, desde }, ['_cuenta', '']);
+      cc.onsuccess = () => cc.result && s.put({ ...cc.result, desde, ...(llegaron.has('_partidas') && { partidas: '' }) }, ['_cuenta', '']);
       await fin;
       // Partidas de la cuenta que llegó: que se pidan sin esperar los 15 minutos.
       if (llegaron.has('cuentas')) localStorage.removeItem('cj-sync-at');
       if (lleno && !mas) throw Object.assign(Error('cuenta llena'), { status: 507 });
       return { sigue: mas || resto || docs.some(x => enviado.has(clave(x.ns, x.p))), llegaron };
+    }
+
+    // Arma los paquetes con las partidas de cuentas que no están conectadas y suma acá las que llegaron en ellos.
+    // Nunca saca partidas de «inbox». Devuelve si hay algo nuevo para subir y si llegó alguna.
+    async function partidas() {
+      const s = await tienda('readwrite'), fin = cierre(s.transaction), out = { subir: false, llego: false };
+      const leer = ns => Promise.all([pedir(s.getAllKeys(rango(ns))), pedir(s.getAll(rango(ns)))]).then(([k, v]) => k.map((x, i) => [x[1], v[i]]));
+      const [c, cantidad, doc] = await Promise.all([pedir(s.get(['_cuenta', ''])), pedir(s.count(rango('inbox'))), pedir(s.get(['cuentas', 'cuentas/main']))]);
+      const d = alDia('cuentas', doc?.d) || {}, conectadas = new Set((d.lista || []).map(x => x.sitio + '/' + x.usuario.toLowerCase())),
+        borradas = new Set(Object.keys(d.borradas || {}).filter(x => !conectadas.has(x)));
+      const firma = n => JSON.stringify([[...conectadas].sort(), [...borradas].sort(), n]);
+      if (!c || c.partidas === firma(cantidad)) return out; // nada cambió desde la última vez
+      const [bajadas, guardados] = await Promise.all([leer('inbox'), leer('_partidas')]);
+      const hay = new Set(bajadas.map(x => x[0])), paquetes = new Map(guardados.map(([p, x]) => [p, x.d])), tocados = new Set();
+      const cuentaDe = p => p.split('/', 2).join('/');
+      for (const [ruta, { d: g }] of bajadas) {
+        const usuario = (g?.pgn?.match(g.me === 'w' ? /\[White "([^"]*)"\]/ : /\[Black "([^"]*)"\]/) || [])[1]?.toLowerCase();
+        if (!usuario || !g.id || ruta !== 'games/' + g.id || !['Lichess', 'Chess.com'].includes(g.source) || !Number.isFinite(g.t)) continue;
+        const de = g.source + '/' + usuario, p = de + '/' + new Date(g.t).toISOString().slice(0, 7);
+        if (conectadas.has(de) || borradas.has(de) || paquetes.get(p)?.[g.id]) continue;
+        paquetes.set(p, { ...paquetes.get(p), [g.id]: g });
+        tocados.add(p);
+      }
+      const ya = Date.now();
+      let n = cantidad;
+      for (const [p, juegos] of paquetes) {
+        if (borradas.has(cuentaDe(p))) { s.delete(['_partidas', p]); s.put(1, ['_sucio', '_partidas', p]); out.subir = true; continue; }
+        if (tocados.has(p)) { s.put({ d: juegos, t: ya }, ['_partidas', p]); s.put(1, ['_sucio', '_partidas', p]); out.subir = true; }
+        for (const g of Object.values(juegos)) if (!hay.has('games/' + g.id)) { s.put({ d: g, t: ya }, ['inbox', 'games/' + g.id]); n++; out.llego = true; }
+      }
+      s.put({ ...c, partidas: firma(n) }, ['_cuenta', '']);
+      await fin;
+      return out;
     }
 
     async function correr() {
@@ -198,7 +233,10 @@ window.journeyNube = (() => {
         if (!c || c.caida) return { cuenta: false, llegaron: todas };
         const r = await vuelta(c);
         r.llegaron.forEach(x => todas.add(x));
-        if (!r.sigue) break;
+        if (r.sigue) continue;
+        const x = await partidas();
+        if (x.llego) todas.add('inbox');
+        if (!x.subir) break;
       }
       localStorage.setItem(HORA, Date.now());
       return { cuenta: true, llegaron: todas };

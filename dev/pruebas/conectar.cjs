@@ -106,6 +106,7 @@ const pgn = (yo, i, sitio) => {
     await p.click('[data-borra]'); assert.equal(await dato('inbox'), habia);
     await p.click('[data-borra]'); await p.waitForFunction(() => /se eliminaron/.test(document.querySelector('#cuentas [role=status]').textContent));
     assert.equal(await dato('inbox'), habia - 3);
+    assert.deepEqual(Object.keys((await cuentas()).borradas), ['Chess.com/ana_dos']);
     assert.deepEqual((await cuentas()).lista.map(x => x.usuario), ['Ana_tres']);
     await c.close();
     console.log('OK: ' + nombre);

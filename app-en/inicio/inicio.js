@@ -7,9 +7,10 @@ const id=x=>document.getElementById(x),q=x=>document.querySelector(x)
 const posiciones=await fetch('/inicio/posiciones.json').then(r=>r.json())
 // Tus errores salen de las partidas que analizaste. Con PROPIAS o más se usan solo esos; antes, los puzzles completan.
 const PROPIAS=15
-const propias=[[],[],[]]
+const propias=[[],[],[]],fenDe=new Map() // fenDe: id de la posición -> fen
 try{
  for(const g of await journeyHistory.analyses())for(const p of journeyHistory.positions(g,Chess)){
+  fenDe.set(p.id,p.fen)
   propias[p.ph==='opening'?0:p.ph==='endgame'?2:1].push([p.fen,p.good.map(x=>x[0]),p.pl,p.d,p.mv,p.lm,p.plu.slice(2,4),p.op||'',p.side==='white'?0:1,0,p.j==='b'])
  }
 }catch(e){console.warn('Couldn\'t read your mistakes',e)}
@@ -148,6 +149,8 @@ try{
  if(saved)state=JSON.parse(saved)
 }catch{warn()}
 if(stored.exists)state=stored.data()
+// Dos dispositivos pueden haber sumado el mismo intento de Corregir jugadas antes de juntarse.
+state.attempts=[...new Map(state.attempts.map((a,i)=>[a.t?a.key+a.t:i,a])).values()]
 function warn(){id('storageWarning').hidden=false}
 function save(){
  const snapshot=structuredClone(state)
@@ -176,13 +179,42 @@ function anotarHecha(key,ok){
  state.hechas=[...state.hechas||[],{t:Date.now(),key,ok}].slice(-500)
  save()
 }
-function recordAttempt(item,ok){
- const key=item[0],previous=state.cards[key],day=today()
+function sumarIntento(key,ok,t){
+ const previous=state.cards[key],day=journeyDay.number(t)
  if(previous&&previous.due>day)return
  state.cards[key]=schedule(previous,ok,day)
- state.attempts.push({day,t:Date.now(),key,phase:bank.get(key).p,ok,tag:0,gap:previous?day-previous.day:0})
+ state.attempts.push({day,t,key,phase:bank.get(key).p,ok,tag:0,gap:previous?day-previous.day:0})
  state.attempts=recent(state.attempts)
+}
+function recordAttempt(item,ok){
+ sumarIntento(item[0],ok,Date.now())
  save()
+}
+// Suma lo que resolviste en Corregir jugadas en los últimos 30 días: veces resuelta, repasos e intentos. Es el camino inverso de anotarHecha.
+// Solo “Mejor jugada”, que es el mismo ejercicio. Las horas ya sumadas quedan en state.corregidas.
+async function deCorregir(){
+ try{
+  const guardado=(await fetch('/api/db/blunder',{cache:'no-store'}).then(r=>r.json()))['progress/main']?.d
+  const local=JSON.parse(localStorage.getItem('blunder-replay')||'null') // lo último puede no haber llegado a la base
+  const vale=t=>journeyDay.number(t)>today()-30,ya=new Set(state.corregidas||[])
+  const log=[...new Map([...guardado?.log||[],...local?.log||[]].map(l=>[l.t,l])).values()]
+   .filter(l=>(l.m||'find')==='find'&&l.why!=='inicio'&&l.why!=='skipped'&&vale(l.t)&&!ya.has(l.t)).sort((a,b)=>a.t-b.t)
+  if(!log.length)return
+  // Las que no salen de tus análisis están en el archivo de posiciones de esa página.
+  if(log.some(l=>!fenDe.has(l.id)))for(const p of await fetch('/tools/blunder/positions.json').then(r=>r.json()))fenDe.set(p.id,p.fen)
+  const lugar=fen=>fen.split(' ').slice(0,4).join(' '),claves=new Map([...bank.keys()].map(k=>[lugar(k),k]))
+  for(const l of log){
+   const fen=fenDe.get(l.id)
+   if(!fen)continue // el análisis todavía no llegó de tu otro dispositivo
+   ya.add(l.t)
+   const key=claves.get(lugar(fen))
+   if(!key)continue
+   sumarIntento(key,!!l.ok,l.t)
+   if(l.why==='ok')state.solved[key]=(state.solved[key]||0)+1
+  }
+  state.corregidas=[...ya].filter(vale)
+  save()
+ }catch(e){console.warn('Couldn\'t read what you solved in Fix your moves',e)}
 }
 function dueKeys(day){
  return Object.keys(state.cards).filter(k=>bank.has(k)&&state.cards[k].due<=day)
@@ -632,6 +664,7 @@ function route(){
 window.addEventListener('hashchange',route)
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
 window.addEventListener('storage',e=>{if(e.key===storeKey)location.reload()})
+await deCorregir()
 route()
 // Partidas nuevas de Lichess y Chess.com, o algo de tus otros dispositivos, sin frenar la página.
 const releer=()=>{if(!id('home').hidden)inicioPanel.releer().then(refreshHome).catch(e=>console.error(e))}

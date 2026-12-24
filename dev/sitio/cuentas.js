@@ -140,7 +140,7 @@ export class Cuenta extends DurableObject {
 }
 
 const entero = x => Number.isSafeInteger(x) && x >= 0;
-const bien = c => c && /^(_uso|[a-z0-9][a-z0-9_-]{0,59})$/.test(c.ns) && typeof c.p === 'string' && c.p.length > 0 && c.p.length <= 300 && entero(c.rev) && Number.isFinite(c.t) && (c.z === null || typeof c.z === 'string');
+const bien = c => c && /^(_uso|_partidas|[a-z0-9][a-z0-9_-]{0,59})$/.test(c.ns) && typeof c.p === 'string' && c.p.length > 0 && c.p.length <= 300 && entero(c.rev) && Number.isFinite(c.t) && (c.z === null || typeof c.z === 'string');
 
 export async function cuentas(req, env, url) {
   const ruta = url.pathname.slice('/account/'.length);

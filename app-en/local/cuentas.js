@@ -5,7 +5,8 @@ window.journeyCuentas = (() => {
   const DIA = 86400000,
     ESPERA = 30 * DIA; // entre un cambio de cuenta y el siguiente
   const todas = async ns => (await fetch('/api/db/' + ns, { cache: 'no-store' })).json();
-  // {lista, antes, cambios}: las conectadas, la última que hubo en cada sitio y cuándo se cambió por otra.
+  // {lista, antes, cambios, borradas}: las conectadas, la última que hubo en cada sitio, cuándo se cambió por otra
+  // y las que quitaste con sus partidas: nube.js no las lleva a tus otros dispositivos.
   const doc = async () => (await todas('cuentas'))['cuentas/main']?.d || {};
   const leer = async () => S.cuentas(await doc());
   const pedir = async url => {
@@ -46,11 +47,15 @@ window.journeyCuentas = (() => {
       c = { sitio, usuario },
       lista = S.cuentas(d);
     if (lista.some(x => x.sitio === sitio) || (await espera(c))) throw Error('ocupada');
-    await guardar({ lista: [...lista, c], antes: { ...d.antes, [sitio]: usuario }, cambios: otra(d, c) ? { ...d.cambios, [sitio]: Date.now() } : d.cambios || {} });
+    await guardar({ lista: [...lista, c], antes: { ...d.antes, [sitio]: usuario }, cambios: otra(d, c) ? { ...d.cambios, [sitio]: Date.now() } : d.cambios || {}, borradas: marcar(d, c, false) });
   }
-  async function desconectar(c) {
+  function marcar(d, c, si) {
+    const { [clave(c)]: _, ...b } = d.borradas || {};
+    return si ? { ...b, [clave(c)]: Date.now() } : b;
+  }
+  async function desconectar(c, borrar) {
     const d = await doc();
-    await guardar({ lista: S.cuentas(d).filter(x => !S.misma(x, c)), antes: { ...d.antes, [c.sitio]: c.usuario }, cambios: d.cambios || {} });
+    await guardar({ lista: S.cuentas(d).filter(x => !S.misma(x, c)), antes: { ...d.antes, [c.sitio]: c.usuario }, cambios: d.cambios || {}, borradas: marcar(d, c, borrar) });
   }
   // Las que bajaron de esa cuenta: [[ruta, partida]].
   const bajadas = async c => Object.entries(await todas('inbox')).filter(([, x]) => x.d?.pgn && S.misma(S.cuentaDe(x.d), c)).map(([p, x]) => [p, x.d]);
@@ -103,7 +108,7 @@ window.journeyCuentas = (() => {
         else {
           decir(d.borra ? 'Deleting…' : 'Disconnecting…');
           const suyas = d.borra ? await bajadas(c) : [];
-          await desconectar(c);
+          await desconectar(c, !!d.borra);
           for (const [p] of suyas) for (const ns of ['inbox', 'analysis']) await fetch(`/api/db/${ns}?p=${encodeURIComponent(p)}`, { method: 'DELETE' });
           abierta = '';
           nota = d.borra ? `${c.usuario} was disconnected and its games were deleted.` : `${c.usuario} was disconnected. Its games were kept.`;

@@ -93,6 +93,33 @@ w.stdout.on('data', x => (registro += x)); w.stderr.on('data', x => (registro +=
   assert.deepEqual([await uso(pc), await uso(cel)], [2, 2]);
   console.log('OK: el uso de los dos dispositivos');
 
+  // Las partidas de una cuenta de juego que ya no está conectada llegan al otro dispositivo; las de la conectada no viajan.
+  const juego = (id, yo, mes = '11') => ({ id, t: Date.parse(`2026-${mes}-05T12:00:00Z`), me: 'w', source: 'Lichess', opp: 'rival', res: 'win', pgn: `[White "${yo}"]\n[Black "rival"]\n\n1. e4 e5 1-0` });
+  const baja = (p, ...l) => p.evaluate(async l => { for (const d of l) await fetch('/api/db/inbox?p=games/' + d.id, { method: 'PUT', body: JSON.stringify({ d, t: Date.now() }) }); }, l);
+  const ids = p => p.evaluate(() => fetch('/api/db/inbox').then(r => r.json()).then(x => Object.keys(x).map(k => k.slice(6)).sort().join()));
+  await baja(pc, juego('viejaaa1', 'Vieja'), juego('viejaaa2', 'Vieja', '10'), juego('unoooo01', 'uno'));
+  await baja(cel, juego('viejaaa3', 'vieja'));
+  await sinc(pc); await sinc(cel); await sinc(pc);
+  assert.equal(await ids(pc), 'unoooo01,viejaaa1,viejaaa2,viejaaa3');
+  assert.equal(await ids(cel), 'viejaaa1,viejaaa2,viejaaa3');
+  // Reemplazarla después de sincronizar también las lleva.
+  const quitar = (p, borra) => p.evaluate(async borra => {
+    const x = (await (await fetch('/api/db/cuentas')).json())['cuentas/main'].d, c = x.lista.find(c => c.usuario === 'uno');
+    const d = { ...x, lista: x.lista.filter(y => y !== c), borradas: borra ? { 'Lichess/uno': 1 } : {} };
+    await fetch('/api/db/cuentas?p=cuentas/main', { method: 'PUT', body: JSON.stringify({ d, t: Date.now() }) });
+    if (borra) await fetch('/api/db/inbox?p=games/unoooo01', { method: 'DELETE' });
+  }, borra);
+  await quitar(pc); await sinc(pc); await sinc(cel);
+  assert.equal(await ids(cel), 'unoooo01,viejaaa1,viejaaa2,viejaaa3');
+  // Si la quitaste con sus partidas, no vuelven desde el otro dispositivo, y el otro no pierde nada.
+  await pc.evaluate(() => fetch('/api/db/cuentas').then(r => r.json()).then(x => { const d = x['cuentas/main'].d; return fetch('/api/db/cuentas?p=cuentas/main', { method: 'PUT', body: JSON.stringify({ d: { ...d, lista: [...d.lista, { sitio: 'Lichess', usuario: 'uno' }] }, t: Date.now() }) }); }).then(() => 0));
+  await sinc(pc); await sinc(cel);
+  await quitar(pc, true); await sinc(pc); await sinc(cel); await sinc(pc);
+  assert.equal(await ids(pc), 'viejaaa1,viejaaa2,viejaaa3');
+  assert.equal(await ids(cel), 'unoooo01,viejaaa1,viejaaa2,viejaaa3');
+  assert.equal(await pc.evaluate(() => fetch('/api/export').then(r => r.json()).then(x => Object.keys(x.db).filter(k => k[0] === '_').length)), 0);
+  console.log('OK: las partidas de una cuenta reemplazada');
+
   // Se sincroniza solo al volver a abrir.
   const z = await get(cel, 'puzzles');
   await put(cel, 'puzzles', { ...z, log: [...z.log, ['g', 1, 1.78e12 + 30]] }); await sinc(cel);
