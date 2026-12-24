@@ -45,7 +45,7 @@ function jugarCel() {
  ${U.length ? `<section><h2>Against Maia</h2>${barraWDL(M, 'All your games against Maia')}<div class="lst">${U.map(g => filaP(g, 1)).join('')}</div></section>` : ''}
  <a class="lk" href="/tools/tilt-guard/">Mental check before playing</a>
  <dialog id="dnivel" aria-labelledby="dnt"><form method="dialog"><h2 id="dnt">Maia level</h2>
-  <label class="op"><input type="radio" name="niv" value="auto"><span><b>Automatic</b><small>Goes up when you win and down when you lose.</small></span></label>
+  <label class="op"><input type="radio" name="niv" value="auto"><span><b>Automatic</b><small>Starts from your connected account's rating. Goes up when you win and down when you lose.</small></span></label>
   <label class="op"><input type="radio" name="niv" value="fijo"><span><b>Choose level</b><small>From 600 to 2230.</small></span><input type="number" id="nfijo" min="600" max="2230" step="10" inputmode="numeric" aria-label="Level"></label>
   <button class="bt">Done</button></form></dialog></div>`;
   verNivel();

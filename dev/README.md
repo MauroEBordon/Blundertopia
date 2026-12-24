@@ -63,7 +63,7 @@ versiones (ver `.gitignore`).
 - `sync.js`: baja las partidas nuevas de Lichess y Chess.com (colección `inbox`) al abrir Inicio o Partidas.
 - `history.js`: junta en una sola lista las partidas de Maia, las bajadas y las analizadas.
 - `hoy.js`: «Ideas para hoy, si querés» del Inicio.
-- `nivel.js`: nivel automático de Maia según tus resultados. No es un rating de Lichess.
+- `nivel.js`: nivel automático de Maia. Empieza según tu rating de Lichess o Chess.com, si hay 10 partidas o más de un ritmo; si no, en 1360. Después sigue tus resultados. No es un rating de Lichess.
 - `explain.js` y `tutor.js`: explicación de cada error. `accuracy.js`: precisión con la fórmula de Lichess.
 - `openings-es.js`: nombres de aperturas en español. `aperturas.js` y `aperturas.json`: qué apertura se jugó, según el
   catálogo de Lichess (CC0, en `../dev/archivo/eco/`). Se rearma con `node dev/archivo/nombres.cjs`.
