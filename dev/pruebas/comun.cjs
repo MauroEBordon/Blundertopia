@@ -56,7 +56,7 @@ function mirar() {
 const textosMal = (x, idioma) =>
   x.textos.flatMap(([t, e, propio]) => [
     ...(/\b(undefined|NaN|Infinity)\b|\[object |\{\d\}|\bnull\b/.test(t) ? [`TEXTO ROTO «${t.slice(0, 80)}» en ${e}`] : []),
-    ...(!propio && OTRO[idioma].test(t.replace(/chess-openings/, '')) ? [`IDIOMA «${t.slice(0, 80)}» en ${e}`] : []),
+    ...(!propio && OTRO[idioma].test(t.replace(/chess-openings|Mar del Plata/, '')) ? [`IDIOMA «${t.slice(0, 80)}» en ${e}`] : []),
   ]);
 // NAVEGADOR=firefox o webkit (Safari): solo donde Playwright los tiene instalados, como en GitHub. Firefox no imita celulares.
 const NAVEGADOR = process.env.NAVEGADOR || 'chromium';

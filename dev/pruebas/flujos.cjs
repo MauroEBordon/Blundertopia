@@ -273,6 +273,17 @@ const FLUJOS = {
     await hasta(p, async () => firma(await leer(p)) !== antes, 'no deja jugar');
     await hasta(p, async () => !(await p.locator('#mistakeGrade').isVisible()) || !/(Analizando|Analyzing)/i.test(await p.locator('#mistakeGrade').innerText()), 'no termina de evaluar', 40000);
     assert.doesNotMatch(await p.locator('#scene').innerText(), /Sin evaluación|No evaluation/, 'el motor no contestó');
+    // Ver respuesta cuando la respuesta es coronar.
+    await p.route('**/inicio/posiciones.json*', async x => {
+      const una = ['7k/4P3/8/8/8/8/8/K7 w - - 0 1', ['e7e8q'], null, 'prueba', 1, 'g8h8', 'e8', '', 'w', 0];
+      await x.fulfill({ json: { ...(await (await x.fetch()).json()), rapidas: [[una], [], []] } });
+    });
+    await p.goto('about:blank');
+    await p.goto(S + '/');
+    await hasta(p, async () => (await leer(p)).t.e7 === 'wp', 'no carga la posición de coronar');
+    await p.locator('#solution').click();
+    await hasta(p, async () => (await leer(p)).t.e8 === 'wq', 'Ver respuesta no corona');
+    await p.unroute('**/inicio/posiciones.json*');
     await p.goto('about:blank');
     await p.goto(S + '/#sesion');
     for (let i = 0; i < 40; i++) {
@@ -420,7 +431,7 @@ conServidor(async url => {
         const locator = p.locator.bind(p), con = l => { const clic = l.click.bind(l), [uno, n, f] = [l.first.bind(l), l.nth.bind(l), l.filter.bind(l)]; l.click = async o => { await l.evaluate(e => e.scrollIntoView({ block: 'center', behavior: 'instant' }), null, { timeout: 12000 }); return clic(o); }; l.first = () => con(uno()); l.nth = i => con(n(i)); l.filter = o => con(f(o)); return l; };
         p.locator = (...a) => con(locator(...a));
         p.revisar = async donde => assert.deepEqual([...new Set(textosMal(await p.evaluate(mirar), r.en ? 'en' : 'es'))], [], donde || 'textos');
-        p.on('pageerror', e => errores.push(e.message.split('\n')[0]));
+        p.on('pageerror', e => /due to access control checks/.test(e.message) || errores.push(e.message.split('\n')[0]));
         p.on('dialog', d => d.accept());
         try {
           await p.goto(S + '/creditos/');

@@ -22,6 +22,7 @@ const PAGINAS = [
 // La barra de arriba es la misma en todas: alcanza con tocar sus botones en estas.
 const CON_BARRA = ['/profile/', '/tools/warmup/', '/secciones/#partidas'];
 
+const CORTADO = /due to access control checks/;
 const APARATOS = { compu: { viewport: { width: 1366, height: 820 } }, celular: { viewport: { width: 360, height: 740 }, hasTouch: true, isMobile: true } };
 const RECORRIDOS = ['nuevo', 'conpartidas'].flatMap(q => ['es', 'en'].flatMap(i => Object.keys(APARATOS).map(a => ({ quien: q, idioma: i, aparato: a, nombre: [q, i, a].join('-') })))).filter(r => (!SOLO || SOLO.split(',').includes(r.nombre)) && !(NAVEGADOR === 'firefox' && r.aparato === 'celular'));
 
@@ -45,9 +46,9 @@ async function abrirNavegador(nav, r) {
   });
   const p = await c.newPage();
   r.pagina = '';
-  p.on('pageerror', e => anotar(r, r.pagina, 'ERROR ' + String(e.message).split('\n')[0] + (r.toque ? ` (al tocar ${r.toque})` : '')));
-  // 2152398850 es de Firefox: una letra que no terminó de bajar porque ya se pasó a otra página.
-  p.on('console', m => m.type() === 'error' && !/lichess\.org|chess\.com|Failed to load resource|downloadable font.*status=2152398850/.test(m.text()) && anotar(r, r.pagina, 'CONSOLA ' + m.text().split('\n')[0].slice(0, 200) + (r.toque ? ` (al tocar ${r.toque})` : '')));
+  p.on('pageerror', e => !CORTADO.test(e.message) && anotar(r, r.pagina, 'ERROR ' + String(e.message).split('\n')[0] + (r.toque ? ` (al tocar ${r.toque})` : '')));
+  // Archivos que no terminaron de bajar porque ya se pasó a otra página: 2152398850 en Firefox, «access control checks» en Safari.
+  p.on('console', m => m.type() === 'error' && !/lichess\.org|chess\.com|Failed to load resource|downloadable font.*status=2152398850|due to access control checks|wasm streaming compile failed|falling back to ArrayBuffer/.test(m.text()) && anotar(r, r.pagina, 'CONSOLA ' + m.text().split('\n')[0].slice(0, 200) + (r.toque ? ` (al tocar ${r.toque})` : '')));
   p.on('response', x => x.status() >= 400 && x.url().startsWith(S) && anotar(r, r.pagina, `ARCHIVO ${x.status()} ${x.url().slice(S.length)}`));
   p.on('dialog', d => d.dismiss());
   // La guía se abre sola la primera vez y taparía todo: tiene su propia prueba en flujos.cjs.

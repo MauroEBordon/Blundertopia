@@ -117,7 +117,7 @@ id('reason').onchange=()=>{
  const entry=state.attempts.find(a=>a.key===current[0]&&a.day===today())
  if(entry){entry.tag=id('reason').selectedIndex;save()}
 }
-id('show').onclick=()=>{failed=true;const u=current[1][0];solved(game.move({from:u.slice(0,2),to:u.slice(2,4)}),true)}
+id('show').onclick=()=>{failed=true;const u=current[1][0];game=new Chess(current[0]);solved(game.move({from:u.slice(0,2),to:u.slice(2,4),promotion:u[4]||'q'}),true)}
 id('next').onclick=()=>{
  if(!current)return exitLesson()
  if(id('reason').selectedIndex)tags.push(id('reason').selectedIndex)
