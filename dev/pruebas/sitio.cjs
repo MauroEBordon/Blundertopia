@@ -18,7 +18,7 @@ const PAGINAS = [
   '/', '/#portada', '/#sesion', '/connect/', '/profile/', '/datos/', '/creditos/', '/privacy/', '/terms/',
   ...['jugar', 'partidas', 'entrenar', 'aperturas', 'ap-practicar', 'ap-examen', 'ap-evaluar', 'est-resumen', 'est-explorador', 'est-aperturas', 'est-errores', 'est-tiempo', 'est-actividad', 'est-antes', 'est-logros'].map(x => '/secciones/#' + x),
   ...HERR.map(t => `/tools/${t}/`),
-  '/tools/blunder/?modo=repetidos', '/tools/openings/#sim', '/tools/review/#log', '/tools/review/#trends', '/tools/review/#pegar', '/tools/review/?partida=Prb10000&jugada=12', ...GUIAS, '/en/', '/puzzle/HQ-Z7yxUFCznmambZoZmdnZoIhAQAAAAQzXqBoIJ9wu82A',
+  '/tools/blunder/?modo=repetidos', '/tools/openings/#sim', '/tools/review/#log', '/tools/review/#trends', '/tools/review/#pegar', '/tools/review/?partida=Prb10000&jugada=12', ...GUIAS, '/en/', '/puzzle/HQ-Z7yxUFCznmambZoZmdnZoIhAQAAAAQzXqBoIJ9wu82A', '/partida/CNgEve8kEBQA79eJuphmZmR2ZwIAAAAwIRUDCwoLBQ4ZI1CL',
 ].filter(p => !PAGINA || p === PAGINA);
 
 // La barra de arriba es la misma en todas: alcanza con tocar sus botones en estas.

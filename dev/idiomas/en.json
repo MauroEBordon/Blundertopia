@@ -3542,7 +3542,26 @@
     "No vuelvas atrás las jugadas: un error también se practica.": "Do not take moves back: playing on after a mistake is practice too.",
     "Buscá qué cambió después de cada jugada de Maia. Puede haberse equivocado.": "After each Maia move, look for what changed. It may have made a mistake.",
     "Al terminar, analizá los momentos decisivos.": "When the game ends, analyze the key moments.",
-    "Guías": "Guides"
+    "Guías": "Guides",
+    "Racha: {0}": "Streak: {0}",
+    "Días seguidos con jugadas.": "Days in a row with moves played.",
+    "Hoy todavía no hay jugadas.": "No moves yet today.",
+    "Compartir partida": "Share game",
+    "Se puede ver sin cuenta. El enlace contiene solo las jugadas, el resultado y el nivel de Maia: no incluye tu usuario.": "It can be viewed without an account. The link contains only the moves, the result and Maia's level: your username is not included.",
+    "Ejemplo de estadísticas": "Example statistics",
+    "Ejemplo: 635 partidas rápidas de Lichess, de 2021 a 2025. No son tus partidas.": "Example: 635 rapid games from Lichess, 2021 to 2025. These are not your games.",
+    "Ejemplo de análisis": "Example analysis",
+    "Ejemplo: Deep Fritz contra Kramnik, Bonn, 2006. No es una partida tuya.": "Example: Deep Fritz vs Kramnik, Bonn, 2006. This is not one of your games.",
+    "Ver guía": "View guide",
+    "Partida · Blundertopia": "Game · Blundertopia",
+    "Reproducir": "Play",
+    "Maia es un motor entrenado con partidas humanas. Su nivel se adapta al tuyo. No requiere cuenta.": "Maia is an engine trained on human games. Its level adapts to yours. No account needed.",
+    " contra Maia": " against Maia",
+    "con blancas": "with White",
+    "con negras": "with Black",
+    "Pausar": "Pause",
+    " jugada": " move",
+    "Compartir esta partida": "Share this game"
   },
   "archivos": {
     "inicio/inicio.js": {

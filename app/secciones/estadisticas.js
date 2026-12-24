@@ -28,7 +28,10 @@ const SUB = [
   ['logros', 'Logros'],
 ];
 function estadisticas() {
-  if (!POOLS().length && !(S.sub === 'actividad' && DIAS_MOV.size)) return (app.innerHTML = `<div class="pag"><h1>Tus <em>estadísticas</em></h1>${sinPartidas('Las estadísticas se calculan con tus partidas.')}</div>`);
+  if (!POOLS().length && !(S.sub === 'actividad' && DIAS_MOV.size)) {
+    app.innerHTML = `<div class="pag"><h1>Tus <em>estadísticas</em></h1>${sinPartidas('Las estadísticas se calculan con tus partidas.')}${journeyEjemplo.estadisticas()}</div>`;
+    return journeyEjemplo.mejora($('.mejora'));
+  }
   const L = base(),
     ps = POOLS().filter(p => cuantas(p) >= (p === 'Maia' ? 5 : 20) || p === S.pool);
   app.innerHTML = `<div class="pag"><div class="filt" style="margin:0"><h1 style="margin-right:auto">Tus <em>estadísticas</em></h1>${

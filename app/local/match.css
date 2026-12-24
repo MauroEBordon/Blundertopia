@@ -62,3 +62,7 @@
 #play #rematch~#view{display:none}
 #play #rematch[hidden]~#view{display:inline-flex}
 #play.ended #end{color:var(--quiet)}
+#play #compartir{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;margin:0 0 16px;border:1px solid var(--line);font:500 16px DM,system-ui}
+#play #compartir[hidden]{display:none}
+#play #compartir:hover{border-color:var(--mark)}
+@media(max-width:760px){#play #compartir{width:calc(100% - 32px)}}

@@ -145,7 +145,22 @@ const FLUJOS = {
     await p.locator('#end').click();
     await p.locator('#confirm').click();
     await p.waitForSelector('#toReview:not([hidden])');
-    await p.locator('#toReview').click();
+    // Compartirla: el enlace trae la misma posición final, y se puede recorrer.
+    const final = Object.keys((await leer(p)).t).sort().join();
+    await p.locator('#compartir').click();
+    await hasta(p, () => p.locator('dialog[open] img').evaluate(i => i.complete && i.naturalWidth === 1200), 'no carga la vista previa de la partida');
+    const enlace = await p.locator('dialog[open] input').inputValue();
+    await p.locator('dialog[open] [data-c=cerrar]').click();
+    assert.match(await (await fetch(enlace)).text(), r.en ? /og:title" content="Loss against Maia/ : /og:title" content="Derrota contra Maia/);
+    const revisar = await p.locator('#toReview').getAttribute('href');
+    await p.goto(enlace);
+    await hasta(p, async () => (await p.evaluate(() => [...document.querySelectorAll('#tablero .pz')].length)) === final.split(',').length, 'la partida compartida no termina igual');
+    await p.locator('#antes').click();
+    assert.equal(await p.locator('#despues').isEnabled(), true, 'no retrocede');
+    await p.locator('#reproducir').click();
+    await hasta(p, async () => /(Reproducir|Play)/.test(await p.locator('#reproducir').innerText()) && (await p.locator('#despues').isDisabled()), 'no reproduce hasta el final');
+    await p.revisar('partida compartida');
+    await p.goto(new URL(revisar, S).href);
     await p.waitForURL(/review/);
     await hasta(p, async () => /(Precisión|Accuracy)/.test(await texto(p)) || (await p.locator('#start').isVisible().catch(() => false)), 'el análisis no termina', 100000);
     await p.goto(S + '/secciones/#partidas');
@@ -464,18 +479,28 @@ const FLUJOS = {
     await p.locator('#done').click();
     await hasta(p, async () => /Día cerrado|Day closed/i.test(await texto(p)), 'Terminar por hoy no cierra el día');
   },
-  // La guía se abre sola la primera vez, no se sale de la pantalla y se puede terminar.
+  // La primera vez aparece una línea que no tapa la página y se va al tocar; desde ahí o con el «?» se abre la guía, no se sale de la pantalla y se puede terminar.
   async guia(p, r) {
     await p.evaluate(() => { localStorage.setItem('cj-dentro', 1); ChessJourney.ajustes.set('guias', []); });
     await p.waitForTimeout(300);
     for (const u of ['/', '/secciones/#jugar', '/secciones/#partidas', '/secciones/#aperturas', '/secciones/#entrenar', '/secciones/#est-resumen', '/profile/', ...[...(r.movil ? [] : ['warmup']), 'clean20', 'defend', 'tilt-guard', 'review', 'openings', 'blunder', 'puzzles', 'vision', 'endgames'].map(t => `/tools/${t}/`)]) {
       await p.goto('about:blank');
       await p.goto(S + u);
-      const nota = p.locator('dialog #nota');
-      await nota.waitFor({ state: 'visible', timeout: 15000 }).catch(() => { throw Error('la guía no se abre en ' + u); });
+      const nota = p.locator('dialog #nota'), linea = p.locator('#linea'), v = p.viewportSize();
+      await linea.waitFor({ state: 'visible', timeout: 15000 }).catch(() => { throw Error('la línea de la guía no aparece en ' + u); });
+      assert.equal(await nota.isVisible(), false, 'la guía se abre sola en ' + u);
+      const l = await linea.boundingBox();
+      assert.ok(l.x >= 0 && l.x + l.width <= v.width + 1 && l.y + l.height <= v.height + 1 && l.height < 130, 'la línea de la guía no entra en ' + u);
+      if (u === '/') {
+        await p.locator('#quita').click();
+        await linea.waitFor({ state: 'hidden' });
+        await p.locator('#guia').click();
+      } else await p.locator('#toda').click();
+      await nota.waitFor({ state: 'visible' });
+      assert.equal(await linea.isVisible(), false, 'queda la línea con la guía abierta en ' + u);
       for (let i = 0; i < 6 && (await nota.isVisible()); i++) {
         await p.waitForTimeout(450);
-        const b = await nota.boundingBox(), v = p.viewportSize();
+        const b = await nota.boundingBox();
         assert.ok(b.x >= 0 && b.y >= 0 && b.x + b.width <= v.width + 1 && b.y + b.height <= v.height + 1, 'la guía se sale de la pantalla en ' + u);
         await p.locator('#sigue').click();
       }

@@ -1,4 +1,5 @@
-// La ventana de Compartir: un enlace con el puzzle adentro (enlace.js). La abren Inicio, Corregir jugadas, el análisis y el puzzle mismo.
+// La ventana de Compartir: un enlace con el puzzle o la partida adentro (enlace.js).
+// La abren Inicio, Corregir jugadas, el análisis, el final de una partida con Maia y lo compartido mismo.
 window.journeyCompartir = (() => {
   // El enlace lo abre dev/sitio/trabajador.js, así que solo existe en internet.
   const activo = !!window.ChessJourney?.web;
@@ -22,14 +23,14 @@ window.journeyCompartir = (() => {
  [hidden]{display:none}
  :focus-visible{outline:2px solid #e6be72;outline-offset:2px}
  @media(prefers-reduced-motion:no-preference){dialog[open]{animation:enter .16s ease-out}@keyframes enter{from{opacity:0;transform:translateY(8px)}}}
-</style><dialog aria-label="Share puzzle"><h2>Share puzzle</h2><img alt="Link preview"><p>No account needed to solve it. The link contains only the position and the moves: it does not include your username or the game.</p><input readonly aria-label="Link"><div><button class="bt" autofocus data-c="copiar" aria-live="polite">Copy link</button><button class="b2" data-c="enviar">Send</button><a target="_blank" rel="noopener">Open</a><button data-c="cerrar">Close</button></div></dialog>`;
+</style><dialog aria-labelledby="t"><h2 id="t"></h2><img alt="Link preview"><p></p><input readonly aria-label="Link"><div><button class="bt" autofocus data-c="copiar" aria-live="polite">Copy link</button><button class="b2" data-c="enviar">Send</button><a target="_blank" rel="noopener">Open</a><button data-c="cerrar">Close</button></div></dialog>`;
     document.body.append(caja);
     const d = $('dialog');
     d.onkeydown = e => e.stopPropagation(); // las teclas no mueven el tablero de abajo
     d.onclick = async e => {
       const c = e.target === d ? 'cerrar' : e.target.closest('[data-c]')?.dataset.c;
       if (c === 'cerrar') d.close();
-      if (c === 'enviar') navigator.share({ title: 'Chess puzzle', url: $('input').value }).catch(() => {});
+      if (c === 'enviar') navigator.share({ title: $('h2').textContent, url: $('input').value }).catch(() => {});
       if (c === 'copiar') {
         $('input').select();
         const listo = await navigator.clipboard.writeText($('input').value).then(() => true, () => document.execCommand('copy'));
@@ -37,14 +38,19 @@ window.journeyCompartir = (() => {
       }
     };
   }
-  function abrir(p) {
+  function mostrar(titulo, texto, ruta) {
     if (!caja) montar();
-    const url = location.origin + '/puzzle/' + window.journeyEnlace.armar({ ...p, idioma: window.ChessJourney.idioma });
+    const url = location.origin + ruta;
+    $('h2').textContent = titulo;
+    $('p').textContent = texto;
     $('input').value = $('a').href = url;
     $('img').src = url + '.png';
     $('.bt').textContent = 'Copy link';
     $('[data-c=enviar]').hidden = !navigator.share;
     $('dialog').showModal();
   }
-  return { activo, abrir };
+  const { idioma } = window.ChessJourney;
+  const abrir = p => mostrar('Share puzzle', 'No account needed to solve it. The link contains only the position and the moves: it does not include your username or the game.', '/puzzle/' + window.journeyEnlace.armar({ ...p, idioma }));
+  const partida = p => mostrar('Share game', 'It can be viewed without an account. The link contains only the moves, the result and Maia\'s level: your username is not included.', '/partida/' + window.journeyEnlace.armarPartida({ ...p, idioma }, Chess));
+  return { activo, abrir, partida };
 })();

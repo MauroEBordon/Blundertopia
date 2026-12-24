@@ -200,12 +200,7 @@ window.journeyPortada = (() => {
   }
 
   /* ---------- el análisis de una partida ---------- */
-  const PASOS = [
-    ['Qué ocurrió', '<b>34…Qe3</b> ofrece cambiar damas, pero deja dar mate. La partida estaba igualada.', 68, 'a7e3'],
-    ['Por qué', 'El caballo de f8 cuida h7. La dama entra ahí y el rey no puede capturarla.', 69, 'e4h7'],
-    ['Qué convenía', '<b>34…Kg8</b>. Si la dama entra en h7, el rey captura el caballo. Seguía igualada.', -1, 'h8g8'],
-    ['La regla', 'Antes de ofrecer un cambio, mirá todos los jaques del rival.', 68, 'e4h7'],
-  ];
+  const { GRAVES, PUNTOS, PASOS, barra, coma, mejora } = window.journeyEjemplo; // local/ejemplo.js
   let jugadas = null, // [fen, jugada] de cada posición
     convenia = '',
     ply = 68, // -1 es la jugada que convenía
@@ -252,22 +247,6 @@ window.journeyPortada = (() => {
     analisis();
   }
 
-  /* ---------- estadísticas y seguimiento: un ejemplo ---------- */
-  const coma = n => String(n).replace('.', ','),
-    barra = (nombre, ancho, valor, color, mitad = '') => `<div class="barra ${mitad}"><span>${nombre}</span><div><i style="width:${ancho}%;background:var(--${color})"></i></div><b class="num">${valor}</b></div>`,
-    GRAVES = [['1-10', 6.1], ['11-20', 10.9], ['21-30', 8.8], ['31-40', 6.5], ['41-50', 6.8]],
-    PUNTOS = [['Italiana, blancas', 65], ['Siciliana, blancas', 61], ['Española, blancas', 54], ['Italiana, negras', 42], ['Española, negras', 37]],
-    MEJORA = [3.04, 2.7, 2.76, 2.5, 2.16, 2.22, 2.48, 2.06, 2.38, 1.88, 2.16, 2.12, 1.77]; // errores graves por partida, cada 50 partidas
-  function mejora() {
-    const c = $('#pMejora'),
-      w = c.clientWidth,
-      h = c.clientHeight,
-      X = i => 6 + (i / 12) * (w - 12),
-      Y = v => h - 34 - (v / 3.3) * (h - 60),
-      P = MEJORA.map((v, i) => X(i).toFixed(1) + ' ' + Y(v).toFixed(1)).join('L');
-    c.innerHTML = `<svg viewBox="0 0 ${w} ${h}"><path d="M0 ${Y(0)}H${w}" stroke="var(--ln)"/><path d="M${P}V${Y(0)}H6Z" fill="var(--mal)" opacity=".13"/><path d="M${P}" fill="none" stroke="var(--mal)" stroke-width="3" stroke-linejoin="round"/><circle cx="${X(12)}" cy="${Y(1.77)}" r="6" fill="var(--mal)"/><g class="cifra"><text x="0" y="${Y(3.04) - 14}">${coma('3.0')}</text><text x="${w}" y="${Y(1.77) - 34}" text-anchor="end">${coma(1.8)}</text></g><text x="0" y="${h - 8}">Primeras 50 partidas</text><text x="${w}" y="${h - 8}" text-anchor="end">Últimas 35</text></svg>`;
-  }
-
   // Las direcciones están también en dev/sitio/buscadores.json.
   const GUIAS = [
     ['Cómo dejar de colgar piezas', '/guias/dejar-de-colgar-piezas/', '/en/guides/stop-hanging-pieces/'],
@@ -281,7 +260,7 @@ window.journeyPortada = (() => {
 <section class="banda pmaia"><div><h2>Maia se adapta a tu nivel</h2><p>Maia es un motor entrenado con partidas humanas, por lo que comete errores humanos. Su nivel sube cuando ganás y baja cuando perdés.</p><div class="fila"><button class="b2" data-res="1">Simular victoria</button><button class="b2" data-res="0">Simular derrota</button></div></div><div class="nivel"><p><span class="n num" id="pNivel" role="status"></span> <span class="mut">nivel de Maia, ejemplo</span></p><div id="pMaia"></div></div></section>
 <section class="banda panal"><div id="pTab"></div><div><h2>Análisis de cada partida</h2><p>El análisis señala los momentos decisivos. Primero pide encontrar la mejor jugada y luego la explica.</p><div class="seg">${PASOS.map((x, i) => `<button data-paso="${i}">${x[0]}</button>`).join('')}</div><p id="pIdea" role="status"></p></div><div class="curva" tabindex="0" role="slider" aria-label="Recorrer la partida" aria-valuemin="0" aria-valuemax="69"></div><p class="mut ch">Chances de las blancas en Deep Fritz contra Kramnik. Arrastrá para recorrerla.</p></section>
 <section class="banda pest"><div class="todo"><h2>Estadísticas detalladas</h2><p>Por jugada, apertura, reloj, hora del día y rival.</p></div><div><h3>Errores graves cada 100 jugadas</h3>${GRAVES.map(([n, v]) => barra(n, (v / 10.9) * 100, coma(v), v > 10 ? 'mal' : 'per')).join('')}<p class="mut ch">Por número de jugada</p></div><div><h3>Puntos por apertura</h3>${PUNTOS.map(([n, v]) => barra(n, v, `${v} %`, v >= 50 ? 'ac' : 'per', 'mitad')).join('')}<p class="mut ch">La línea marca el 50 %</p></div></section>
-<section class="banda pseg"><div class="todo"><h2>Seguimiento del progreso</h2><p>De 3 errores graves por partida a 1,8.</p></div><div id="pMejora"></div><div><h3>Repaso de errores</h3><ol>${[1, 2, 4, 14, 30].map(d => `<li style="--d:${d}"><b class="num">${d}</b> ${d === 1 ? 'día' : 'días'}</li>`).join('')}</ol><p class="mut">Cada acierto alarga el intervalo del repaso. Un fallo lo reinicia al día siguiente.</p></div><p class="mut ch todo">Ejemplo real: 635 partidas rápidas de Lichess, de 2021 a 2025.</p></section>
+<section class="banda pseg"><div class="todo"><h2>Seguimiento del progreso</h2><p>De 3 errores graves por partida a 1,8.</p></div><div class="mejora"></div><div><h3>Repaso de errores</h3><ol>${[1, 2, 4, 14, 30].map(d => `<li style="--d:${d}"><b class="num">${d}</b> ${d === 1 ? 'día' : 'días'}</li>`).join('')}</ol><p class="mut">Cada acierto alarga el intervalo del repaso. Un fallo lo reinicia al día siguiente.</p></div><p class="mut ch todo">Ejemplo real: 635 partidas rápidas de Lichess, de 2021 a 2025.</p></section>
 <section class="banda ptraer" hidden><h2>Importar partidas de Lichess y Chess.com</h2><div><p>Importá tus partidas para verlas en tus estadísticas. Es opcional.</p><a class="lk" href="/connect/">Conectar cuenta</a></div></section>
 <section class="banda pguias"><h2>Guías</h2><div>${GUIAS.map(([n, es, en]) => `<a class="lk" href="${window.ChessJourney.idioma === 'en' ? en : es}">${n}</a>`).join('')}</div></section>
 <footer><p>Gratis y de código abierto.</p><a href="/secciones/#entrenar">Ver los ejercicios</a><a href="https://github.com/MauroEBordon/Blundertopia">Código</a><a href="https://github.com/MauroEBordon/Blundertopia/issues">Informar un problema</a><a href="/privacy/">Privacidad</a><a href="/terms/">Términos</a><a href="/creditos/">Créditos</a>${window.ChessJourney.idioma === 'es' ? '<a href="https://cafecito.app/blundertopia">Donar en Cafecito</a>' : ''}<a href="https://github.com/sponsors/MauroEBordon">Donar en GitHub</a></footer>`;
@@ -299,7 +278,7 @@ window.journeyPortada = (() => {
     const graficos = () => {
       maia();
       curva();
-      mejora();
+      mejora($('.mejora'));
     };
     analisis();
     graficos();

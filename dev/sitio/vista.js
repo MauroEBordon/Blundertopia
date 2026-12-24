@@ -1,11 +1,16 @@
-// Lo que muestra un chat al pegar el enlace de un puzzle (/puzzle/<código>): título, texto e imagen.
+// Lo que muestra un chat al pegar el enlace de un puzzle o de una partida (/puzzle/<código>, /partida/<código>): título, texto e imagen.
 import '../../app/local/enlace.js';
 import VISTA from './vista.bin'; // vista.cjs
-const { armar, leer } = globalThis.journeyEnlace;
+const { armar, leer, leerPartida } = globalThis.journeyEnlace;
 const TEXTOS = {
   es: { w: 'Juegan blancas. Encontrá la jugada correcta', b: 'Juegan negras. Encontrá la jugada correcta', d: 'La posición es de una partida real en la que se cometió un error. Se resuelve en el navegador, sin cuenta.' },
   en: { w: 'White to move. Find the right move', b: 'Black to move. Find the right move', d: 'The position comes from a real game where a mistake was made. Solve it in your browser, no account needed.' },
 };
+const PARTIDA = {
+  es: { r: ['Derrota', 'Tablas', 'Victoria'], t: ' contra Maia, nivel ', d: 'La partida completa, jugada por jugada. Se ve en el navegador, sin cuenta.' },
+  en: { r: ['Loss', 'Draw', 'Win'], t: ' against Maia, level ', d: 'The full game, move by move. Watch it in your browser, no account needed.' },
+};
+const esPartida = url => url.pathname.startsWith('/partida/');
 
 /* ---------- la imagen: un PNG de 1200 x 630 con paleta ---------- */
 const W = 1200, H = 630, C = 72, M = 27, TW = 520, TH = 576, TX = M + 8 * C + 48;
@@ -20,16 +25,17 @@ function trozo(tipo, datos) {
   v.setUint32(t.length - 4, ~c);
   return t;
 }
-async function imagen(p) {
+// tablero: las filas como en un FEN. texto: cuál de los de vista.cjs.
+async function imagen(tablero, negras, texto) {
   const V = new Uint8Array(VISTA), px = new Uint8Array((W + 1) * H); // cada fila empieza con su filtro, 0
   const pegar = (de, w, h, x, y) => { for (let i = 0; i < h; i++) px.set(V.subarray(de + i * w, de + (i + 1) * w), (y + i) * (W + 1) + 1 + x); };
-  const negras = p.fen.includes(' b '), casilla = n => 768 + n * C * C;
-  const T = [...p.fen.split(' ')[0].replace(/\//g, '').replace(/\d/g, n => '.'.repeat(n))];
+  const casilla = n => 768 + n * C * C;
+  const T = [...tablero.replace(/\//g, '').replace(/\d/g, n => '.'.repeat(n))];
   T.forEach((c, i) => {
     const x = i & 7, y = i >> 3, oscura = (x + y) & 1, k = 'PNBRQKpnbrqk'.indexOf(c);
     pegar(casilla(k < 0 ? 24 + oscura : k * 2 + oscura), C, C, M + (negras ? 7 - x : x) * C, M + (negras ? 7 - y : y) * C);
   });
-  pegar(casilla(26) + ((p.idioma === 'en') * 2 + negras) * TW * TH, TW, TH, TX, M);
+  pegar(casilla(26) + texto * TW * TH, TW, TH, TX, M);
   const cab = new Uint8Array(13);
   new DataView(cab.buffer).setUint32(0, W);
   new DataView(cab.buffer).setUint32(4, H);
@@ -38,14 +44,14 @@ async function imagen(p) {
   return new Blob([Uint8Array.of(137, 80, 78, 71, 13, 10, 26, 10), trozo('IHDR', cab), trozo('PLTE', V.subarray(0, 768)), trozo('IDAT', datos), trozo('IEND', new Uint8Array())]);
 }
 
-// /puzzle/<código>.png. Se arma una vez y queda guardada en Cloudflare.
+// /puzzle/<código>.png y /partida/<código>.png. Se arma una vez y queda guardada en Cloudflare.
 export async function vistaImagen(req, env, ctx, url) {
-  const p = leer(url.pathname.slice(8, -4));
+  const codigo = url.pathname.split('/')[2].slice(0, -4), partida = esPartida(url), p = partida ? leerPartida(codigo) : leer(codigo);
   if (!p) return new Response('404', { status: 404 });
   const clave = new Request(url.origin + url.pathname), hay = await caches.default.match(clave);
   if (hay) return hay;
   if (env.FRENO && !(await env.FRENO.limit({ key: 'vista:' + req.headers.get('CF-Connecting-IP') })).success) return new Response('429', { status: 429 });
-  const r = new Response(await imagen(p), { headers: { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=604800', 'X-Content-Type-Options': 'nosniff', 'X-Robots-Tag': 'noindex' } });
+  const r = new Response(await (partida ? imagen(p.tablero, p.yo === 'b', 4 + (p.idioma === 'en')) : imagen(p.fen.split(' ')[0], p.fen.includes(' b '), (p.idioma === 'en') * 2 + p.fen.includes(' b '))), { headers: { 'Content-Type': 'image/png', 'Cache-Control': 'public, max-age=604800', 'X-Content-Type-Options': 'nosniff', 'X-Robots-Tag': 'noindex' } });
   ctx.waitUntil(caches.default.put(clave, r.clone()));
   return r;
 }
@@ -58,10 +64,14 @@ const conDatos = (r, aca, titulo, texto, imagen) => {
   ];
   return new HTMLRewriter().on('title', { element: e => { e.before(M.map(([a, k, v]) => `<meta ${a}="${k}" content="${v}">`).join('\n') + '\n', { html: true }); } }).transform(r);
 };
-// El idioma del puzzle es el de quien lo compartió: los chats no dicen el suyo.
+// El idioma es el de quien lo compartió: los chats no dicen el suyo.
 export function conVista(r, url) {
-  const p = leer(url.pathname.split('/')[2]);
+  const codigo = url.pathname.split('/')[2], partida = esPartida(url), p = partida ? leerPartida(codigo) : leer(codigo);
   if (!p) return new Response(r.body, { status: 404, headers: r.headers });
+  if (partida) {
+    const t = PARTIDA[p.idioma];
+    return conDatos(r, url.origin + url.pathname, t.r[p.resultado] + t.t + p.nivel, t.d, url.origin + url.pathname + '.png');
+  }
   return conDatos(r, url.origin + url.pathname, TEXTOS[p.idioma][p.fen.split(' ')[1]], TEXTOS[p.idioma].d, url.origin + url.pathname + '.png');
 }
 // La portada y las guías (buscadores.json): además, lo que lee un buscador. Cada idioma tiene su dirección y dice cuál es la otra.

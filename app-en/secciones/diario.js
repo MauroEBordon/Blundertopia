@@ -45,6 +45,19 @@ const tipDia = (d, x) =>
         }),
       )
     : tip(nombreDia(d), 'No moves');
+// Días seguidos con jugadas, hasta hoy o hasta ayer si hoy todavía no hay. El día empieza a las 5, como en el gráfico.
+function diasSeguidos() {
+  const m = porDia(),
+    h = LOC(Date.now()),
+    hay = i => {
+      const x = m.get(clave(new Date(h.getFullYear(), h.getMonth(), h.getDate() - i)));
+      return !!x && x.p + x.e > 0;
+    },
+    hoy = hay(0);
+  let n = 0;
+  while (hay(n + !hoy)) n++;
+  return { n, hoy };
+}
 // Inicio: las últimas dos semanas.
 function semana() {
   const m = porDia(),

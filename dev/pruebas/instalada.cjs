@@ -3,7 +3,7 @@
 const http = require('node:http'), assert = require('node:assert/strict'), fs = require('node:fs'), path = require('node:path'), crypto = require('node:crypto');
 const { chromium, devices } = require('playwright'), { conServidor } = require('./comun.cjs');
 const sitio = path.resolve(__dirname, '../../sitio');
-const PAGINAS = ['/', '/connect/', '/profile/', '/datos/', '/creditos/', '/secciones/#jugar', '/secciones/#partidas', '/puzzle/HQ-Z7yxUFCznmambZoZmdnZoIhAQAAAAQzXqBoIJ9wu82A', '/en/', '/en/guides/stop-hanging-pieces/',
+const PAGINAS = ['/', '/connect/', '/profile/', '/datos/', '/creditos/', '/secciones/#jugar', '/secciones/#partidas', '/puzzle/HQ-Z7yxUFCznmambZoZmdnZoIhAQAAAAQzXqBoIJ9wu82A', '/partida/CNgEve8kEBQA79eJuphmZmR2ZwIAAAAwIRUDCwoLBQ4ZI1CL', '/en/', '/en/guides/stop-hanging-pieces/',
   ...fs.readdirSync(path.resolve(__dirname, '../../app/tools')).map(t => `/tools/${t}/`)];
 
 // wrangler dev no cambia el ETag de un archivo editado mientras corre (Cloudflare sí, en cada publicación) y contestaría «no cambió».
