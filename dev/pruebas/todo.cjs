@@ -2,6 +2,7 @@
 //   npm test               todo (unos 10 minutos)
 //   npm test -- rapido     solo las de Node (medio minuto)
 //   npm test -- navegador  solo las que recorren el sitio (con NAVEGADOR=firefox o webkit, en ese)
+//   npm test -- paginas | herramientas | cuentas   una parte, para repartirlas entre varias máquinas (así lo hace GitHub)
 const { spawn } = require('node:child_process'), fs = require('node:fs'), path = require('node:path');
 const { conServidor } = require('./comun.cjs');
 const correr = (f, env = {}) =>
@@ -14,16 +15,16 @@ const correr = (f, env = {}) =>
 (async () => {
   const mal = [];
   const solo = process.argv[2];
+  if (solo && !['rapido', 'navegador', 'paginas', 'herramientas', 'cuentas'].includes(solo)) throw Error('No existe la parte ' + solo);
   // backup prueba el servidor de la versión local, que necesita Go: en Cloudflare no hace falta.
-  if (solo !== 'navegador') for (const f of fs.readdirSync(__dirname).filter(f => f.endsWith('.test.cjs') && !(process.env.WORKERS_CI && f === 'backup.test.cjs'))) mal.push(await correr(f));
-  if (solo !== 'rapido') {
-    await conServidor(async SITIO => {
-      mal.push(await correr('sitio.cjs', { SITIO }));
-      mal.push(await correr('flujos.cjs', { SITIO }));
-    });
-    // Estas abren su propio servidor y son solo de Chromium.
-    if (solo !== 'navegador') for (const f of ['conectar.cjs', 'cuentas.cjs']) mal.push(await correr(f));
-  }
+  if (!solo || solo === 'rapido') for (const f of fs.readdirSync(__dirname).filter(f => f.endsWith('.test.cjs') && !(process.env.WORKERS_CI && f === 'backup.test.cjs'))) mal.push(await correr(f));
+  const paginas = !solo || solo === 'navegador' || solo === 'paginas', herramientas = !solo || solo === 'navegador' || solo === 'herramientas';
+  if (paginas || herramientas) await conServidor(async SITIO => {
+    if (paginas) mal.push(await correr('sitio.cjs', { SITIO }));
+    if (herramientas) mal.push(await correr('flujos.cjs', { SITIO }));
+  });
+  // Estas abren su propio servidor y son solo de Chromium.
+  if (!solo || solo === 'cuentas') for (const f of ['conectar.cjs', 'cuentas.cjs']) mal.push(await correr(f));
   const M = mal.filter(Boolean);
   console.log(M.length ? 'Fallaron: ' + M.join(', ') : 'OK: todas las pruebas');
   process.exit(M.length ? 1 : 0);
