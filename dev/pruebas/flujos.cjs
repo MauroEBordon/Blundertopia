@@ -534,24 +534,23 @@ const FLUJOS = {
   },
   // La barra lleva a cada sección y se ve entera, con sus íconos en el celular.
   // El pie está en todas las páginas, menos mientras se juega o se resuelve. Cafecito, solo desde Argentina.
-  async pie(p) {
+  async pie(p, r) {
     const version = p.locator('#pie small'), pie = p.locator('#pie footer'), cafecito = p.locator('#pie a[href*="cafecito"]');
     // Irse con algo a medio bajar da errores en Firefox que no son de la página.
-    const irse = async () => {
-      await p.waitForLoadState('networkidle', { timeout: 90000 });
-      await p.goto('about:blank');
-    };
+    const irse = () => p.waitForLoadState('networkidle', { timeout: 90000 });
     await p.goto(S + '/terms/');
     await p.evaluate(() => localStorage.setItem('cj-dentro', 1)); // sin la portada
-    for (const [pais, n] of [['AR', 1], ['UY', 0]]) {
-      // Lo que haría dev/sitio/trabajador.js: wrangler no deja elegir el país.
-      await p.unroute('**/*');
-      await p.route('**/*', async x => {
-        if (x.request().resourceType() !== 'document') return x.fallback();
-        const r = await x.fetch();
-        return x.fulfill({ response: r, body: (await r.text()).replace(/ data-pais="\w+"/, '').replace('<html', `<html data-pais="${pais}"`) });
-      });
-      for (const u of ['/', '/#portada', '/profile/', '/secciones/#jugar', '/tools/review/', '/tools/warmup/']) {
+    // Lo que haría dev/sitio/trabajador.js: wrangler no deja elegir el país.
+    let pais;
+    await p.route('**/*', async x => {
+      if (x.request().resourceType() !== 'document') return x.fallback();
+      // WebKit no pasa el idioma en los pedidos interceptados.
+      const y = await x.fetch({ headers: { ...x.request().headers(), 'accept-language': r.en ? 'en' : 'es' } });
+      return x.fulfill({ response: y, body: (await y.text()).replace(/ data-pais="\w+"/, '').replace('<html', `<html data-pais="${pais}"`) });
+    });
+    for (const n of [1, 0]) {
+      pais = n ? 'AR' : 'UY';
+      for (const u of ['/', '/profile/', '/#portada', '/secciones/#jugar', '/tools/review/', '/tools/warmup/']) {
         await irse();
         await p.goto(S + u);
         await hasta(p, () => pie.isVisible(), 'no está el pie en ' + u);
