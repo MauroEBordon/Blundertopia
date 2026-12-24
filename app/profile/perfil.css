@@ -372,3 +372,42 @@
     }
   }
 }
+/* el tablero de toda la app */
+#tablero {
+  scroll-margin-top: 24px;
+}
+.tabl {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.tabl button {
+  display: flex;
+  align-items: center;
+  min-height: 48px;
+  padding: 0 16px 0 10px;
+  border: 1px solid var(--ln);
+  color: var(--mut);
+}
+.tabl button:hover {
+  background: var(--pan);
+  color: var(--ink);
+}
+.tabl button[aria-pressed='true'] {
+  border-color: var(--ac);
+  color: var(--ink);
+}
+.tabl i {
+  width: 24px;
+  height: 24px;
+}
+.tabl b {
+  margin-left: 12px;
+  font-weight: 500;
+}
+@media (max-width: 760px) {
+  .tabl {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+}
