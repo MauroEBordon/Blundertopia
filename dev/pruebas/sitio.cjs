@@ -224,7 +224,7 @@ async function recorrer(nav, r, paginas) {
       if (!seCerro(e) || repetida === ruta) throw e;
       avisarCierre(`${r.nombre} ${ruta}`);
       repetida = ruta;
-      await p.context().close();
+      await Promise.race([p.context().close().catch(() => {}), new Promise(ok => setTimeout(ok, 10000))]); // trabado, puede no cerrar nunca
       p = await abrirNavegador(nav, r);
       i--;
     }
