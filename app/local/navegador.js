@@ -56,7 +56,40 @@
   const GOOGLE = '<svg viewBox="0 0 48 48" width="18" height="18" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.7 1.2 9.2 3.6l6.9-6.9C35.9 2.4 30.5 0 24 0 14.6 0 6.5 5.4 2.6 13.2l8 6.2C12.4 13.7 17.7 9.5 24 9.5Z"/><path fill="#4285F4" d="M47 24.6c0-1.6-.2-3.1-.4-4.6H24v9h12.9c-.6 3-2.3 5.5-4.8 7.2l7.7 6C44.4 38 47 32 47 24.6Z"/><path fill="#FBBC05" d="M10.5 28.6a14.5 14.5 0 0 1 0-9.2l-8-6.2a24 24 0 0 0 0 21.6l8-6.2Z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.7-6c-2.2 1.5-4.9 2.3-8.2 2.3-6.3 0-11.6-4.2-13.5-9.9l-8 6.2C6.5 42.6 14.6 48 24 48Z"/></svg>';
   // Tras la tercera jugada del día en cualquier tablero.
   let jugadas = 0;
-  document.addEventListener('cj-jugada', () => ++jugadas === 3 && ofrecer());
+  const DIAS = 'cj-dias', DONO = 'cj-dono';
+  const diaDeHoy = () => new Date(Date.now() - 5 * 36e5).toDateString(); // el día empieza a las 5
+  document.addEventListener('cj-jugada', () => {
+    if (++jugadas === 3) ofrecer();
+    if (jugadas > 1) return;
+    try {
+      // en cuántos días distintos se jugó: solo el número y el último día
+      const [n, dia] = (localStorage.getItem(DIAS) || '0|').split('|');
+      if (dia !== diaDeHoy()) localStorage.setItem(DIAS, +n + 1 + '|' + diaDeHoy());
+    } catch {}
+  });
+  // Al terminar un ejercicio o una partida, desde el tercer día de uso: nunca el día del aviso de iniciar sesión, y no otra vez por 30 días.
+  function donar() {
+    try {
+      const hoy = diaDeHoy();
+      if (parseInt(localStorage.getItem(DIAS)) < 3 || !localStorage.getItem(DIAS)) return;
+      if (localStorage.getItem(OFRECIO) === hoy || document.getElementById('ofrece') || document.getElementById('dona')) return;
+      if (Date.now() - +localStorage.getItem(DONO) < 30 * 864e5) return;
+      localStorage.setItem(DONO, Date.now());
+      localStorage.setItem(OFRECIO, hoy); // ese día tampoco sale el de iniciar sesión
+      const e = document.createElement('aside');
+      e.id = 'dona';
+      e.setAttribute('aria-label', 'Donaciones');
+      const compu = !matchMedia('(max-width:760px)').matches;
+      // en computadora, la misma tarjeta que el aviso de iniciar sesión; en teléfono, al final de la página, debajo de los botones
+      e.style.cssText = 'position:relative;box-sizing:border-box;background:#1d221d;border:1px solid #39413a;color:#e6dfd0;line-height:1.45;' + (compu ? 'position:fixed;z-index:95;top:84px;right:24px;width:380px;padding:22px 48px 22px 22px;border-top:3px solid #e6be72;font-size:16px;box-shadow:0 10px 30px #0008;opacity:0;transform:translateY(-8px);transition:opacity .35s,transform .35s' : 'margin:20px 16px;padding:16px 44px 16px 16px;font-size:15px');
+      const bt = 'display:inline-flex;align-items:center;min-height:42px;margin:12px 10px 0 0;padding:0 14px;border:1px solid #4a544b;color:inherit;font-weight:500;text-decoration:none';
+      e.innerHTML = `<h2 style="margin:0 0 8px;font:500 ${compu ? 22 : 19}px/1.2 News,serif;color:#e6be72">Blundertopia es gratuito</h2><p style="margin:0">Se mantiene con donaciones. Si te resulta útil, podés hacer una donación.</p>${document.documentElement.dataset.pais === 'AR' ? `<a href="https://cafecito.app/blundertopia" style="${bt}">Donar en Cafecito</a>` : ''}<a href="https://github.com/sponsors/MauroEBordon" style="${bt}">Donar en GitHub</a><button type="button" aria-label="Cerrar" style="position:absolute;top:4px;right:4px;width:40px;height:40px;border:0;background:none;color:#aaaa9e;font:inherit;font-size:22px;line-height:1;cursor:pointer">×</button>`;
+      e.querySelector('button').onclick = () => e.remove();
+      const pie = document.getElementById('pie');
+      compu || !pie ? document.body.append(e) : pie.before(e);
+      requestAnimationFrame(() => ((e.style.opacity = 1), (e.style.transform = 'none')));
+    } catch {}
+  }
   async function ofrecer() {
     try {
       const hoy = new Date(Date.now() - 5 * 36e5).toDateString(); // el día empieza a las 5
@@ -81,7 +114,8 @@
   }
   const contarGuardado = (ns, p, d) => {
     if ((ns === 'inbox' || ns === 'analysis') && /^games\/(?!maia)/.test(p)) contar('importo');
-    if (p.startsWith('runs/') || (p.startsWith('progress/') && (d?.log?.length || d?.hechas?.length))) contar('ejercicio');
+    if (p.startsWith('runs/') || (p.startsWith('progress/') && (d?.log?.length || d?.hechas?.length))) contar('ejercicio'), donar();
+    else if (ns.startsWith('warmup') && p.startsWith('games/')) donar();
   };
 
   async function coleccion(ns) {
