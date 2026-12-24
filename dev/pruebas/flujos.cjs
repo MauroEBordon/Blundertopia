@@ -545,8 +545,12 @@ const FLUJOS = {
     await p.route('**/*', async x => {
       if (x.request().resourceType() !== 'document') return x.fallback();
       // WebKit no pasa el idioma en los pedidos interceptados.
-      const y = await x.fetch({ headers: { ...x.request().headers(), 'accept-language': r.en ? 'en' : 'es' } });
-      return x.fulfill({ response: y, body: (await y.text()).replace(/ data-pais="\w+"/, '').replace('<html', `<html data-pais="${pais}"`) });
+      try {
+        const y = await x.fetch({ headers: { ...x.request().headers(), 'accept-language': r.en ? 'en' : 'es' } });
+        await x.fulfill({ response: y, body: (await y.text()).replace(/ data-pais="\w+"/, '').replace('<html', `<html data-pais="${pais}"`) });
+      } catch (e) {
+        console.log(`   ${r.nombre}: pedido cortado (${e.message.split('\n')[0]})`); // si la página no abrió, falla lo que sigue
+      }
     });
     for (const n of [1, 0]) {
       pais = n ? 'AR' : 'UY';
